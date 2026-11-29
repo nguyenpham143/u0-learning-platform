@@ -1,0 +1,46 @@
+<section id="constraint-example" data-transition="fade" style="background:#F7F6F2;color:#3D4555;font-family:'IBM Plex Sans', Arial, sans-serif;padding:80px 96px 144px;display:flex;flex-direction:column;gap:40px">
+<h2 style="font-size:56px;font-weight:600;line-height:1.15;color:#14213D">1.3 Why a diagram cannot carry constraint 22</h2>
+<p style="font-size:28px;line-height:1.4;color:#14213D">Constraint 22: the quiz of an attempt must belong to the same course as the enrollment of that attempt.</p>
+<div style="display:flex;align-items:center;gap:24px;background:#FFFEFB;border:1px solid #DDD8CC;border-radius:16px;padding:40px">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:28px;font-weight:600;color:#F7F6F2;background:#14213D;padding:20px 24px;border-radius:8px">QUIZ_ATTEMPT</p>
+<div style="flex:1;display:flex;flex-direction:column;gap:32px">
+<div style="display:flex;align-items:center;gap:12px">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;color:#14213D;background:#E3E9F8;padding:10px 16px;border-radius:999px">TAKES</p>
+<x-shape kind="arrow-right" style="background:#5F6673;width:40px;height:20px"></x-shape>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;color:#14213D;border:2px solid #14213D;padding:8px 14px">ENROLLMENT</p>
+<x-shape kind="arrow-right" style="background:#5F6673;width:40px;height:20px"></x-shape>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;color:#14213D;background:#E3E9F8;padding:10px 16px;border-radius:999px">GRANTS</p>
+<x-shape kind="arrow-right" style="background:#5F6673;width:40px;height:20px"></x-shape>
+</div>
+<div style="display:flex;align-items:center;gap:12px">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;color:#14213D;background:#E3E9F8;padding:10px 16px;border-radius:999px">ATTEMPT_OF</p>
+<x-shape kind="arrow-right" style="background:#5F6673;width:40px;height:20px"></x-shape>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;color:#14213D;border:2px solid #14213D;padding:8px 14px">QUIZ</p>
+<x-shape kind="arrow-right" style="background:#5F6673;width:40px;height:20px"></x-shape>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;color:#14213D;background:#E3E9F8;padding:10px 16px;border-radius:999px">HAS_QUIZ</p>
+<x-shape kind="arrow-right" style="background:#5F6673;width:40px;height:20px"></x-shape>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;color:#14213D;border:2px solid #14213D;padding:8px 14px">MODULE</p>
+<x-shape kind="arrow-right" style="background:#5F6673;width:40px;height:20px"></x-shape>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;color:#14213D;background:#E3E9F8;padding:10px 16px;border-radius:999px">HAS_MODULE</p>
+<x-shape kind="arrow-right" style="background:#5F6673;width:40px;height:20px"></x-shape>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:28px;font-weight:600;color:#14213D;background:#F2A65A;padding:20px 24px;border-radius:8px">COURSE</p>
+<p style="font-size:24px;color:#B4501A;font-weight:600">must be one</p>
+</div>
+</div>
+<div style="display:grid;grid-template-columns:repeat(2, 1fr);gap:24px">
+<div style="display:flex;flex-direction:column;gap:8px;border-left:6px solid #2B5FD9;padding:8px 0 8px 24px">
+<h3 style="font-size:28px;font-weight:600;color:#14213D">What the EERD shows</h3>
+<p style="font-size:24px;line-height:1.4">Each relationship on its own: an attempt has exactly one enrollment and exactly one quiz.</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px;border-left:6px solid #F2A65A;padding:8px 0 8px 24px">
+<h3 style="font-size:28px;font-weight:600;color:#14213D">What it cannot show</h3>
+<p style="font-size:24px;line-height:1.4">That both paths end at the same COURSE. In Assignment 2 a trigger checks it when an attempt is inserted.</p>
+</div>
+</div>
+<p style="position:absolute;left:96px;bottom:56px;width:900px;font-size:24px;color:#5F6673">CO2014 Assignment 1 · Group 5</p>
+<p style="position:absolute;right:96px;bottom:56px;width:700px;font-size:24px;color:#5F6673;text-align:right">Part 1 · Data requirements</p>
+<aside>About 1 minute. This is why such rules belong in 1.3. From a quiz attempt we can reach a course in two ways: through the enrollment, or through the quiz and its module. The EERD guarantees one enrollment and one quiz for each attempt, but nothing on the diagram says the two courses are the same. Without the rule, a learner enrolled in course A could submit an attempt at a quiz of course B. Constraints 21 to 25 follow the same pattern.</aside>
+</section>

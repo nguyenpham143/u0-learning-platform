@@ -1,0 +1,17 @@
+# Mật khẩu sa của từng máy, tạo từ btl2/.env.example
+.env
+
+# Cài lại bằng npm ci, dựng lại bằng npm run build
+node_modules/
+dist/
+__pycache__/
+*.pyc
+
+# Rác của macOS và của Claude Code
+.DS_Store
+.cc-writes/
+.claude/settings.local.json
+
+# Video ôn tập 250 MB, quá lớn cho GitHub; bản gói ban-ghep thay bằng chính repo này
+outputs/knowledge-video/
+outputs/ban-ghep/

@@ -1,0 +1,182 @@
+% Part 1 (1.1 đến 1.2.2), Part 2 (hình EERD) và danh mục nguồn
+% Sinh tự động bởi tools/xuat_latex.py từ docs/report/1-1-reference-systems.md, 1-2-proposed-system.md và references.md. Sửa file markdown rồi chạy lại script.
+% emergencystretch cho TeX giãn dòng thêm khi một tên dài như COURSE_QUESTION rơi vào cuối dòng.
+% uchyph=0 cấm ngắt từ bắt đầu bằng chữ hoa, để tên thuộc tính như ReviewedAt không bị tách hai dòng.
+\setlength{\emergencystretch}{4em}
+\uchyph=0
+
+% ======================================================================
+% Introduction
+% ======================================================================
+\IfFileExists{BTL/introduction.tex}{\input{BTL/introduction}\clearpage}{}
+
+\section*{Part 1. Data requirements analysis}
+\phantomsection\addcontentsline{toc}{section}{Part 1. Data requirements analysis}
+\setcounter{section}{1}\setcounter{subsection}{0}
+
+% ======================================================================
+% 1.1
+% ======================================================================
+
+\subsection{Research related applications and systems}\label{sec:1-1}
+
+\textbf{Name:} Udemy. \textbf{Link:} \href{https://www.udemy.com}{https://www.udemy.com}
+
+The group surveyed \textbf{Udemy} as the reference system. Udemy gives the proposed system its structure: independent instructors publish courses built from sections, lectures and quizzes, and learners enroll, study, ask questions and review the courses. The observations come from the public pages, help center articles and terms of Udemy, accessed on 30 September and 1 October 2026.
+
+Udemy is a course marketplace that connects independent instructors with learners. One account can both study and teach, and every account holder must be at least 18 years old \cite{ref1}. Anyone may publish free courses, but selling courses requires a premium instructor application that Udemy approves \cite{ref2}. A course has exactly one owner, who cannot be removed, and may add co-instructors with separate permissions \cite{ref3}.
+
+Visitors browse the catalogue and open course pages without an account (Figure~\ref{fig:udemy-home}). Each course belongs to one category and one subcategory and can carry up to four topics \cite{ref4}. A course page shows the title, subtitle, rating, numbers of ratings and learners, instructors, language, level, a list of learning outcomes, a list of requirements and the curriculum (Figures~\ref{fig:udemy-course-header} to~\ref{fig:udemy-course-content}). The list of learning outcomes needs at least four entries \cite{ref5}.
+
+The curriculum is divided into sections, and each section holds ordered lectures, which are videos or articles, and quizzes (Figure~\ref{fig:udemy-course-content}). Instructors mark selected lectures as free previews. A quiz question is either Multiple Choice or Multiple Selection, with up to 15 answer options \cite{ref6} (Figure~\ref{fig:udemy-help-quiz}). Only practice tests have a time limit and a passing score \cite{ref7}, and learners may retake them without limit \cite{ref8}.
+
+Before a course goes live, the instructor submits it to the quality review of Udemy. The course needs at least five lectures and 30 minutes of video \cite{ref9}. The review statuses include Submitted for Review, In Review, Needs Fixes and Live, and a course that needs fixes must be submitted again \cite{ref10} (Figure~\ref{fig:udemy-help-review-process}).
+
+In the Q\&A area of a course, a learner asks a question with a title and details, and instructors reply and can mark one reply as the top answer \cite{ref11}. A learner may rate a course after starting it, from 1 to 5 stars in steps of half a star, and may edit the rating later \cite{ref12}. Free courses on Udemy are a simplified experience without a certificate of completion, Q\&A or direct messaging \cite{ref13} (Figure~\ref{fig:udemy-help-free-course}). Udemy also sells courses, and Figure~\ref{fig:udemy-home} shows its cart and a sale banner. Prices, carts, coupons, refunds, revenue sharing and certificates are outside the scope of the proposed system, as Section~\ref{sec:1-2-1} explains.
+
+Sections 1.2 and 1.3 turn these observations into the entity types, attributes, relationships and semantic constraints of the proposed system.
+
+Figures~\ref{fig:udemy-home} to~\ref{fig:udemy-help-free-course} were captured on 1 October 2026 without signing in. Figures~\ref{fig:udemy-course-header} to~\ref{fig:udemy-course-content} come from the public page of one course, and Figures~\ref{fig:udemy-help-quiz} to~\ref{fig:udemy-help-free-course} from the official Udemy Help Center. Where a figure joins parts of one page, a grey dashed band marks the omitted text.
+
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering
+\includegraphics[width=0.9\linewidth,height=0.4\textheight,keepaspectratio]{Pics/udemy-home.png}
+\captionof{figure}{Udemy home page while signed out, with search, the Explore menu, Teach on Udemy, the cart, Log in and Sign up.}\label{fig:udemy-home}
+\end{minipage}\par\medskip
+
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering
+\includegraphics[width=0.9\linewidth,height=0.4\textheight,keepaspectratio]{Pics/udemy-course-header.png}
+\captionof{figure}{Course page header: category and subcategory, title, instructor, last update, language, rating and number of learners.}\label{fig:udemy-course-header}
+\end{minipage}\par\medskip
+
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering
+\includegraphics[width=0.9\linewidth,height=0.4\textheight,keepaspectratio]{Pics/udemy-course-outcomes.png}
+\captionof{figure}{``What you'll learn'' list of a course, the source of the multivalued attribute LearningOutcome.}\label{fig:udemy-course-outcomes}
+\end{minipage}\par\medskip
+
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering
+\includegraphics[width=0.9\linewidth,height=0.4\textheight,keepaspectratio]{Pics/udemy-course-content.png}
+\captionof{figure}{Course content: sections hold ordered lectures with durations, and some lectures are marked Preview.}\label{fig:udemy-course-content}
+\end{minipage}\par\medskip
+
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering
+\includegraphics[width=0.9\linewidth,height=0.4\textheight,keepaspectratio]{Pics/udemy-help-quiz.png}
+\captionof{figure}{Quiz questions are Multiple Choice or Multiple Selection, with up to 15 choices \cite{ref6}.}\label{fig:udemy-help-quiz}
+\end{minipage}\par\medskip
+
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering
+\includegraphics[width=0.9\linewidth,height=0.4\textheight,keepaspectratio]{Pics/udemy-help-review-process.png}
+\captionof{figure}{Statuses of a course in the quality review \cite{ref10}.}\label{fig:udemy-help-review-process}
+\end{minipage}\par\medskip
+
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering
+\includegraphics[width=0.9\linewidth,height=0.4\textheight,keepaspectratio]{Pics/udemy-help-free-course.png}
+\captionof{figure}{Free courses have no certificate of completion, Q\&A or direct messaging \cite{ref13}.}\label{fig:udemy-help-free-course}
+\end{minipage}\par\medskip
+
+% ======================================================================
+% 1.2 và 1.2.1
+% ======================================================================
+
+\subsection{Describe the proposed system}\label{sec:1-2}
+
+\subsubsection{Describe the proposed application/system}\label{sec:1-2-1}
+
+The proposed system is an online learning platform that offers every course for free and is funded by donations. It follows the course model of Udemy described in Section~\ref{sec:1-1}. Instructors build courses from modules, lessons and quizzes, an administrator reviews each course before it is published, and learners enroll, study, take quizzes, ask questions and review the courses they take.
+
+The platform differs from Udemy in three ways. Every course is free, so the database keeps no prices, orders or payments. Every course has a question and answer area, which Udemy turns off for free courses, because supporting learners is the purpose of a charitable platform. Every instructor must be approved by an administrator before creating courses, because a free platform has no sales figures that reveal weak courses. The platform also sets its own limits instead of those of Udemy. Users of any age may register, because some courses are made for children. A course needs at least 15 minutes of video rather than 30 before it can be submitted for review, so that volunteer instructors can publish short courses. A quiz question has at most five answer options rather than 15, and a course may carry any number of topics. Prices, carts, wishlists, coupons, refunds, revenue sharing, certificates, direct messaging, subscriptions, assignments, coding exercises and notifications are outside the scope of the system, and donations are processed outside the database.
+
+The system has four kinds of users. Visitors browse and search the published courses and watch preview lessons without an account, so they are not stored in the database. A visitor who registers becomes a learner, who enrolls in courses, studies lessons, takes quizzes, asks and answers questions and reviews the courses they take. A user whose instructor application is approved also becomes an instructor, who creates courses, teaches them alone or with other instructors and answers the questions of learners. Administrators are staff accounts that decide on instructor applications, review submitted courses, maintain categories and topics, and hide inappropriate questions, replies and reviews. Every account holds at least one role and may hold several at once. Hiding content only changes its Status from Visible to Hidden, and an administrator may not decide on their own application or review a course they teach.
+
+The main functions fall into seven groups. Account management covers registration, signing in, profile updates, deactivation by the owner, suspension by an administrator and instructor applications. Course discovery lets users browse the category tree, search by keyword and filter by category, topic, level, language and average rating. Course creation lets instructors build a course from ordered modules, lessons and quizzes, tag it with topics and mark one of them as primary, add co-instructors and submit it for review. An administrator then approves the course or returns it with feedback. Learning lets a learner enroll in any live course for free, resume a video where they stopped and track the share of lessons completed. Assessment lets a learner attempt a quiz any number of times, and the system scores each attempt from the selected options. Interaction lets enrolled learners ask questions about a course or one of its lessons, and lets learners and the visible instructors reply. An instructor can mark the top answer, and each learner can rate a course once per enrollment and edit the rating later. Reporting gives instructors summaries of enrollments, progress, quiz results and ratings, and gives administrators summaries of applications, publication reviews and hidden content.
+
+% ======================================================================
+% 1.2.2
+% ======================================================================
+
+\subsubsection{Describe entity types, attributes, and relationships}\label{sec:1-2-2}
+
+The database has four groups of entity types: accounts and roles, the catalogue and course content, quizzes, and learning and interaction. Names are written as they appear in the EERD.
+
+The platform keeps a USER\_\allowbreak{}ACCOUNT for every registered person. An account is identified by a UserID generated by the system and also by its unique Email. For each account we store a PasswordHash, a FullName composed of a FirstName and a LastName, a DateOfBirth, a Status that is Active, Deactivated or Suspended, and the time of creation (CreatedAt). The Age is derived from DateOfBirth and the current date. Every account is specialized into one or more of the subclasses LEARNER, INSTRUCTOR and ADMINISTRATOR, so the specialization is total and overlapping, and the subclasses inherit UserID as their key. A learner may record a PreferredLanguage and a LearningGoal. An instructor has a Headline and an optional Biography for the public profile, and an administrator has an EmployeeCode and an optional JobTitle.
+
+A user who wants to teach submits an INSTRUCTOR\_\allowbreak{}APPLICATION, identified by an ApplicationID. It records the time of submission (SubmittedAt), a Status that is Pending, Approved or Rejected, the time of the decision (DecisionAt) and optional Notes. Every application is submitted by exactly one user account, and an account may submit many applications or none (SUBMITS, 1:N). An administrator may decide many applications, and an application is decided by at most one administrator, none while it is pending (DECIDES, 1:N).
+
+Each CATEGORY has a CategoryID, a Name and an optional Description. Categories form a tree of two levels through the recursive relationship HAS\_\allowbreak{}SUBCATEGORY (1:N). A category in the ParentCategory role may have many categories in the Subcategory role, and a subcategory has at most one parent. A TOPIC, such as Python or SQL, has a TopicID and a Name.
+
+The central entity type is COURSE, identified by a CourseID. A course has a Title, an optional Subtitle, an optional Description, an optional Level, a Language, a Status, the time of creation (CreatedAt) and the time it first went live (PublishedAt). The Level is Beginner, Intermediate, Expert or All Levels, and the Status is Draft, In Review, Needs Fixes, Live or Unpublished. The multivalued attributes LearningOutcome and Requirement hold the sentences of ``What you'll learn'' and ``Requirements''. AverageRating is derived as the mean rating of the visible reviews of the course.
+
+Every course is classified into exactly one category, and a category may classify many courses or none (CLASSIFIES, 1:N). A course may be tagged with many topics and a topic may label many courses (TAGGED\_\allowbreak{}WITH, N:M), and IsPrimary marks the main topic of a course. Every course is taught by at least one instructor, and an instructor may teach many courses or none (TEACHES, N:M). For each instructor of a course, TEACHES records the time the instructor was added (AssignedAt), whether the instructor owns the course (IsOwner) and whether the instructor is shown on the course page (IsVisible).
+
+MODULE is a weak entity type owned by COURSE through the identifying relationship HAS\_\allowbreak{}MODULE (1:N). Its partial key ModuleNo numbers the modules within a course, and a module also has a Title, an optional Description and a DisplayOrder. A course may have many modules or none. A LESSON is a video or article lecture identified by a LessonID. It has a Title, a ContentType that is Video or Article, a ResourceURL, a length in minutes (DurationMinutes), a DisplayOrder and an IsPreview flag for lessons that visitors may watch. Every lesson belongs to exactly one module, and a module may contain many lessons or none (HAS\_\allowbreak{}LESSON, 1:N).
+
+Each submission of a course for publication is a PUBLICATION\_\allowbreak{}REVIEW, identified by a PublicationReviewID. It records SubmittedAt, a Decision that is Approved or Needs Fixes, optional Feedback and ReviewedAt, and the Decision and ReviewedAt stay empty until the review is processed. Every review concerns exactly one course, and a course may undergo many reviews or none (UNDERGOES, 1:N). An administrator may evaluate many reviews, and a review is evaluated by at most one administrator (EVALUATES, 1:N).
+
+A QUIZ is identified by a QuizID and has a Title, a QuizType that is Quiz or Practice Test, a PassingScore, a time limit (TimeLimitMinutes) and a DisplayOrder shared with the lessons of its module. Only practice tests use the PassingScore and the time limit. Every quiz belongs to exactly one module, and a module may contain many quizzes or none (HAS\_\allowbreak{}QUIZ, 1:N).
+
+QUIZ\_\allowbreak{}QUESTION is a weak entity type owned by QUIZ through the identifying relationship HAS\_\allowbreak{}QUESTION (1:N), and its partial key QuestionNo numbers the questions within a quiz. A question has a Prompt, a QuestionType that is Multiple Choice or Multiple Selection, the Points it is worth and an optional Explanation. A question may refer to at most one lesson for revision, and a lesson may be related to many questions, with neither side mandatory (RELATES\_\allowbreak{}TO, 1:N). ANSWER\_\allowbreak{}OPTION is a weak entity type owned by QUIZ\_\allowbreak{}QUESTION through the identifying relationship HAS\_\allowbreak{}OPTION (1:N). It has the partial key OptionNo, an OptionText and an IsCorrect flag.
+
+Each time a learner takes a quiz, the system records a QUIZ\_\allowbreak{}ATTEMPT, identified by an AttemptID, with an AttemptNo, StartedAt and SubmittedAt. Score and Passed are derived attributes. The Score sums the Points of the questions whose selected options are exactly the correct ones, and Passed tells whether the Score, as a percentage, reaches the PassingScore. Every attempt is made at exactly one quiz (ATTEMPT\_\allowbreak{}OF, 1:N) under exactly one enrollment (TAKES, 1:N), and a quiz or an enrollment may have many attempts or none. The options chosen in an attempt are recorded by the N:M relationship SELECTS between QUIZ\_\allowbreak{}ATTEMPT and ANSWER\_\allowbreak{}OPTION.
+
+An ENROLLMENT records one learner in one course. It is identified by an EnrollmentID and has EnrolledAt, a Status that is Active, Completed or Withdrawn, and CompletedAt. ProgressPercentage is derived as the percentage of the lessons of the course that are completed. Every enrollment belongs to exactly one learner (ENROLLS, 1:N) and one course (GRANTS, 1:N), and a learner or a course may have many enrollments or none. The progress is recorded by the N:M relationship LESSON\_\allowbreak{}PROGRESS between ENROLLMENT and LESSON, with a CompletionStatus that is In Progress or Completed, LastPositionSeconds and CompletedAt.
+
+A COURSE\_\allowbreak{}QUESTION is asked under exactly one enrollment, which identifies both the learner and the course, and an enrollment may ask many questions or none (ASKS, 1:N). It has a QuestionID, a Title, an optional Body, CreatedAt and a Status that is Visible or Hidden. A question may concern at most one lesson, and a lesson may be the subject of many questions (CONCERNS, 1:N). QUESTION\_\allowbreak{}REPLY is a weak entity type owned by COURSE\_\allowbreak{}QUESTION through the identifying relationship HAS\_\allowbreak{}REPLY (1:N), with the partial key ReplyNo, a Body, CreatedAt, an IsTopAnswer flag and a Status. Every reply is written by exactly one user account, which may be a learner or an instructor, and an account may write many replies or none (WRITES, 1:N).
+
+Finally, a COURSE\_\allowbreak{}REVIEW stores the rating that a learner gives a course. It has a ReviewID, a Rating from 1.0 to 5.0 in steps of 0.5, an optional Comment, CreatedAt, UpdatedAt and a Status. RATES is the only 1:1 relationship: every review belongs to exactly one enrollment, and an enrollment has at most one review. Attaching the review to the enrollment ensures that a learner reviews only a course they are enrolled in, once per enrollment.
+
+% ======================================================================
+% 1.3 (phần của bạn khác, xem HOOK_13 trong tools/xuat_latex.py)
+% ======================================================================
+\IfFileExists{BTL/semantic-constraints.tex}{\input{BTL/semantic-constraints}}{}
+
+% ======================================================================
+% Part 2
+% ======================================================================
+
+\clearpage
+\newgeometry{margin=8mm}
+\ifdefined\pdfpageattr\xdef\eerdpageattr{\the\pdfpageattr}\fi
+\edef\eerdW{\the\textheight}\edef\eerdH{\the\textwidth}
+\phantomsection\addcontentsline{toc}{section}{Part 2. EERD design}
+\setcounter{section}{2}\setcounter{subsection}{0}
+
+\thispagestyle{empty}
+\ifdefined\pdfpageattr\global\pdfpageattr\expandafter{\eerdpageattr /Rotate 90}\fi
+\noindent\rotatebox{90}{\begin{minipage}[c][\eerdH][c]{\eerdW}\centering
+{\Large\bfseries Part 2. EERD design\par}\medskip
+\includegraphics[page=1,width=\linewidth,height=\dimexpr\eerdH-16mm\relax,keepaspectratio]{Pics/eerd-u0-report.pdf}
+\captionof{figure}{EERD of the proposed online learning platform, drawn in the notation of the course textbook~\cite{ref14} and slides~\cite{ref15}.}\label{fig:eerd-0}
+\end{minipage}}
+\clearpage
+
+\ifdefined\pdfpageattr\global\pdfpageattr\expandafter{\eerdpageattr}\fi
+\restoregeometry
+
+% ======================================================================
+% Part 3 (phần của bạn khác)
+% ======================================================================
+\IfFileExists{BTL/part3-mapping.tex}{\clearpage\input{BTL/part3-mapping}}{}
+
+% ======================================================================
+% References
+% ======================================================================
+
+\phantomsection\addcontentsline{toc}{section}{References}
+\begin{thebibliography}{99}
+
+\bibitem{ref1} Udemy. \href{https://www.udemy.com/terms/terms-of-use/}{Terms of Use}.
+\bibitem{ref2} Udemy Help Center. \href{https://support.udemy.com/hc/en-us/articles/229604948-How-to-become-a-Premium-Instructor}{How to become a Premium Instructor}.
+\bibitem{ref3} Udemy Help Center. \href{https://web.archive.org/web/20250813190457/https://support.udemy.com/hc/en-us/articles/229604308-Instructors-How-to-Add-Co-instructors-And-Teaching-Assistants-And-Manage-Course-Permissions}{How to add co-instructors and teaching assistants and manage course permissions}.
+\bibitem{ref4} Udemy Help Center. \href{https://web.archive.org/web/20251009080510/https://support.udemy.com/hc/en-us/articles/115000371028-Adding-and-Proposing-Topics-for-Your-Course}{Adding and proposing topics for your course}.
+\bibitem{ref5} Udemy Help Center. \href{https://web.archive.org/web/20250814182348/https://support.udemy.com/hc/en-us/articles/229604888-Add-Descriptions-for-your-Intended-Learners}{Add descriptions for your intended learners}.
+\bibitem{ref6} Udemy Help Center. \href{https://web.archive.org/web/20250905184626/https://support.udemy.com/hc/en-us/articles/229231627-Create-a-Multiple-Choice-Quiz}{Create a quiz for your course}.
+\bibitem{ref7} Udemy Help Center. \href{https://web.archive.org/web/20251009081440/https://support.udemy.com/hc/en-us/articles/1500006547442-How-to-Create-Practice-Tests-or-Practice-Test-Courses}{How to create practice tests or practice test courses}.
+\bibitem{ref8} Udemy Help Center. \href{https://web.archive.org/web/20250812153105/https://support.udemy.com/hc/en-us/articles/10985362294551-Taking-Practice-Tests}{Taking practice tests}.
+\bibitem{ref9} Udemy Help Center. \href{https://web.archive.org/web/20260326155318/https://support.udemy.com/hc/en-us/articles/229604988-Udemy-Course-Quality-Checklist}{Udemy course quality checklist}.
+\bibitem{ref10} Udemy Help Center. \href{https://support.udemy.com/hc/en-us/articles/229605348-Udemy-s-Quality-Review-Process}{Udemy's Quality Review Process}.
+\bibitem{ref11} Udemy Help Center. \href{https://web.archive.org/web/20250620141207/https://support.udemy.com/hc/en-us/articles/229233387-How-to-Ask-a-Question-About-a-Course-You-re-Taking}{How to ask a question about a course you're taking}.
+\bibitem{ref12} Udemy Help Center. \href{https://web.archive.org/web/20250718194458/https://support.udemy.com/hc/en-us/articles/229234267-How-to-Leave-and-Edit-a-Course-Rating}{How to leave and edit a course rating}.
+\bibitem{ref13} Udemy Help Center. \href{https://web.archive.org/web/20260215203407/https://support.udemy.com/hc/en-us/articles/360040701614-The-Free-Course-Experience}{The free course experience}.
+\bibitem{ref14} R. Elmasri and S. B. Navathe. Fundamentals of Database Systems, 7th edition. Pearson, 2016.
+\bibitem{ref15} Faculty of Computer Science and Engineering, Ho Chi Minh City University of Technology. Database Systems lecture slides, Chapter 2 (ER and EER models) and Chapter 3 (ER/EER-to-relational mapping). Semester 1, 2026-2027.
+\end{thebibliography}
+{\small\noindent All online sources were accessed between 30 September and 1 October 2026. Udemy later moved its Help Center, so the links of references 3 to 9 and 11 to 13 open archived copies in the Internet Archive.\par}

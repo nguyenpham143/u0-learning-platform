@@ -1,0 +1,25 @@
+<section id="schema-course" data-transition="fade" style="background:#F7F6F2;color:#3D4555;font-family:'IBM Plex Sans', Arial, sans-serif;padding:80px 96px 144px;display:flex;flex-direction:column;gap:32px">
+<h2 style="font-size:56px;font-weight:600;line-height:1.15;color:#14213D">Schema close view: catalogue and course</h2>
+<div style="display:flex;gap:48px;align-items:center">
+<div style="width:1180px;display:flex;justify-content:center">
+<img src="/_blob/4ac17b3d7c7400de47a1981706b13221" alt="Schema tables CATEGORY, TOPIC, COURSE, COURSE_LEARNING_OUTCOME, COURSE_REQUIREMENT, TAGGED_WITH, TEACHES and PUBLICATION_REVIEW" style="width:1180px;height:666px;object-fit:contain;background:#FFFFFF;border:1px solid #DDD8CC;border-radius:12px">
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;flex-direction:column;gap:8px;background:#FFFEFB;border:1px solid #DDD8CC;border-left:6px solid #23407E;border-radius:12px;padding:24px 28px">
+<h3 style="font-size:28px;font-weight:600;color:#14213D">Multivalued tables</h3>
+<p style="font-size:24px;line-height:1.4">COURSE_LEARNING_OUTCOME and COURSE_REQUIREMENT are keyed by CourseID and the value.</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px;background:#FFFEFB;border:1px solid #DDD8CC;border-left:6px solid #23407E;border-radius:12px;padding:24px 28px">
+<h3 style="font-size:28px;font-weight:600;color:#14213D">N:M tables</h3>
+<p style="font-size:24px;line-height:1.4">TAGGED_WITH and TEACHES are keyed by both foreign keys and keep the pair attributes.</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px;background:#FFFEFB;border:1px solid #DDD8CC;border-left:6px solid #23407E;border-radius:12px;padding:24px 28px">
+<h3 style="font-size:28px;font-weight:600;color:#14213D">1:N as columns</h3>
+<p style="font-size:24px;line-height:1.4">CategoryID, ParentCategoryID, CourseID and ReviewerID sit in the table of the N side.</p>
+</div>
+</div>
+</div>
+<p style="position:absolute;left:96px;bottom:56px;width:900px;font-size:24px;color:#5F6673">CO2014 Assignment 1 · Group 5</p>
+<p style="position:absolute;right:96px;bottom:56px;width:700px;font-size:24px;color:#5F6673;text-align:right">Part 3 · Mapping</p>
+<aside>About 1 minute. CATEGORY refers to itself through ParentCategoryID, which allows NULL for a root category. COURSE carries CategoryID as a NOT NULL foreign key because CLASSIFIES is total. The two multivalued attributes become COURSE_LEARNING_OUTCOME and COURSE_REQUIREMENT, each keyed by CourseID plus the value. TAGGED_WITH is keyed by TopicID and CourseID and keeps IsPrimary. TEACHES is keyed by InstructorID and CourseID and keeps AssignedAt, IsOwner and IsVisible. PUBLICATION_REVIEW has CourseID for UNDERGOES and ReviewerID for EVALUATES; ReviewerID allows NULL until the review is processed.</aside>
+</section>

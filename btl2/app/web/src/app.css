@@ -1,0 +1,65 @@
+/* The parts of the Udemy look that antd tokens cannot set (spec 9.7). Colours match src/theme.js. */
+
+body {
+  margin: 0;
+}
+
+/* White bar with a soft shadow, kept on screen while the page scrolls, as on Udemy. */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08), 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* On a phone the bar wraps to three rows, too tall to keep on screen. */
+@media (max-width: 767px) {
+  .app-header {
+    position: static;
+  }
+}
+
+.app-brand {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 72px;
+  white-space: nowrap;
+  color: #16161d;
+}
+
+.app-brand span {
+  color: #6d28d2;
+}
+
+/* Udemy writes headings bold and tight, and form labels bold. */
+h1.ant-typography,
+h2.ant-typography,
+h3.ant-typography {
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.ant-form-vertical .ant-form-item-label > label {
+  font-weight: 700;
+}
+
+/* Status badge: flat, square cornered, bold, like the badges on Udemy course cards. */
+.status-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 18px;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+/* Section names inside a form ("Course details", "Basic info", "Ownership"). */
+.form-section {
+  margin: 8px 0 12px;
+  font-size: 16px;
+  font-weight: 700;
+}

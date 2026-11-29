@@ -1,0 +1,25 @@
+<section id="eerd-progress" data-transition="fade" style="background:#F7F6F2;color:#3D4555;font-family:'IBM Plex Sans', Arial, sans-serif;padding:80px 96px 144px;display:flex;flex-direction:column;gap:32px">
+<h2 style="font-size:56px;font-weight:600;line-height:1.15;color:#14213D">EERD close view: progress and attempts</h2>
+<div style="display:flex;gap:48px;align-items:center">
+<div style="width:1180px;display:flex;justify-content:center">
+<img src="/_blob/970f84b4980d7fa040e90b513a92eec9" alt="EERD area with ENROLLMENT, TAKES, QUIZ_ATTEMPT, SELECTS, ANSWER_OPTION, LESSON_PROGRESS, LESSON, CONCERNS and COURSE_QUESTION" style="width:1180px;height:686px;object-fit:contain;background:#FFFFFF;border:1px solid #DDD8CC;border-radius:12px">
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;flex-direction:column;gap:8px;background:#FFFEFB;border:1px solid #DDD8CC;border-left:6px solid #2B5FD9;border-radius:12px;padding:24px 28px">
+<h3 style="font-size:28px;font-weight:600;color:#14213D">LESSON_PROGRESS</h3>
+<p style="font-size:24px;line-height:1.4">An N:M relationship whose attributes describe one enrollment in one lesson.</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px;background:#FFFEFB;border:1px solid #DDD8CC;border-left:6px solid #2B5FD9;border-radius:12px;padding:24px 28px">
+<h3 style="font-size:28px;font-weight:600;color:#14213D">Derived values</h3>
+<p style="font-size:24px;line-height:1.4">ProgressPercentage, Score and Passed are computed, so they are drawn dashed.</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px;background:#FFFEFB;border:1px solid #DDD8CC;border-left:6px solid #2B5FD9;border-radius:12px;padding:24px 28px">
+<h3 style="font-size:28px;font-weight:600;color:#14213D">Optional lessons</h3>
+<p style="font-size:24px;line-height:1.4">CONCERNS and RELATES_TO are partial: a question need not point at a lesson.</p>
+</div>
+</div>
+</div>
+<p style="position:absolute;left:96px;bottom:56px;width:900px;font-size:24px;color:#5F6673">CO2014 Assignment 1 · Group 5</p>
+<p style="position:absolute;right:96px;bottom:56px;width:700px;font-size:24px;color:#5F6673;text-align:right">Part 2 · EERD</p>
+<aside>About 45 seconds. LESSON_PROGRESS links an enrollment to the lessons it has studied. CompletionStatus, LastPositionSeconds and CompletedAt belong to the pair, which is why it is an N:M relationship and not a foreign key; LastPositionSeconds lets a learner resume a video. ProgressPercentage is derived from the completed lessons, and Score and Passed from the selected options, so all three are dashed ellipses and are not stored. Each quiz attempt is taken under one enrollment through TAKES and at one quiz through ATTEMPT_OF. A course question may concern one lesson, but it does not have to, so CONCERNS is partial on both sides.</aside>
+</section>

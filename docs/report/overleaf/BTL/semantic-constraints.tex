@@ -1,0 +1,58 @@
+% 1.3 Semantic constraints
+% Sinh tự động bởi tools/xuat_latex.py từ docs/report/1-3-semantic-constraints-group.md. Sửa file markdown rồi chạy lại script.
+% emergencystretch cho TeX giãn dòng thêm khi một tên dài như COURSE_QUESTION rơi vào cuối dòng.
+% uchyph=0 cấm ngắt từ bắt đầu bằng chữ hoa, để tên thuộc tính như ReviewedAt không bị tách hai dòng.
+\setlength{\emergencystretch}{4em}
+\uchyph=0
+
+\subsection{Semantic constraints}\label{sec:1-3}
+
+\textbf{1. Application Review Independence:} An ADMINISTRATOR must not decide an INSTRUCTOR\_\allowbreak{}APPLICATION submitted by the same account. The administrator associated through DECIDES and the applicant associated through SUBMITS must represent different USER\_\allowbreak{}ACCOUNTs.
+
+\textbf{2. Pending Application Limit:} Each USER\_\allowbreak{}ACCOUNT must have at most one INSTRUCTOR\_\allowbreak{}APPLICATION with Status equal to Pending at any time.
+
+\textbf{3. Course Ownership:} Each COURSE must have exactly one associated INSTRUCTOR for whom IsOwner in TEACHES is true. All other instructors associated with the same course must have IsOwner equal to false.
+
+\textbf{4. Topic Assignment:} If the course has any associated topics, exactly one of those associations must have IsPrimary equal to true.
+
+\textbf{5. Topic Preservation:} The TOPICs associated with a COURSE must not be changed after the course becomes Live.
+
+\textbf{6. Publication Requirements:} When a COURSE is submitted for publication review, it must contain at least five LESSONs across its MODULEs. The total DurationMinutes of its LESSONs with ContentType equal to Video must be at least 15 minutes, and the course must have at least four LearningOutcome values.
+
+\textbf{7. Publication Review Independence:} An ADMINISTRATOR must not evaluate a PUBLICATION\_\allowbreak{}REVIEW for a COURSE that the same account teaches as an INSTRUCTOR. This restriction applies to all instructors associated with the course through TEACHES, including its owner and co-instructors.
+
+\textbf{8. Question Option Validity:} Each QUIZ\_\allowbreak{}QUESTION must have no more than 5 ANSWER\_\allowbreak{}OPTIONs. A question whose QuestionType is Multiple Choice must have exactly one option with IsCorrect equal to true. A question whose QuestionType is Multiple Selection must have at least two options with IsCorrect equal to true.
+
+\textbf{9. Multiple Choice Selection Limit:} Within a single QUIZ\_\allowbreak{}ATTEMPT, at most one ANSWER\_\allowbreak{}OPTION may be selected through SELECTS for each QUIZ\_\allowbreak{}QUESTION whose QuestionType is Multiple Choice.
+
+\textbf{10. Enrollment Uniqueness:} A LEARNER must have at most one ENROLLMENT for the same COURSE, regardless of the enrollment's Status. Multiple ENROLLMENT instances must not represent the same pair of learner and course.
+
+\textbf{11. Course Review Eligibility:} A COURSE\_\allowbreak{}REVIEW may be created only if its associated ENROLLMENT already has at least one LESSON\_\allowbreak{}PROGRESS association, indicating that the learner has started studying the course.
+
+\textbf{12. Rating Validity:} The Rating of a COURSE\_\allowbreak{}REVIEW must be one of the following values: 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, or 5.0.
+
+\textbf{13. Reply Author Eligibility:} A QUESTION\_\allowbreak{}REPLY may be written only by a USER\_\allowbreak{}ACCOUNT that is either a LEARNER with an ENROLLMENT for the course concerned or an INSTRUCTOR associated with that course through TEACHES with IsVisible equal to true.
+
+\textbf{14. Top Answer Selection:} For each COURSE\_\allowbreak{}QUESTION, at most one associated QUESTION\_\allowbreak{}REPLY may have IsTopAnswer equal to true. Only an INSTRUCTOR associated through TEACHES with the course concerned may designate a reply as the top answer.
+
+\textbf{15. Content Ordering:} DisplayOrder values must be unique across all LESSON and QUIZ instances within the same MODULE. Duplicate positions are prohibited both within each entity type and between the two entity types.
+
+\textbf{16. Instructor Qualification:} Every INSTRUCTOR must have at least one INSTRUCTOR\_\allowbreak{}APPLICATION submitted by the same USER\_\allowbreak{}ACCOUNT with Status equal to Approved.
+
+\textbf{17. Application Decision Consistency:} While an INSTRUCTOR\_\allowbreak{}APPLICATION has Status equal to Pending, DecisionAt must be null and no ADMINISTRATOR may be associated through DECIDES. A non-null DecisionAt is permitted only when Status is Approved or Rejected, and its value must be later than SubmittedAt. When Status is Approved or Rejected, DecisionAt must not be null and an ADMINISTRATOR must be associated through DECIDES.
+
+\textbf{18. Publication Review Assignment:} A PUBLICATION\_\allowbreak{}REVIEW that has not yet been processed must not be associated with an ADMINISTRATOR through EVALUATES. A review counts as processed once its Decision is not null. A processed review must have a ReviewedAt later than its SubmittedAt and an ADMINISTRATOR associated through EVALUATES.
+
+\textbf{19. Practice Test Attribute Consistency:} PassingScore and TimeLimitMinutes may contain values only when QUIZ.QuizType is Practice Test. When QuizType is Quiz, both attributes must be null. When QuizType is Practice Test, both attributes must not be null, and PassingScore must be between 0 and 100.
+
+\textbf{20. Publication Approval Consistency:} A COURSE may have Status equal to Live only if its latest PUBLICATION\_\allowbreak{}REVIEW has Decision equal to Approved.
+
+\textbf{21. Lesson Progress Consistency:} Every LESSON associated with an ENROLLMENT through LESSON\_\allowbreak{}PROGRESS must belong, through its MODULE, to the same COURSE as that enrollment.
+
+\textbf{22. Quiz Attempt Consistency:} For every QUIZ\_\allowbreak{}ATTEMPT, the QUIZ associated through ATTEMPT\_\allowbreak{}OF must belong, through its MODULE, to the same COURSE as the ENROLLMENT associated through TAKES.
+
+\textbf{23. Answer Selection Consistency:} Every ANSWER\_\allowbreak{}OPTION selected through SELECTS must belong to a QUIZ\_\allowbreak{}QUESTION contained in the same QUIZ as the corresponding QUIZ\_\allowbreak{}ATTEMPT.
+
+\textbf{24. Related Lesson Consistency:} If a QUIZ\_\allowbreak{}QUESTION is associated with a LESSON through RELATES\_\allowbreak{}TO, that lesson must belong to the same COURSE as the QUIZ containing the question.
+
+\textbf{25. Course Question Consistency:} If a COURSE\_\allowbreak{}QUESTION refers to a LESSON through CONCERNS, that lesson must belong to the same COURSE as the ENROLLMENT associated with the question through ASKS.

@@ -1,0 +1,502 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>BTL1 Group 5 draft</title><style>
+@page { size: A4; margin: 20mm 20mm 22mm 20mm; }
+@page landscape { size: A4 landscape; margin: 12mm 12mm 16mm 12mm; }
+@page figp { size: A4 portrait; margin: 12mm 12mm 16mm 12mm; }
+html { font-family: "Times New Roman", Times, serif; font-size: 11.5pt; line-height: 1.42; color: #000; }
+body { margin: 0; }
+p { margin: 0 0 7pt 0; }
+h1 { font-size: 17pt; break-before: page; margin: 0 0 12pt 0; }
+h2 { font-size: 13.5pt; margin: 16pt 0 7pt 0; break-after: avoid; }
+h3 { font-size: 12pt; margin: 13pt 0 6pt 0; break-after: avoid; }
+h4 { font-size: 11.5pt; font-style: italic; margin: 10pt 0 5pt 0; break-after: avoid; }
+figure { margin: 8pt 0 12pt 0; break-inside: avoid; text-align: center; }
+figure img { max-width: 100%; max-height: 112mm; border: 0.5pt solid #bbb; }
+figcaption { font-style: italic; font-size: 10.5pt; margin-top: 4pt; text-align: center; }
+table { border-collapse: collapse; width: 100%; margin: 4pt 0 10pt 0; font-size: 9.5pt; line-height: 1.3; }
+th, td { border: 0.6pt solid #555; padding: 3pt 5pt; vertical-align: top; text-align: left; }
+th { background: #eee; }
+tr { break-inside: avoid; }
+a { color: #000; text-decoration: none; }
+code { font-size: 9.5pt; }
+.mark { position: absolute; font-size: 1px; color: #fff; }
+.todo { background: #ffe680; padding: 0 2pt; }
+.draft-note { border: 1pt solid #3b7dd8; background: #eef4fd; padding: 6pt 9pt; margin: 6pt 0 12pt 0;
+  font-family: "Helvetica Neue", Arial, sans-serif; font-size: 9pt; line-height: 1.35; break-inside: avoid; }
+.draft-note p { text-align: left; margin: 0 0 4pt 0; }
+.draft-note table { font-size: 8.5pt; margin: 4pt 0 0 0; }
+.cover { text-align: center; break-after: page; padding-top: 18mm; }
+.cover p { text-align: center; }
+.cover-uni { font-weight: bold; font-size: 12pt; line-height: 1.6; }
+.cover-course { margin-top: 30mm !important; font-size: 13pt; }
+.cover-title { font-size: 26pt; font-weight: bold; margin: 8mm 0 4mm 0 !important; }
+.cover-topic { font-size: 15pt; margin-bottom: 18mm !important; }
+.cover table { width: auto; margin: 0 auto 8mm auto; font-size: 11pt; }
+.cover-info td { border: none; padding: 2pt 8pt; }
+.cover-info td:first-child { font-weight: bold; text-align: right; }
+.cover-date { margin-top: 22mm !important; }
+.toc { break-after: page; }
+.toc-title { font-size: 17pt; font-weight: bold; margin-bottom: 10pt; }
+.toc .l1, .toc .l2, .toc .l3 { display: flex; align-items: baseline; margin: 2pt 0; }
+.toc .l1 { font-weight: bold; margin-top: 7pt; }
+.toc .l2 { padding-left: 16pt; }
+.toc .l3 { padding-left: 32pt; }
+.toc .dots { flex: 1; border-bottom: 0.8pt dotted #444; margin: 0 4pt; transform: translateY(-3pt); }
+.figslot { break-before: page; break-after: page; }
+.figslot.landscape { page: landscape; }
+.figslot.portrait { page: figp; }
+.figslot .box { height: 170mm; }
+.figslot.portrait .box { height: 252mm; }
+.figslot img { max-width: 100%; max-height: 100%; display: block; margin: 0 auto; }
+@media print { .figslot img { display: none; } }
+.figslot .caption { text-align: center; font-style: italic; margin: 2mm 0 0 0; }
+.refs p.ref { padding-left: 26pt; text-indent: -26pt; }
+.refs p.ref a::after { content: ". " attr(href); word-break: break-all; font-size: 9.5pt; }
+</style></head><body><div class="cover">
+<p class="cover-uni">VIETNAM NATIONAL UNIVERSITY, HO CHI MINH CITY<br>HO CHI MINH CITY UNIVERSITY OF TECHNOLOGY<br>FACULTY OF COMPUTER SCIENCE AND ENGINEERING</p>
+<p class="cover-course">Database Systems (CO2014)</p>
+<p class="cover-title">Assignment 1</p>
+<p class="cover-topic">Data Requirements, EERD and Relational Schema<br>of a Free Online Learning Platform</p>
+<table class="cover-info">
+<tr><td>Lecturer</td><td>Duong Huynh Anh Duc</td></tr>
+<tr><td>Class and group</td><td>CC06, Group 5</td></tr>
+</table>
+<table class="cover-members">
+<tr><th>Student ID</th><th>Full name</th><th>Email address</th></tr>
+<tr><td>2412372</td><td>Phạm Vũ Khôi Nguyên</td><td><span class="todo">email</span></td></tr>
+<tr><td>2411630</td><td>Nguyễn Đình Đăng Khoa</td><td><span class="todo">email</span></td></tr>
+<tr><td>2410236</td><td>Kiều Gia Bảo</td><td><span class="todo">email</span></td></tr>
+<tr><td>2452385</td><td>Lê Bảo Huy</td><td><span class="todo">email</span></td></tr>
+<tr><td>2452357</td><td>Nguyễn Hồng Huy Hoàng</td><td><span class="todo">email</span></td></tr>
+</table>
+<p class="cover-date">Ho Chi Minh City, October 2026</p>
+</div>
+<div class="toc"><div class="toc-title">Contents</div><div class="l1"><span>Introduction</span><span class="dots"></span><span>3</span></div><div class="l2"><span>Rationale</span><span class="dots"></span><span>3</span></div><div class="l2"><span>Objectives</span><span class="dots"></span><span>3</span></div><div class="l2"><span>Task assignment</span><span class="dots"></span><span>3</span></div><div class="l1"><span>Part 1. Data Requirements Analysis</span><span class="dots"></span><span>4</span></div><div class="l2"><span>1.1 Research related applications and systems</span><span class="dots"></span><span>4</span></div><div class="l2"><span>1.2 Describe the proposed system</span><span class="dots"></span><span>8</span></div><div class="l3"><span>1.2.1 Describe the proposed application/system</span><span class="dots"></span><span>8</span></div><div class="l3"><span>1.2.2 Describe entity types, attributes, and relationships</span><span class="dots"></span><span>9</span></div><div class="l2"><span>1.3 Semantic Constraints</span><span class="dots"></span><span>11</span></div><div class="l1"><span>Part 2. EERD Design</span><span class="dots"></span><span>14</span></div><div class="l2"><span>2.1 Layout and Notation</span><span class="dots"></span><span>14</span></div><div class="l2"><span>2.2 Required Components</span><span class="dots"></span><span>15</span></div><div class="l2"><span>2.3 The Diagram</span><span class="dots"></span><span>16</span></div><div class="l1"><span>Part 3. Mapping to the Relational Schema</span><span class="dots"></span><span>22</span></div><div class="l2"><span>Columns that allow NULL</span><span class="dots"></span><span>22</span></div><div class="l2"><span>Counting the tables</span><span class="dots"></span><span>23</span></div><div class="l1"><span>References</span><span class="dots"></span><span>25</span></div>
+<div class="draft-note" markdown="0">
+<p><b>Bản nháp ghép để nhóm đọc, chưa phải bản nộp.</b> Dựng ngày 9/10/2026 bằng
+<code>python3 tools/ghep_bao_cao.py</code> từ các file trong repo. Chữ tô vàng là chỗ còn trống.
+Khung xanh như khung này chỉ có trong bản nháp.</p>
+<table><tr><th>Phần</th><th>File nguồn</th><th>Tình trạng</th></tr>
+<tr><td>Bìa, Introduction</td><td>docs/report/0-front-matter.md</td><td>Nháp mới, thiếu MSSV, email, lớp, mã môn; bảng phân công chờ Q2</td></tr>
+<tr><td>1.1</td><td>docs/report/1-1-reference-systems.md</td><td>Xong bước 1 đến 4 của T3, chờ bước 5 (ảnh cần đăng nhập) và G3</td></tr>
+<tr><td>1.2.1, 1.2.2</td><td>docs/report/1-2-proposed-system.md</td><td>Hoàn chỉnh, chờ G2</td></tr>
+<tr><td>1.3</td><td>docs/report/1-3-semantic-constraints.md</td><td>Hoàn chỉnh, chờ G4</td></tr>
+<tr><td>Part 2 EERD</td><td>docs/report/2-eerd.md và hình đã qua G1</td><td>Hình đã chốt; phần chữ là nháp mới</td></tr>
+<tr><td>Part 3 Mapping</td><td>docs/mapping/mapping.md</td><td>Hoàn chỉnh, chờ G5</td></tr>
+<tr><td>References</td><td>docs/report/references.md</td><td>28 nguồn, đã bỏ Coursera và đánh lại số</td></tr>
+</table>
+</div>
+</div><h1>Introduction</h1>
+<h2>Rationale</h2>
+<p>Online learning platforms let anyone study a subject at their own pace, from short tutorials to complete programmes. Udemy, the platform studied in Section 1.1, shows how much data such a platform has to manage. It keeps accounts that can both study and teach, a catalogue of categories and topics, and courses built from ordered sections, lessons and quizzes. It also reviews each course before it goes live and records the enrollments, progress, quiz attempts, questions and reviews of every learner. These records are closely linked, and many business rules cross several of them, so the platform suits the full design process taught in this course.</p>
+<p>The group chose to design a platform that offers every course for free and is funded by donations. This keeps the structure of Udemy but leaves out prices, carts, orders, coupons, refunds and revenue sharing. The design can therefore concentrate on the learning process itself: who may teach, how a course is built and published, and how learners study, take quizzes and interact. Section 1.2.1 describes how the proposed system differs from Udemy and which features are outside its scope.</p>
+<h2>Objectives</h2>
+<p>In this assignment the group designs the database of the proposed platform at the conceptual and logical levels. The work starts from a study of Udemy, which shows what data an online learning platform has to keep. Part 1 reports this study and defines the users and main functions of the proposed platform. It then describes the entity types, attributes and relationships as in the COMPANY example from the lectures, and lists the semantic constraints that the EERD cannot show. Part 2 gives the EERD. Part 3 maps the EERD to a relational schema and explains how its tables are counted.</p>
+<p>Assignment 2 builds an application on the same schema, so the design has to be implementable as it stands. For this reason the text, the EERD and the schema use the same names, and every table states its keys explicitly. The group also checked that each semantic constraint in Section 1.3 can later be enforced by a CHECK constraint, a trigger or a stored procedure.</p>
+<h2>Task assignment</h2>
+<p>The table below lists the members of the group and their main tasks.</p>
+<table>
+<thead>
+<tr>
+<th>No.</th>
+<th>Full name</th>
+<th>Student ID</th>
+<th>Main tasks</th>
+<th>Contribution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Phạm Vũ Khôi Nguyên</td>
+<td>2412372</td>
+<td>Parts 1 and 2</td>
+<td>20%</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Nguyễn Đình Đăng Khoa</td>
+<td>2411630</td>
+<td>Parts 1, 2 and 3</td>
+<td>20%</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Kiều Gia Bảo</td>
+<td>2410236</td>
+<td>Parts 1 and 2</td>
+<td>20%</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Lê Bảo Huy</td>
+<td>2452385</td>
+<td>Parts 1 and 2</td>
+<td>20%</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Nguyễn Hồng Huy Hoàng</td>
+<td>2452357</td>
+<td>Parts 1 and 2</td>
+<td>20%</td>
+</tr>
+</tbody>
+</table>
+<h1>Part 1. Data Requirements Analysis</h1>
+<h2>1.1 Research related applications and systems</h2>
+<p><strong>Name:</strong> Udemy. <strong>Link:</strong> <a href="https://www.udemy.com">https://www.udemy.com</a></p>
+<p>The group surveyed <strong>Udemy</strong> as the reference system. Udemy gives the proposed system its structure: independent instructors publish courses built from sections, lectures and quizzes, and learners enroll, study, ask questions and review the courses. The observations come from the public pages, help center articles and terms of Udemy, accessed on 30 September and 1 October 2026.</p>
+<p>Udemy is a course marketplace that connects independent instructors with learners. One account can both study and teach, and every account holder must be at least 18 years old [1]. Anyone may publish free courses, but selling courses requires a premium instructor application that Udemy approves [2]. A course has exactly one owner, who cannot be removed, and may add co-instructors with separate permissions [3].</p>
+<p>Visitors browse the catalogue and open course pages without an account (Figure 1). Each course belongs to one category and one subcategory and can carry up to four topics [4]. A course page shows the title, subtitle, rating, numbers of ratings and learners, instructors, language, level, a list of learning outcomes, a list of requirements and the curriculum (Figures 2 to 4). The list of learning outcomes needs at least four entries [5].</p>
+<p>The curriculum is divided into sections, and each section holds ordered lectures, which are videos or articles, and quizzes (Figure 4). Instructors mark selected lectures as free previews. A quiz question is either Multiple Choice or Multiple Selection, with up to 15 answer options [6] (Figure 5). Only practice tests have a time limit and a passing score [7], and learners may retake them without limit [8].</p>
+<p>Before a course goes live, the instructor submits it to the quality review of Udemy. The course needs at least five lectures and 30 minutes of video [9]. The review statuses include Submitted for Review, In Review, Needs Fixes and Live, and a course that needs fixes must be submitted again [10] (Figure 6).</p>
+<p>In the Q&amp;A area of a course, a learner asks a question with a title and details, and instructors reply and can mark one reply as the top answer [11]. A learner may rate a course after starting it, from 1 to 5 stars in steps of half a star, and may edit the rating later [12]. Free courses on Udemy are a simplified experience without a certificate of completion, Q&amp;A or direct messaging [13] (Figure 7). Udemy also sells courses, and Figure 1 shows its cart and a sale banner. Prices, carts, coupons, refunds, revenue sharing and certificates are outside the scope of the proposed system, as Section 1.2.1 explains.</p>
+<p>Sections 1.2 and 1.3 turn these observations into the entity types, attributes, relationships and semantic constraints of the proposed system.</p>
+<p>Figures 1 to 7 were captured on 1 October 2026 without signing in. Figures 2 to 4 come from the public page of one course, and Figures 5 to 7 from the official Udemy Help Center. Where a figure joins parts of one page, a grey dashed band marks the omitted text.</p>
+<figure><img src="../figures/udemy-home.png" alt="Udemy home page"><figcaption>Figure 1. Udemy home page while signed out, with search, the Explore menu, Teach on Udemy, the cart, Log in and Sign up.</figcaption></figure>
+
+<figure><img src="../figures/udemy-course-header.png" alt="Udemy course page header"><figcaption>Figure 2. Course page header: category and subcategory, title, instructor, last update, language, rating and number of learners.</figcaption></figure>
+
+<figure><img src="../figures/udemy-course-outcomes.png" alt="What you&#x27;ll learn box"><figcaption>Figure 3. &quot;What you&#x27;ll learn&quot; list of a course, the source of the multivalued attribute LearningOutcome.</figcaption></figure>
+
+<figure><img src="../figures/udemy-course-content.png" alt="Course content with first section expanded"><figcaption>Figure 4. Course content: sections hold ordered lectures with durations, and some lectures are marked Preview.</figcaption></figure>
+
+<figure><img src="../figures/udemy-help-quiz.png" alt="Quiz question types"><figcaption>Figure 5. Quiz questions are Multiple Choice or Multiple Selection, with up to 15 choices [6].</figcaption></figure>
+
+<figure><img src="../figures/udemy-help-review-process.png" alt="Quality review statuses"><figcaption>Figure 6. Statuses of a course in the quality review [10].</figcaption></figure>
+
+<figure><img src="../figures/udemy-help-free-course.png" alt="Free course experience"><figcaption>Figure 7. Free courses have no certificate of completion, Q&amp;A or direct messaging [13].</figcaption></figure>
+
+<h2>1.2 Describe the proposed system</h2>
+<h3>1.2.1 Describe the proposed application/system</h3>
+<p>The proposed system is an online learning platform that offers every course for free and is funded by donations. It follows the course model of Udemy described in Section 1.1. Instructors build courses from modules, lessons and quizzes, an administrator reviews each course before it is published, and learners enroll, study, take quizzes, ask questions and review the courses they take.</p>
+<p>The platform differs from Udemy in three ways. Every course is free, so the database keeps no prices, orders or payments. Every course has a question and answer area, which Udemy turns off for free courses, because supporting learners is the purpose of a charitable platform. Every instructor must be approved by an administrator before creating courses, because a free platform has no sales figures that reveal weak courses. The platform also sets its own limits instead of those of Udemy. Users of any age may register, because some courses are made for children. A course needs at least 15 minutes of video rather than 30 before it can be submitted for review, so that volunteer instructors can publish short courses. A quiz question has at most five answer options rather than 15, and a course may carry any number of topics. Prices, carts, wishlists, coupons, refunds, revenue sharing, certificates, direct messaging, subscriptions, assignments, coding exercises and notifications are outside the scope of the system, and donations are processed outside the database.</p>
+<p>The system has four kinds of users. Visitors browse and search the published courses and watch preview lessons without an account, so they are not stored in the database. A visitor who registers becomes a learner, who enrolls in courses, studies lessons, takes quizzes, asks and answers questions and reviews the courses they take. A user whose instructor application is approved also becomes an instructor, who creates courses, teaches them alone or with other instructors and answers the questions of learners. Administrators are staff accounts that decide on instructor applications, review submitted courses, maintain categories and topics, and hide inappropriate questions, replies and reviews. Every account holds at least one role and may hold several at once. Hiding content only changes its Status from Visible to Hidden, and an administrator may not decide on their own application or review a course they teach.</p>
+<p>The main functions fall into seven groups. Account management covers registration, signing in, profile updates, deactivation by the owner, suspension by an administrator and instructor applications. Course discovery lets users browse the category tree, search by keyword and filter by category, topic, level, language and average rating. Course creation lets instructors build a course from ordered modules, lessons and quizzes, tag it with topics and mark one of them as primary, add co-instructors and submit it for review. An administrator then approves the course or returns it with feedback. Learning lets a learner enroll in any live course for free, resume a video where they stopped and track the share of lessons completed. Assessment lets a learner attempt a quiz any number of times, and the system scores each attempt from the selected options. Interaction lets enrolled learners ask questions about a course or one of its lessons, and lets learners and the visible instructors reply. An instructor can mark the top answer, and each learner can rate a course once per enrollment and edit the rating later. Reporting gives instructors summaries of enrollments, progress, quiz results and ratings, and gives administrators summaries of applications, publication reviews and hidden content.</p>
+<h3>1.2.2 Describe entity types, attributes, and relationships</h3>
+<p>The database has four groups of entity types: accounts and roles, the catalogue and course content, quizzes, and learning and interaction. Names are written as they appear in the EERD.</p>
+<p>The platform keeps a USER_ACCOUNT for every registered person. An account is identified by a UserID generated by the system and also by its unique Email. For each account we store a PasswordHash, a FullName composed of a FirstName and a LastName, a DateOfBirth, a Status that is Active, Deactivated or Suspended, and the time of creation (CreatedAt). The Age is derived from DateOfBirth and the current date. Every account is specialized into one or more of the subclasses LEARNER, INSTRUCTOR and ADMINISTRATOR, so the specialization is total and overlapping, and the subclasses inherit UserID as their key. A learner may record a PreferredLanguage and a LearningGoal. An instructor has a Headline and an optional Biography for the public profile, and an administrator has an EmployeeCode and an optional JobTitle.</p>
+<p>A user who wants to teach submits an INSTRUCTOR_APPLICATION, identified by an ApplicationID. It records the time of submission (SubmittedAt), a Status that is Pending, Approved or Rejected, the time of the decision (DecisionAt) and optional Notes. Every application is submitted by exactly one user account, and an account may submit many applications or none (SUBMITS, 1:N). An administrator may decide many applications, and an application is decided by at most one administrator, none while it is pending (DECIDES, 1:N).</p>
+<p>Each CATEGORY has a CategoryID, a Name and an optional Description. Categories form a tree of two levels through the recursive relationship HAS_SUBCATEGORY (1:N). A category in the ParentCategory role may have many categories in the Subcategory role, and a subcategory has at most one parent. A TOPIC, such as Python or SQL, has a TopicID and a Name.</p>
+<p>The central entity type is COURSE, identified by a CourseID. A course has a Title, an optional Subtitle, an optional Description, an optional Level, a Language, a Status, the time of creation (CreatedAt) and the time it first went live (PublishedAt). The Level is Beginner, Intermediate, Expert or All Levels, and the Status is Draft, In Review, Needs Fixes, Live or Unpublished. The multivalued attributes LearningOutcome and Requirement hold the sentences of "What you'll learn" and "Requirements". AverageRating is derived as the mean rating of the visible reviews of the course.</p>
+<p>Every course is classified into exactly one category, and a category may classify many courses or none (CLASSIFIES, 1:N). A course may be tagged with many topics and a topic may label many courses (TAGGED_WITH, N:M), and IsPrimary marks the main topic of a course. Every course is taught by at least one instructor, and an instructor may teach many courses or none (TEACHES, N:M). For each instructor of a course, TEACHES records the time the instructor was added (AssignedAt), whether the instructor owns the course (IsOwner) and whether the instructor is shown on the course page (IsVisible).</p>
+<p>MODULE is a weak entity type owned by COURSE through the identifying relationship HAS_MODULE (1:N). Its partial key ModuleNo numbers the modules within a course, and a module also has a Title, an optional Description and a DisplayOrder. A course may have many modules or none. A LESSON is a video or article lecture identified by a LessonID. It has a Title, a ContentType that is Video or Article, a ResourceURL, a length in minutes (DurationMinutes), a DisplayOrder and an IsPreview flag for lessons that visitors may watch. Every lesson belongs to exactly one module, and a module may contain many lessons or none (HAS_LESSON, 1:N).</p>
+<p>Each submission of a course for publication is a PUBLICATION_REVIEW, identified by a PublicationReviewID. It records SubmittedAt, a Decision that is Approved or Needs Fixes, optional Feedback and ReviewedAt, and the Decision and ReviewedAt stay empty until the review is processed. Every review concerns exactly one course, and a course may undergo many reviews or none (UNDERGOES, 1:N). An administrator may evaluate many reviews, and a review is evaluated by at most one administrator (EVALUATES, 1:N).</p>
+<p>A QUIZ is identified by a QuizID and has a Title, a QuizType that is Quiz or Practice Test, a PassingScore, a time limit (TimeLimitMinutes) and a DisplayOrder shared with the lessons of its module. Only practice tests use the PassingScore and the time limit. Every quiz belongs to exactly one module, and a module may contain many quizzes or none (HAS_QUIZ, 1:N).</p>
+<p>QUIZ_QUESTION is a weak entity type owned by QUIZ through the identifying relationship HAS_QUESTION (1:N), and its partial key QuestionNo numbers the questions within a quiz. A question has a Prompt, a QuestionType that is Multiple Choice or Multiple Selection, the Points it is worth and an optional Explanation. A question may refer to at most one lesson for revision, and a lesson may be related to many questions, with neither side mandatory (RELATES_TO, 1:N). ANSWER_OPTION is a weak entity type owned by QUIZ_QUESTION through the identifying relationship HAS_OPTION (1:N). It has the partial key OptionNo, an OptionText and an IsCorrect flag.</p>
+<p>Each time a learner takes a quiz, the system records a QUIZ_ATTEMPT, identified by an AttemptID, with an AttemptNo, StartedAt and SubmittedAt. Score and Passed are derived attributes. The Score sums the Points of the questions whose selected options are exactly the correct ones, and Passed tells whether the Score, as a percentage, reaches the PassingScore. Every attempt is made at exactly one quiz (ATTEMPT_OF, 1:N) under exactly one enrollment (TAKES, 1:N), and a quiz or an enrollment may have many attempts or none. The options chosen in an attempt are recorded by the N:M relationship SELECTS between QUIZ_ATTEMPT and ANSWER_OPTION.</p>
+<p>An ENROLLMENT records one learner in one course. It is identified by an EnrollmentID and has EnrolledAt, a Status that is Active, Completed or Withdrawn, and CompletedAt. ProgressPercentage is derived as the percentage of the lessons of the course that are completed. Every enrollment belongs to exactly one learner (ENROLLS, 1:N) and one course (GRANTS, 1:N), and a learner or a course may have many enrollments or none. The progress is recorded by the N:M relationship LESSON_PROGRESS between ENROLLMENT and LESSON, with a CompletionStatus that is In Progress or Completed, LastPositionSeconds and CompletedAt.</p>
+<p>A COURSE_QUESTION is asked under exactly one enrollment, which identifies both the learner and the course, and an enrollment may ask many questions or none (ASKS, 1:N). It has a QuestionID, a Title, an optional Body, CreatedAt and a Status that is Visible or Hidden. A question may concern at most one lesson, and a lesson may be the subject of many questions (CONCERNS, 1:N). QUESTION_REPLY is a weak entity type owned by COURSE_QUESTION through the identifying relationship HAS_REPLY (1:N), with the partial key ReplyNo, a Body, CreatedAt, an IsTopAnswer flag and a Status. Every reply is written by exactly one user account, which may be a learner or an instructor, and an account may write many replies or none (WRITES, 1:N).</p>
+<p>Finally, a COURSE_REVIEW stores the rating that a learner gives a course. It has a ReviewID, a Rating from 1.0 to 5.0 in steps of 0.5, an optional Comment, CreatedAt, UpdatedAt and a Status. RATES is the only 1:1 relationship: every review belongs to exactly one enrollment, and an enrollment has at most one review. Attaching the review to the enrollment ensures that a learner reviews only a course they are enrolled in, once per enrollment.</p>
+<h2>1.3 Semantic Constraints</h2>
+<p>The constraints below are business rules of the proposed system that the EERD cannot express. The diagram already shows the keys, the cardinality ratios, the participation constraints, the weak entity types and the overlapping, total specialization of USER_ACCOUNT, so none of these is repeated here. No constraint is stated in terms of a derived attribute, because derived values are computed from other data and cannot be violated on their own. Each constraint has a code from C01 to C15 so that it can be traced to the CHECK constraint, trigger or stored procedure that will enforce it in Assignment 2. The constraints follow the four parts of the diagram: accounts and roles (C01 to C03), the catalogue and course content (C04 to C07), quizzes (C08 to C11), and learning and interaction (C12 to C15). Numbers in square brackets refer to the sources of Section 1.1.</p>
+<p><strong>C01.</strong> The DateOfBirth of every USER_ACCOUNT must be at least 18 years before its CreatedAt, so that every account belongs to an adult at the moment it is opened. Udemy requires both learners and instructors to be at least 18 years old to hold an account [1], and the proposed system keeps this rule.</p>
+<p><strong>C02.</strong> A USER_ACCOUNT must not belong to the INSTRUCTOR subclass unless at least one INSTRUCTOR_APPLICATION that it SUBMITS has Status Approved. Screening every instructor before they can create courses is one of the three differences from Udemy described in Section 1.2.1.</p>
+<p><strong>C03.</strong> The ADMINISTRATOR who DECIDES an INSTRUCTOR_APPLICATION must not be the account that SUBMITS it, so that no staff member can approve their own request to teach.</p>
+<p><strong>C04.</strong> Every COURSE must have exactly one TEACHES link whose IsOwner is true. The instructor who creates a course becomes its owner and other instructors may join it later, and on Udemy the owner of a course always keeps the right to manage it and cannot be removed [3].</p>
+<p><strong>C05.</strong> A new PUBLICATION_REVIEW must not be added to a COURSE through UNDERGOES unless, at that moment, the MODULEs of the course contain at least five LESSONs, the LESSONs whose ContentType is Video have a total DurationMinutes of at least 30, and the course has at least four values of LearningOutcome. These are three of the minimum requirements that Udemy sets for a course before it can be published [5], [8].</p>
+<p><strong>C06.</strong> The Status of a COURSE must not be Live unless the PUBLICATION_REVIEW with the latest SubmittedAt among the reviews that the course UNDERGOES has Decision Approved. A course goes live only after it passes the quality review, and a course whose latest review asks for fixes must be resubmitted before it can go live [9].</p>
+<p><strong>C07.</strong> The ADMINISTRATOR who EVALUATES a PUBLICATION_REVIEW must not be an INSTRUCTOR who TEACHES the COURSE under review, so that no one approves the publication of a course they teach.</p>
+<p><strong>C08.</strong> A QUIZ whose QuizType is Practice Test must have a value for both PassingScore and TimeLimitMinutes, and a QUIZ whose QuizType is Quiz must have neither. On Udemy only practice tests have a time limit and a minimum passing score, while ordinary quizzes only help learners check their own understanding [7].</p>
+<p><strong>C09.</strong> A QUIZ_QUESTION that has any ANSWER_OPTION must have exactly one ANSWER_OPTION whose IsCorrect is true when its QuestionType is Multiple Choice, and at least two such options when its QuestionType is Multiple Selection. This follows the two question types of Udemy quizzes [6], while a question that is still being drafted may have no options yet.</p>
+<p><strong>C10.</strong> Every ANSWER_OPTION that a QUIZ_ATTEMPT SELECTS must belong to a QUIZ_QUESTION of the QUIZ that the attempt is linked to through ATTEMPT_OF, because a learner can only answer the questions of the quiz that they are taking.</p>
+<p><strong>C11.</strong> The QUIZ that a QUIZ_ATTEMPT is linked to through ATTEMPT_OF must belong to a MODULE of the COURSE of the ENROLLMENT that TAKES the attempt, so that a learner only takes the quizzes of a course in which they are enrolled.</p>
+<p><strong>C12.</strong> An ENROLLMENT must be created only for a COURSE whose Status is Live at that moment, since learners can only find and join published courses. The rule applies when the enrollment is created, so existing enrollments are not affected when a course is unpublished later.</p>
+<p><strong>C13.</strong> A LEARNER must not have more than one ENROLLMENT in the same COURSE. A learner who withdraws and later returns to a course reuses the same enrollment, whose Status changes from Withdrawn back to Active, so the progress, quiz attempts, questions and review of that learner in the course stay attached to a single enrollment.</p>
+<p><strong>C14.</strong> Every COURSE_REVIEW must belong to an ENROLLMENT that has at least one LESSON_PROGRESS record, because a learner may rate a course only after starting it [11].</p>
+<p><strong>C15.</strong> At the time a QUESTION_REPLY is written, the USER_ACCOUNT that WRITES it must be either a LEARNER who has an ENROLLMENT in the COURSE in which the COURSE_QUESTION was asked, or an INSTRUCTOR whose TEACHES link to that course has IsVisible true. In the proposed system only the visible instructors of a course answer in its question and answer area, a simplification of the course permissions of Udemy [3], and only the learners enrolled in the course take part in it [10].</p>
+<h1>Part 2. EERD Design</h1>
+<p>The EERD of the proposed system contains the 19 entity types, the 25 relationship types and the specialization described in Section 1.2.2. It was drawn in draw.io with the notation of the lecture slides, which follows Elmasri and Navathe, and every entity type, relationship type, attribute and role name on it is written exactly as in Sections 1.2.2 and 1.3 and in the relational schema of Part 3. The names, cardinality ratios and participation constraints on the diagram were also checked automatically against the data dictionary from which Section 1.2.2 and Part 3 were written, so the three parts describe the same database.</p>
+<h2>2.1 Layout and Notation</h2>
+<p>The diagram follows the four groups of Section 1.2.2. Accounts and roles take the left third of the diagram: USER_ACCOUNT with its specialization into LEARNER, INSTRUCTOR and ADMINISTRATOR, and INSTRUCTOR_APPLICATION above it. The catalogue and the course content run along the top and down the right side, with CATEGORY, TOPIC and PUBLICATION_REVIEW around COURSE at the top, and MODULE and LESSON on the right edge. The quiz entity types sit in the middle, between COURSE, MODULE, LESSON and ENROLLMENT, because QUIZ belongs to a MODULE, QUIZ_QUESTION may refer to a LESSON and QUIZ_ATTEMPT is taken through an ENROLLMENT. Learning and interaction take the lower part of the diagram, around ENROLLMENT, COURSE_REVIEW, COURSE_QUESTION and QUESTION_REPLY.</p>
+<p>The symbols are those of the lecture slides. The table below lists them with an example of each from the diagram. Entity types and relationship types are drawn without fill so that the diagram stays clear when printed in black and white.</p>
+<table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Symbol</th>
+<th>Example in the diagram</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Entity type</td>
+<td>Rectangle</td>
+<td>COURSE</td>
+</tr>
+<tr>
+<td>Weak entity type</td>
+<td>Double rectangle</td>
+<td>MODULE</td>
+</tr>
+<tr>
+<td>Relationship type</td>
+<td>Diamond</td>
+<td>CLASSIFIES</td>
+</tr>
+<tr>
+<td>Identifying relationship type</td>
+<td>Double diamond</td>
+<td>HAS_MODULE</td>
+</tr>
+<tr>
+<td>Attribute</td>
+<td>Ellipse</td>
+<td>Title of COURSE</td>
+</tr>
+<tr>
+<td>Key attribute</td>
+<td>Ellipse with the name underlined</td>
+<td>CourseID; Email is a second key of USER_ACCOUNT and is underlined in the same way</td>
+</tr>
+<tr>
+<td>Partial key</td>
+<td>Ellipse with the name underlined by a dashed line</td>
+<td>ModuleNo</td>
+</tr>
+<tr>
+<td>Multivalued attribute</td>
+<td>Double ellipse</td>
+<td>LearningOutcome</td>
+</tr>
+<tr>
+<td>Derived attribute</td>
+<td>Dashed ellipse</td>
+<td>AverageRating</td>
+</tr>
+<tr>
+<td>Composite attribute</td>
+<td>Ellipse joined to the ellipses of its components</td>
+<td>FullName with FirstName and LastName</td>
+</tr>
+<tr>
+<td>Attribute of a relationship type</td>
+<td>Ellipse joined to the diamond</td>
+<td>IsOwner of TEACHES</td>
+</tr>
+<tr>
+<td>Cardinality ratio</td>
+<td>1, N or M written next to the diamond on each side</td>
+<td>1 and N on CLASSIFIES</td>
+</tr>
+<tr>
+<td>Partial participation</td>
+<td>Single line</td>
+<td>COURSE in HAS_MODULE</td>
+</tr>
+<tr>
+<td>Total participation</td>
+<td>Double line</td>
+<td>MODULE in HAS_MODULE</td>
+</tr>
+<tr>
+<td>Role names</td>
+<td>Written beside the two lines of a recursive relationship type</td>
+<td>ParentCategory and Subcategory on HAS_SUBCATEGORY</td>
+</tr>
+<tr>
+<td>Overlapping specialization</td>
+<td>Circle with the letter o</td>
+<td>Specialization of USER_ACCOUNT</td>
+</tr>
+<tr>
+<td>Total specialization</td>
+<td>Double line from the superclass to the circle</td>
+<td>USER_ACCOUNT to the circle</td>
+</tr>
+<tr>
+<td>Subclass</td>
+<td>Line from the circle to the subclass with the subset symbol on it</td>
+<td>LEARNER, INSTRUCTOR, ADMINISTRATOR</td>
+</tr>
+</tbody>
+</table>
+<p>Role names are written only on the recursive relationship type HAS_SUBCATEGORY, where both sides are CATEGORY and the diagram cannot be read without them. In the other relationship types each side is a different entity type, so the role of each side is clear from the diagram, and Part 3 uses the roles only to name foreign keys such as ApplicantID and ReviewerID.</p>
+<h2>2.2 Required Components</h2>
+<p>The assignment requires the EERD to contain every component taught in the course. The table below shows where each of them appears.</p>
+<table>
+<thead>
+<tr>
+<th>Required component</th>
+<th>Elements in the EERD</th>
+<th>Number</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Entity types</td>
+<td>USER_ACCOUNT, INSTRUCTOR_APPLICATION, CATEGORY, TOPIC, COURSE, LESSON, PUBLICATION_REVIEW, QUIZ, QUIZ_ATTEMPT, ENROLLMENT, COURSE_QUESTION, COURSE_REVIEW</td>
+<td>12</td>
+</tr>
+<tr>
+<td>Weak entity types</td>
+<td>MODULE, QUIZ_QUESTION, ANSWER_OPTION, QUESTION_REPLY</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Superclass and subclasses</td>
+<td>USER_ACCOUNT, specialized into LEARNER, INSTRUCTOR and ADMINISTRATOR (overlapping, total)</td>
+<td>1 and 3</td>
+</tr>
+<tr>
+<td>Single valued attributes</td>
+<td>Every attribute except the two multivalued attributes, for example Title of COURSE, including the key, derived and composite attributes and the attributes of relationship types</td>
+<td>100</td>
+</tr>
+<tr>
+<td>Multivalued attributes</td>
+<td>LearningOutcome and Requirement of COURSE</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Derived attributes</td>
+<td>Age of USER_ACCOUNT, AverageRating of COURSE, ProgressPercentage of ENROLLMENT, Score and Passed of QUIZ_ATTEMPT</td>
+<td>5</td>
+</tr>
+<tr>
+<td>Composite attributes</td>
+<td>FullName of USER_ACCOUNT, composed of FirstName and LastName</td>
+<td>1</td>
+</tr>
+<tr>
+<td>1:1 relationship types</td>
+<td>RATES</td>
+<td>1</td>
+</tr>
+<tr>
+<td>1:N relationship types</td>
+<td>SUBMITS, DECIDES, HAS_SUBCATEGORY, CLASSIFIES, HAS_MODULE, HAS_LESSON, HAS_QUIZ, UNDERGOES, EVALUATES, HAS_QUESTION, HAS_OPTION, RELATES_TO, ATTEMPT_OF, ENROLLS, GRANTS, TAKES, ASKS, CONCERNS, HAS_REPLY, WRITES</td>
+<td>20</td>
+</tr>
+<tr>
+<td>N:M relationship types</td>
+<td>TAGGED_WITH, TEACHES, LESSON_PROGRESS, SELECTS</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Identifying relationship types</td>
+<td>HAS_MODULE, HAS_QUESTION, HAS_OPTION, HAS_REPLY</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Recursive relationship types</td>
+<td>HAS_SUBCATEGORY, with the roles ParentCategory and Subcategory</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Union types, ternary relationship types, complex attributes (optional)</td>
+<td>Not used</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>The four identifying relationship types are also counted among the 20 relationship types of ratio 1:N, so the diagram has 25 relationship types in total.</p>
+<h2>2.3 The Diagram</h2>
+<p>The whole diagram does not fit on one A4 page with text that can be read at normal zoom, so it is given twice. The first figure shows the whole diagram on one landscape page. It is a vector graphic, so it stays sharp when it is zoomed in the PDF. The next four figures enlarge its upper left, upper right, lower left and lower right quarters. Neighbouring quarters overlap by a narrow band, so every label appears whole in at least one of them, and a line that leaves the edge of one quarter continues in the neighbouring quarter.</p>
+<div class="figslot landscape"><div class="box"><img src="../../eerd/export/eerd-u0.svg" alt=""></div><p class="caption">Figure 8. EERD of the proposed online learning platform</p></div>
+
+<div class="figslot landscape"><div class="box"><img src="../../eerd/export/eerd-u0-part1.png" alt=""></div><p class="caption">Figure 9. Upper left quarter of the EERD, enlarged</p></div>
+
+<div class="figslot landscape"><div class="box"><img src="../../eerd/export/eerd-u0-part2.png" alt=""></div><p class="caption">Figure 10. Upper right quarter of the EERD, enlarged</p></div>
+
+<div class="figslot landscape"><div class="box"><img src="../../eerd/export/eerd-u0-part3.png" alt=""></div><p class="caption">Figure 11. Lower left quarter of the EERD, enlarged</p></div>
+
+<div class="figslot landscape"><div class="box"><img src="../../eerd/export/eerd-u0-part4.png" alt=""></div><p class="caption">Figure 12. Lower right quarter of the EERD, enlarged</p></div>
+
+<h1>Part 3. Mapping to the Relational Schema</h1>
+<p>The figure at the end of this part shows the relational schema mapped from the EERD in Part 2. The mapping follows the ER-to-relational and EER-to-relational mapping algorithms of the course textbook [14] and slides [15]. Every table keeps the name of the entity type, relationship type or multivalued attribute it comes from, and every column keeps the name of the attribute it stores. Primary keys are underlined, and each arrow goes from a foreign key to the primary key it references. When a foreign key has more than one column, a bracket under its columns and a bracket over the referenced columns show that the columns form one key. A single arrow joins the two brackets. The figure does not mark UNIQUE columns, so they are named here. Email is UNIQUE because it is a key of USER_ACCOUNT in the EERD, and EnrollmentID in COURSE_REVIEW is UNIQUE so that RATES stays 1:1.</p>
+<p>A foreign key column takes the name of the key it references, unless that name would hide the role of the referenced row. These columns are named after their roles: ApplicantID, DeciderID, ReviewerID, AuthorID, LearnerID, InstructorID, ParentCategoryID and RelatedLessonID. The derived attributes Age, AverageRating, ProgressPercentage, Score and Passed are not stored, because they are computed from stored data. The composite attribute FullName is stored through its components FirstName and LastName. Each attribute with a value set in Section 1.2.2, such as Status, Level and QuizType, keeps that value set as the domain of its column.</p>
+<h2>Columns that allow NULL</h2>
+<p>The figure shows the keys but not which columns may be empty. The table below lists the 29 columns that allow NULL, grouped by the reason. Every other column is NOT NULL, including every primary key column, as entity integrity requires. None of the five foreign keys that allow NULL is part of a primary key.</p>
+<table>
+<thead>
+<tr>
+<th>Reason</th>
+<th>Columns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Foreign key of a 1:N relationship with partial participation on the N side</td>
+<td>INSTRUCTOR_APPLICATION.DeciderID, CATEGORY.ParentCategoryID, PUBLICATION_REVIEW.ReviewerID, QUIZ_QUESTION.RelatedLessonID, COURSE_QUESTION.LessonID</td>
+</tr>
+<tr>
+<td>Time or result that stays empty until an event happens</td>
+<td>INSTRUCTOR_APPLICATION.DecisionAt, COURSE.PublishedAt, PUBLICATION_REVIEW.Decision, PUBLICATION_REVIEW.ReviewedAt, ENROLLMENT.CompletedAt, LESSON_PROGRESS.CompletedAt, QUIZ_ATTEMPT.SubmittedAt, COURSE_REVIEW.UpdatedAt</td>
+</tr>
+<tr>
+<td>Used only by practice tests</td>
+<td>QUIZ.PassingScore, QUIZ.TimeLimitMinutes</td>
+</tr>
+<tr>
+<td>Optional information that the user may leave out</td>
+<td>LEARNER.PreferredLanguage, LEARNER.LearningGoal, INSTRUCTOR.Biography, ADMINISTRATOR.JobTitle, INSTRUCTOR_APPLICATION.Notes, CATEGORY.Description, COURSE.Subtitle, COURSE.Description, COURSE.Level, MODULE.Description, PUBLICATION_REVIEW.Feedback, QUIZ_QUESTION.Explanation, COURSE_QUESTION.Body, COURSE_REVIEW.Comment</td>
+</tr>
+</tbody>
+</table>
+<h2>Counting the tables</h2>
+<p>The assignment restricts three kinds of tables. A table generated from a superclass or a subclass counts only when its entity type has its own attributes and its own relationships. All tables generated from multivalued attributes count as one, and a table split out from a 1:1 or 1:N relationship counts only with a justification. Every other table comes from an entity type or an N:M relationship type and counts.</p>
+<p>The overlapping specialization of USER_ACCOUNT is mapped to one table for the superclass and one table for each subclass, whose key UserID is also a foreign key to USER_ACCOUNT. USER_ACCOUNT has its own attributes and takes part in SUBMITS and WRITES. Each subclass has two attributes of its own and takes part in relationships that its siblings do not: LEARNER in ENROLLS, INSTRUCTOR in TEACHES, and ADMINISTRATOR in DECIDES and EVALUATES. All four tables of the specialization therefore count. The four weak entity types have attributes of their own, so their tables count as well. Every 1:1 and 1:N relationship is kept as a foreign key, so no table was split out from one.</p>
+<table>
+<thead>
+<tr>
+<th>Source of the tables</th>
+<th>Tables</th>
+<th>Counted</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regular entity types</td>
+<td>12</td>
+<td>12</td>
+</tr>
+<tr>
+<td>Subclasses of USER_ACCOUNT</td>
+<td>3</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Weak entity types</td>
+<td>4</td>
+<td>4</td>
+</tr>
+<tr>
+<td>N:M relationship types</td>
+<td>4</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Multivalued attributes of COURSE</td>
+<td>2</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Total</td>
+<td>25</td>
+<td>24</td>
+</tr>
+</tbody>
+</table>
+<p>The schema therefore has 24 counted tables, above the minimum of 15 for a group of five students.</p>
+<div class="figslot portrait"><div class="box"><img src="../../mapping/export/schema-u0.svg" alt=""></div><p class="caption">Figure 13. Relational schema of the proposed system</p></div>
+
+<div class="refs">
+<h1>References</h1>
+<p>All online sources were accessed between 30 September and 1 October 2026. Udemy later moved its Help Center, so the links of references 3 to 9 and 11 to 13 open archived copies in the Internet Archive.</p>
+<p class="ref">[1] Udemy. <a href="https://www.udemy.com/terms/terms-of-use/">Terms of Use</a>.</p>
+<p class="ref">[2] Udemy Help Center. <a href="https://support.udemy.com/hc/en-us/articles/229604948-How-to-become-a-Premium-Instructor">How to become a Premium Instructor</a>.</p>
+<p class="ref">[3] Udemy Help Center. <a href="https://web.archive.org/web/20250813190457/https://support.udemy.com/hc/en-us/articles/229604308-Instructors-How-to-Add-Co-instructors-And-Teaching-Assistants-And-Manage-Course-Permissions">How to add co-instructors and teaching assistants and manage course permissions</a>.</p>
+<p class="ref">[4] Udemy Help Center. <a href="https://web.archive.org/web/20251009080510/https://support.udemy.com/hc/en-us/articles/115000371028-Adding-and-Proposing-Topics-for-Your-Course">Adding and proposing topics for your course</a>.</p>
+<p class="ref">[5] Udemy Help Center. <a href="https://web.archive.org/web/20250814182348/https://support.udemy.com/hc/en-us/articles/229604888-Add-Descriptions-for-your-Intended-Learners">Add descriptions for your intended learners</a>.</p>
+<p class="ref">[6] Udemy Help Center. <a href="https://web.archive.org/web/20250905184626/https://support.udemy.com/hc/en-us/articles/229231627-Create-a-Multiple-Choice-Quiz">Create a quiz for your course</a>.</p>
+<p class="ref">[7] Udemy Help Center. <a href="https://web.archive.org/web/20251009081440/https://support.udemy.com/hc/en-us/articles/1500006547442-How-to-Create-Practice-Tests-or-Practice-Test-Courses">How to create practice tests or practice test courses</a>.</p>
+<p class="ref">[8] Udemy Help Center. <a href="https://web.archive.org/web/20250812153105/https://support.udemy.com/hc/en-us/articles/10985362294551-Taking-Practice-Tests">Taking practice tests</a>.</p>
+<p class="ref">[9] Udemy Help Center. <a href="https://web.archive.org/web/20260326155318/https://support.udemy.com/hc/en-us/articles/229604988-Udemy-Course-Quality-Checklist">Udemy course quality checklist</a>.</p>
+<p class="ref">[10] Udemy Help Center. <a href="https://support.udemy.com/hc/en-us/articles/229605348-Udemy-s-Quality-Review-Process">Udemy's Quality Review Process</a>.</p>
+<p class="ref">[11] Udemy Help Center. <a href="https://web.archive.org/web/20250620141207/https://support.udemy.com/hc/en-us/articles/229233387-How-to-Ask-a-Question-About-a-Course-You-re-Taking">How to ask a question about a course you're taking</a>.</p>
+<p class="ref">[12] Udemy Help Center. <a href="https://web.archive.org/web/20250718194458/https://support.udemy.com/hc/en-us/articles/229234267-How-to-Leave-and-Edit-a-Course-Rating">How to leave and edit a course rating</a>.</p>
+<p class="ref">[13] Udemy Help Center. <a href="https://web.archive.org/web/20260215203407/https://support.udemy.com/hc/en-us/articles/360040701614-The-Free-Course-Experience">The free course experience</a>.</p>
+<p class="ref">[14] R. Elmasri and S. B. Navathe. Fundamentals of Database Systems, 7th edition. Pearson, 2016.</p>
+<p class="ref">[15] Faculty of Computer Science and Engineering, Ho Chi Minh City University of Technology. Database Systems lecture slides, Chapter 2 (ER and EER models) and Chapter 3 (ER/EER-to-relational mapping). Semester 1, 2026-2027.</p>
+</div></body></html>

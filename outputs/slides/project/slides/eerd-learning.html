@@ -1,0 +1,25 @@
+<section id="eerd-learning" data-transition="fade" style="background:#F7F6F2;color:#3D4555;font-family:'IBM Plex Sans', Arial, sans-serif;padding:80px 96px 144px;display:flex;flex-direction:column;gap:32px">
+<h2 style="font-size:56px;font-weight:600;line-height:1.15;color:#14213D">EERD close view: learning and interaction</h2>
+<div style="display:flex;gap:48px;align-items:center">
+<div style="width:1180px;display:flex;justify-content:center">
+<img src="/_blob/473a258c828b6f9516eede873f9453bc" alt="EERD area with LEARNER, ENROLLS, ENROLLMENT, RATES and COURSE_REVIEW, ASKS, COURSE_QUESTION, HAS_REPLY, QUESTION_REPLY and WRITES" style="width:1180px;height:613px;object-fit:contain;background:#FFFFFF;border:1px solid #DDD8CC;border-radius:12px">
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;flex-direction:column;gap:8px;background:#FFFEFB;border:1px solid #DDD8CC;border-left:6px solid #2B5FD9;border-radius:12px;padding:24px 28px">
+<h3 style="font-size:28px;font-weight:600;color:#14213D">Built on ENROLLMENT</h3>
+<p style="font-size:24px;line-height:1.4">Reviews, questions and attempts attach to an enrollment, so only enrolled learners create them.</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px;background:#FFFEFB;border:1px solid #DDD8CC;border-left:6px solid #2B5FD9;border-radius:12px;padding:24px 28px">
+<h3 style="font-size:28px;font-weight:600;color:#14213D">RATES, the only 1:1</h3>
+<p style="font-size:24px;line-height:1.4">An enrollment has at most one review; each review has exactly one enrollment.</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px;background:#FFFEFB;border:1px solid #DDD8CC;border-left:6px solid #2B5FD9;border-radius:12px;padding:24px 28px">
+<h3 style="font-size:28px;font-weight:600;color:#14213D">Replies</h3>
+<p style="font-size:24px;line-height:1.4">QUESTION_REPLY is weak, owned by COURSE_QUESTION. WRITES links it to any account.</p>
+</div>
+</div>
+</div>
+<p style="position:absolute;left:96px;bottom:56px;width:900px;font-size:24px;color:#5F6673">CO2014 Assignment 1 · Group 5</p>
+<p style="position:absolute;right:96px;bottom:56px;width:700px;font-size:24px;color:#5F6673;text-align:right">Part 2 · EERD</p>
+<aside>About 1 minute. ENROLLMENT records one learner in one course through ENROLLS and GRANTS. We attach the review, the questions and the quiz attempts to the enrollment instead of to the learner and the course separately. One enrollment identifies both, and only an enrolled learner can rate or ask. RATES is the only 1:1 relationship and has a real meaning: one review per enrollment, and every review belongs to an enrollment, so COURSE_REVIEW is total. QUESTION_REPLY is weak under COURSE_QUESTION with partial key ReplyNo. WRITES links each reply to a USER_ACCOUNT, because both learners and instructors reply.</aside>
+</section>

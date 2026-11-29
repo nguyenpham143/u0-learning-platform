@@ -1,0 +1,37 @@
+<section id="nulls" data-transition="fade" style="background:#F7F6F2;color:#3D4555;font-family:'IBM Plex Sans', Arial, sans-serif;padding:80px 96px 144px;display:flex;flex-direction:column;gap:28px">
+<h2 style="font-size:56px;font-weight:600;line-height:1.15;color:#14213D">29 columns allow NULL, for four reasons</h2>
+<div style="display:grid;grid-template-columns:repeat(2, 1fr);gap:24px">
+<div style="display:flex;flex-direction:column;gap:12px;background:#FFFEFB;border:1px solid #DDD8CC;border-radius:12px;padding:24px 28px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:16px">
+<h3 style="font-size:28px;font-weight:600;color:#14213D">Optional side of a 1:N</h3>
+<p style="font-size:24px;font-weight:600;color:#14213D;background:#E3E9F8;padding:4px 16px;border-radius:999px">5</p>
+</div>
+<p style="font-size:24px;line-height:1.4">INSTRUCTOR_APPLICATION.DeciderID, CATEGORY.ParentCategoryID, PUBLICATION_REVIEW.ReviewerID, QUIZ_QUESTION.RelatedLessonID, COURSE_QUESTION.LessonID</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:12px;background:#FFFEFB;border:1px solid #DDD8CC;border-radius:12px;padding:24px 28px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:16px">
+<h3 style="font-size:28px;font-weight:600;color:#14213D">Empty until an event happens</h3>
+<p style="font-size:24px;font-weight:600;color:#14213D;background:#E3E9F8;padding:4px 16px;border-radius:999px">8</p>
+</div>
+<p style="font-size:24px;line-height:1.4">INSTRUCTOR_APPLICATION.DecisionAt, COURSE.PublishedAt, PUBLICATION_REVIEW.Decision and ReviewedAt, ENROLLMENT.CompletedAt, LESSON_PROGRESS.CompletedAt, QUIZ_ATTEMPT.SubmittedAt, COURSE_REVIEW.UpdatedAt</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:12px;background:#FFFEFB;border:1px solid #DDD8CC;border-radius:12px;padding:24px 28px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:16px">
+<h3 style="font-size:28px;font-weight:600;color:#14213D">Only for practice tests</h3>
+<p style="font-size:24px;font-weight:600;color:#14213D;background:#E3E9F8;padding:4px 16px;border-radius:999px">2</p>
+</div>
+<p style="font-size:24px;line-height:1.4">QUIZ.PassingScore, QUIZ.TimeLimitMinutes</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:12px;background:#FFFEFB;border:1px solid #DDD8CC;border-radius:12px;padding:24px 28px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:16px">
+<h3 style="font-size:28px;font-weight:600;color:#14213D">Optional information</h3>
+<p style="font-size:24px;font-weight:600;color:#14213D;background:#E3E9F8;padding:4px 16px;border-radius:999px">14</p>
+</div>
+<p style="font-size:24px;line-height:1.4">LEARNER.PreferredLanguage and LearningGoal, INSTRUCTOR.Biography, ADMINISTRATOR.JobTitle, INSTRUCTOR_APPLICATION.Notes, CATEGORY.Description, COURSE.Subtitle, Description and Level, MODULE.Description, PUBLICATION_REVIEW.Feedback, QUIZ_QUESTION.Explanation, COURSE_QUESTION.Body, COURSE_REVIEW.Comment</p>
+</div>
+</div>
+<p style="font-size:24px;line-height:1.4;color:#14213D">Every other column is NOT NULL, including every primary key column. None of the five nullable foreign keys is part of a primary key.</p>
+<p style="position:absolute;left:96px;bottom:56px;width:900px;font-size:24px;color:#5F6673">CO2014 Assignment 1 · Group 5</p>
+<p style="position:absolute;right:96px;bottom:56px;width:700px;font-size:24px;color:#5F6673;text-align:right">Part 3 · Mapping</p>
+<aside>About 45 seconds. The figure shows keys but not which columns may be empty, so the report groups the 29 nullable columns by reason. Five are foreign keys on a partial side, following the participation rule from Part 2. Eight are times or results that stay empty until something happens, such as a decision or a completion. Two are used only by practice tests, which is constraint 19. Fourteen are optional details the user may leave out. Every primary key column is NOT NULL, as entity integrity requires.</aside>
+</section>

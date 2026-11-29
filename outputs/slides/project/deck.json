@@ -1,0 +1,25 @@
+{
+  "v": 4,
+  "createdOnFiles": {"v": 1, "at": "2026-10-30T00:30:00Z"},
+  "lists": "css",
+  "title": "Free Online Learning Platform · Group 5",
+  "order": [
+    "cover", "agenda",
+    "part1", "udemy", "udemy-map", "proposed", "users", "entities", "constraints", "c-decide", "c-count", "c-when", "c-path", "constraint-example",
+    "part2", "eerd-full", "eerd-checklist", "eerd-accounts", "eerd-catalogue", "eerd-quizzes", "eerd-learning", "eerd-progress", "participation",
+    "part3", "schema-full", "mapping-rules", "schema-accounts", "schema-course", "schema-learning", "schema-quiz", "nulls", "counting",
+    "closing"
+  ],
+  "sections": {
+    "s1": {"description": "Opening: the group, the topic and the time plan", "start": "cover"},
+    "s2": {"description": "Part 1: data requirements drawn from Udemy", "start": "part1"},
+    "s3": {"description": "Part 2: the EERD, one cluster at a time", "start": "part2"},
+    "s4": {"description": "Part 3: mapping the EERD to the relational schema", "start": "part3"},
+    "s5": {"description": "Summary and questions", "start": "closing"}
+  },
+  "faces": {
+    "ibm-plex-sans": {"family": "IBM Plex Sans", "href": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"},
+    "ibm-plex-mono": {"family": "IBM Plex Mono", "href": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap"}
+  },
+  "designSystems": []
+}

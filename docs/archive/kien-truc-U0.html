@@ -1,0 +1,704 @@
+<title>Kiến trúc U0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: bản vẽ kỹ thuật một trang. Đầu trang là số liệu, giữa là bản đồ thực thể tương tác kèm bảng tra, dưới là các bảng tra cứu. */
+:root {
+  --bg: #F3F4F8;
+  --surface: #FFFFFF;
+  --ink: #191C2A;
+  --muted: #596079;
+  --line: #D5D8E3;
+  --edge: #A9AEC2;
+  --accent: #3446D1;
+  --accent-soft: #E3E6FB;
+  --c-acc: #0D7A72;  --t-acc: #E2F3F1;
+  --c-course: #3446D1; --t-course: #E6E9FC;
+  --c-quiz: #A65508; --t-quiz: #FBEEDD;
+  --c-learn: #B0285C; --t-learn: #FBE5EE;
+  --warn: #9A6400; --warn-soft: #FFF3D6;
+  --font-display: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0F111A; --surface: #171A26; --ink: #E6E8F2; --muted: #9AA0B8; --line: #2B3044; --edge: #4B5170;
+    --accent: #8E9BFF; --accent-soft: #232A52;
+    --c-acc: #3FC2B6; --t-acc: #12302E; --c-course: #8E9BFF; --t-course: #1D2346;
+    --c-quiz: #F0A44E; --t-quiz: #33240F; --c-learn: #F27FA9; --t-learn: #351726;
+    --warn: #F2C35B; --warn-soft: #33290F;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0F111A; --surface: #171A26; --ink: #E6E8F2; --muted: #9AA0B8; --line: #2B3044; --edge: #4B5170;
+  --accent: #8E9BFF; --accent-soft: #232A52;
+  --c-acc: #3FC2B6; --t-acc: #12302E; --c-course: #8E9BFF; --t-course: #1D2346;
+  --c-quiz: #F0A44E; --t-quiz: #33240F; --c-learn: #F27FA9; --t-learn: #351726;
+  --warn: #F2C35B; --warn-soft: #33290F;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.6; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-inline: 20px; padding-block: 40px 64px; display: grid; gap: 56px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; letter-spacing: -0.015em; }
+h1 { font-size: clamp(2.2rem, 5.5vw, 3.5rem); font-weight: 800; line-height: 1.05; }
+h2 { font-size: 1.5rem; font-weight: 700; line-height: 1.2; }
+h3 { font-size: 1.05rem; font-weight: 700; }
+p { margin: 0; max-width: 68ch; }
+.mono { font-family: var(--font-mono); }
+.eyebrow { font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.muted { color: var(--muted); }
+.section { display: grid; gap: 20px; }
+.section-head { display: grid; gap: 8px; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Đầu trang */
+.hero { display: grid; gap: 22px; }
+.hero .lead { font-size: 1.125rem; max-width: 62ch; }
+.status { display: inline-flex; align-items: center; gap: 10px; font-size: .8125rem; color: var(--warn); background: var(--warn-soft); padding: 6px 12px; border-radius: 4px; width: fit-content; }
+.status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--warn); }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+.stat { background: var(--surface); padding: 18px 20px; display: grid; gap: 4px; }
+.stat .num { font-family: var(--font-display); font-size: 2.25rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.stat .num small { font-size: .95rem; font-weight: 600; color: var(--muted); margin-left: 6px; }
+.stat .lbl { font-weight: 600; }
+.stat .sub { font-size: .8125rem; color: var(--muted); }
+
+/* Phạm vi */
+.diffs { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
+.diff { background: var(--surface); border: 1px solid var(--line); padding: 18px; display: grid; gap: 8px; align-content: start; }
+.diff .tag { font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); font-weight: 700; }
+.diff .fig { font-size: .8125rem; color: var(--muted); }
+.oos { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-flex; gap: 8px; align-items: baseline; border: 1px solid var(--line); background: var(--surface); padding: 5px 10px; font-size: .8125rem; border-radius: 3px; }
+.chip b { font-weight: 600; }
+.chip span { color: var(--muted); }
+
+/* Bản đồ */
+.mapgrid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
+@media (max-width: 960px) { .mapgrid { grid-template-columns: minmax(0, 1fr); } }
+.mapbox { background: var(--surface); border: 1px solid var(--line); min-width: 0; }
+.svgwrap { overflow-x: auto; padding: 8px; }
+.svgwrap svg { display: block; width: 100%; min-width: 760px; height: auto; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px 22px; padding: 12px 16px; border-top: 1px solid var(--line); font-size: .8125rem; color: var(--muted); }
+.legend .it { display: inline-flex; align-items: center; gap: 8px; }
+.sw { width: 12px; height: 12px; display: inline-block; border: 2px solid var(--k); background: var(--kt); }
+.cl-acc { --k: var(--c-acc); --kt: var(--t-acc); }
+.cl-course { --k: var(--c-course); --kt: var(--t-course); }
+.cl-quiz { --k: var(--c-quiz); --kt: var(--t-quiz); }
+.cl-learn { --k: var(--c-learn); --kt: var(--t-learn); }
+
+svg .edge { stroke: var(--edge); stroke-width: 1.4; fill: none; transition: opacity .2s, stroke .2s, stroke-width .2s; }
+svg .edge.hot { stroke: var(--accent); stroke-width: 2.6; }
+svg .dim { opacity: .16; }
+svg .node { cursor: pointer; transition: opacity .2s; }
+svg .node .box { fill: var(--kt); stroke: var(--k); stroke-width: 1.5; }
+svg .node .inner { fill: none; stroke: var(--k); stroke-width: 1; }
+svg .node text { font-family: var(--font-mono); font-size: 12px; font-weight: 600; fill: var(--ink); pointer-events: none; }
+svg .node.sel .box { stroke-width: 3; }
+svg .node:focus-visible .box { stroke: var(--accent); stroke-width: 3; }
+svg .node:focus { outline: none; }
+svg .dia { fill: var(--surface); stroke: var(--edge); stroke-width: 1.2; transition: opacity .2s; }
+svg .dia.nm { fill: var(--accent); stroke: var(--accent); }
+svg .dia.hot { stroke: var(--accent); stroke-width: 1.8; }
+svg .spec { fill: var(--surface); stroke: var(--c-acc); stroke-width: 1.6; }
+svg .spec-t { font-family: var(--font-mono); font-size: 12px; font-weight: 600; fill: var(--c-acc); }
+svg .spec-line { stroke: var(--c-acc); stroke-width: 1.6; fill: none; transition: opacity .2s; }
+svg .elabel { font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; fill: var(--ink); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; pointer-events: none; opacity: 0; transition: opacity .2s; }
+svg .elabel.on { opacity: 1; }
+
+.panel { background: var(--surface); border: 1px solid var(--line); padding: 20px; display: grid; gap: 16px; min-width: 0; }
+@media (min-width: 961px) { .panel { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); } }
+.panel .name { font-family: var(--font-mono); font-size: 1.15rem; font-weight: 600; word-break: break-word; }
+.badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.badge { font-size: .75rem; font-weight: 600; padding: 3px 8px; border-radius: 3px; background: var(--kt); color: var(--k); border: 1px solid var(--k); }
+.badge.plain { background: var(--bg); color: var(--muted); border-color: var(--line); }
+.attrs { display: flex; flex-wrap: wrap; gap: 6px; }
+.attr { font-family: var(--font-mono); font-size: .78rem; padding: 2px 8px; border: 1px solid var(--line); background: var(--bg); border-radius: 3px; }
+.attr.key { text-decoration: underline; text-underline-offset: 3px; }
+.attr.pkey { text-decoration: underline dashed; text-underline-offset: 3px; }
+.attr.der { border-style: dashed; font-style: italic; }
+.attr.mv { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px var(--line); margin: 0 3px; }
+.attr.inh { color: var(--muted); border-style: dotted; }
+.plabel { font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
+.rels { display: grid; gap: 4px; }
+.relrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: .8125rem; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.relrow:last-child { border-bottom: 0; }
+.relrow .rn { font-family: var(--font-mono); font-weight: 600; }
+.relrow .rx { color: var(--muted); }
+.card { font-family: var(--font-mono); font-size: .72rem; font-weight: 600; padding: 2px 7px; border-radius: 3px; background: var(--bg); border: 1px solid var(--line); white-space: nowrap; }
+.card.nm { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.card.oo { background: var(--warn-soft); color: var(--warn); border-color: var(--warn); }
+.ent { font-family: var(--font-mono); font-size: .78rem; font-weight: 600; background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.cons { display: flex; flex-wrap: wrap; gap: 6px; }
+.note { font-size: .875rem; }
+
+/* Bảng */
+.tbl-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); }
+table { border-collapse: collapse; width: 100%; font-size: .875rem; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600; background: var(--bg); position: sticky; top: 0; }
+tr:last-child td { border-bottom: 0; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.fbtn { border: 1px solid var(--line); background: var(--surface); padding: 6px 12px; border-radius: 3px; font-size: .8125rem; cursor: pointer; }
+.fbtn[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+/* Đếm bảng */
+.meter { background: var(--surface); border: 1px solid var(--line); padding: 18px; display: grid; gap: 14px; }
+.meter svg { width: 100%; height: auto; display: block; }
+.meter text { font-family: var(--font-body); font-size: 12px; fill: var(--ink); }
+.meter .mt { fill: var(--muted); font-size: 11px; }
+.mlegend { display: flex; flex-wrap: wrap; gap: 10px 18px; font-size: .8125rem; }
+.mlegend .it { display: inline-flex; gap: 8px; align-items: center; }
+.mlegend i { width: 12px; height: 12px; display: inline-block; }
+
+/* Ràng buộc */
+.cgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.con { background: var(--surface); border: 1px solid var(--line); padding: 14px; display: grid; gap: 8px; align-content: start; }
+.con .top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.con .code { font-family: var(--font-mono); font-weight: 600; font-size: .8125rem; }
+.src { font-size: .72rem; font-weight: 600; padding: 2px 7px; border-radius: 3px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.src.udemy { color: var(--c-course); border-color: var(--c-course); }
+.src.custom { color: var(--c-learn); border-color: var(--c-learn); }
+.src.doc { color: var(--c-acc); border-color: var(--c-acc); }
+.con p { font-size: .875rem; }
+.con .ents { display: flex; flex-wrap: wrap; gap: 8px; }
+.excluded { font-size: .875rem; color: var(--muted); }
+
+/* So sánh */
+.bars { display: grid; gap: 4px; min-width: 140px; }
+.bar { height: 7px; background: var(--edge); }
+.bar.us { background: var(--accent); }
+
+/* Việc cần chốt */
+.dgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+.dcard { background: var(--surface); border: 1px solid var(--line); padding: 16px; display: grid; gap: 8px; align-content: start; }
+.dcard .dcode { font-family: var(--font-mono); font-weight: 600; color: var(--warn); }
+.dcard .def { font-size: .8125rem; color: var(--muted); }
+.dcard .def b { color: var(--ink); font-weight: 600; }
+.foot { font-size: .8125rem; color: var(--muted); display: grid; gap: 6px; border-top: 1px solid var(--line); padding-top: 18px; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+
+  <header class="hero">
+    <div class="eyebrow">BTL1 Hệ cơ sở dữ liệu · Online Learning Platform</div>
+    <h1>Kiến trúc U0</h1>
+    <p class="lead">Một nền tảng học miễn phí theo mô hình từ thiện, dựng trên cấu trúc của Udemy. Giảng viên được duyệt hồ sơ, khóa học được duyệt trước khi đăng, người học ghi danh, học từng bài, làm quiz, hỏi đáp và đánh giá. Hệ thống không có thanh toán.</p>
+    <div class="status">Bản làm việc, cập nhật 3/10/2026. Còn 6 việc phải chốt trước khi viết.</div>
+    <div class="stats">
+      <div class="stat"><div class="num">19</div><div class="lbl">Thực thể</div><div class="sub">12 mạnh, 3 lớp con, 4 yếu</div></div>
+      <div class="stat"><div class="num">25</div><div class="lbl">Mối quan hệ</div><div class="sub">20 loại 1:N, 4 loại N:M, 1 loại 1:1</div></div>
+      <div class="stat"><div class="num">24<small>/ 15</small></div><div class="lbl">Bảng được tính</div><div class="sub">25 bảng sau mapping, mức tối thiểu là 15</div></div>
+      <div class="stat"><div class="num">28<small>/ 10</small></div><div class="lbl">Ứng viên ràng buộc</div><div class="sub">Mức tối thiểu 10, nhóm nhắm 12</div></div>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="h-scope">
+    <div class="section-head">
+      <div class="eyebrow">Phạm vi</div>
+      <h2 id="h-scope">Ba điểm khác Udemy, phải khai báo trong 1.2.1</h2>
+      <p class="muted">Đặc tả cho phép hệ thống đề xuất khác hệ thống tham khảo, miễn là Phần 1 nói rõ và EERD khớp với phần mô tả. Bài mẫu 9 điểm cũng chỉ làm một phần của Shopee.</p>
+    </div>
+    <div class="diffs">
+      <div class="diff"><div class="tag">Miễn phí</div><h3>Mọi khóa đều miễn phí</h3><p>Nền tảng sống nhờ quyên góp. Phần xử lý quyên góp nằm ngoài phạm vi.</p><div class="fig">Bằng chứng: Hình 15 (khóa miễn phí Udemy), Hình 25 (trang quyên góp freeCodeCamp)</div></div>
+      <div class="diff"><div class="tag">Hỗ trợ học</div><h3>Khóa miễn phí vẫn có Q&amp;A</h3><p>Udemy tắt Q&amp;A ở khóa miễn phí. Nền tảng từ thiện lấy việc hỗ trợ người học làm mục tiêu chính nên giữ lại.</p><div class="fig">Liên quan: Hình 15, nguồn [22]</div></div>
+      <div class="diff"><div class="tag">Kiểm soát chất lượng</div><h3>Giảng viên phải được duyệt</h3><p>Ai cũng nộp đơn được, nhưng admin duyệt xong mới được dạy. Udemy chỉ duyệt người muốn bán khóa có phí.</p><div class="fig">Liên quan: Hình 9, nguồn [3]</div></div>
+    </div>
+    <div class="section-head"><h3>Ngoài phạm vi</h3></div>
+    <div class="oos">
+      <span class="chip"><b>Giá, mua bán, giỏ hàng, wishlist</b><span>Hình 1 đến 4</span></span>
+      <span class="chip"><b>Coupon</b><span>Hình 13</span></span>
+      <span class="chip"><b>Hoàn tiền</b><span>Hình 14</span></span>
+      <span class="chip"><b>Chia doanh thu</b><span>Hình 10</span></span>
+      <span class="chip"><b>Xử lý quyên góp</b><span>Hình 25</span></span>
+      <span class="chip"><b>Chứng chỉ, nhắn tin</b><span>Hình 16</span></span>
+      <span class="chip"><b>Thuê bao, Udemy Business, assignment</b><span>Bảng 1.1.4</span></span>
+    </div>
+    <p class="muted">Kiểm duyệt: chỉ khóa học phải duyệt trước khi đăng. Câu hỏi, câu trả lời và đánh giá được đăng ngay, admin ẩn sau nếu vi phạm.</p>
+  </section>
+
+  <section class="section" aria-labelledby="h-map">
+    <div class="section-head">
+      <div class="eyebrow">Bản đồ</div>
+      <h2 id="h-map">19 thực thể và các mối nối</h2>
+      <p class="muted">Chọn một thực thể để xem thuộc tính, quan hệ và các ràng buộc nhắc tới nó. Đây là bản đồ để hiểu thiết kế, chưa phải EERD vẽ theo ký hiệu slide.</p>
+    </div>
+    <div class="mapgrid">
+      <div class="mapbox">
+        <div class="svgwrap"><svg id="map" viewBox="0 0 1024 568" role="group" aria-label="Bản đồ thực thể của U0"></svg></div>
+        <div class="legend">
+          <span class="it"><span class="sw cl-acc"></span>Tài khoản và vai trò</span>
+          <span class="it"><span class="sw cl-course"></span>Danh mục và khóa học</span>
+          <span class="it"><span class="sw cl-quiz"></span>Quiz</span>
+          <span class="it"><span class="sw cl-learn"></span>Học tập và tương tác</span>
+          <span class="it"><svg width="26" height="16" aria-hidden="true"><rect x="1" y="1" width="24" height="14" fill="none" stroke="currentColor"/><rect x="4" y="4" width="18" height="8" fill="none" stroke="currentColor"/></svg>Thực thể yếu</span>
+          <span class="it"><svg width="16" height="16" aria-hidden="true"><path d="M8 1 L15 8 L8 15 L1 8 Z" fill="var(--accent)"/></svg>N:M, sinh bảng riêng</span>
+          <span class="it"><svg width="16" height="16" aria-hidden="true"><path d="M8 1 L15 8 L8 15 L1 8 Z" fill="none" stroke="currentColor"/><path d="M8 4 L12 8 L8 12 L4 8 Z" fill="none" stroke="currentColor"/></svg>Quan hệ định danh</span>
+        </div>
+      </div>
+      <aside class="panel" id="panel" aria-live="polite"></aside>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="h-rels">
+    <div class="section-head">
+      <div class="eyebrow">Tra cứu</div>
+      <h2 id="h-rels">25 mối quan hệ</h2>
+    </div>
+    <div class="filters" id="relFilters" role="group" aria-label="Lọc quan hệ">
+      <button class="fbtn" data-f="all" aria-pressed="true">Tất cả</button>
+      <button class="fbtn" data-f="1N" aria-pressed="false">1:N</button>
+      <button class="fbtn" data-f="NM" aria-pressed="false">N:M</button>
+      <button class="fbtn" data-f="11" aria-pressed="false">1:1</button>
+      <button class="fbtn" data-f="id" aria-pressed="false">Định danh</button>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Quan hệ</th><th>Hai đầu</th><th>Tỉ số</th><th>Ghi chú</th></tr></thead>
+        <tbody id="relBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="h-count">
+    <div class="section-head">
+      <div class="eyebrow">Chỉ tiêu</div>
+      <h2 id="h-count">24 bảng được tính, dư 9 so với mức 15</h2>
+      <p class="muted">Theo luật đếm của đề: thực thể và quan hệ N:M tính vô điều kiện, lớp con chỉ tính khi có cả thuộc tính riêng lẫn quan hệ riêng, các bảng đa trị chỉ tính một lần. U0 không tách bảng nào từ quan hệ 1:1 hay 1:N nên không cần biện luận thêm.</p>
+    </div>
+    <div class="meter">
+      <svg id="meter" viewBox="0 0 640 96" role="img" aria-label="Thanh đếm bảng: 24 bảng được tính so với mức tối thiểu 15"></svg>
+      <div class="mlegend" id="mlegend"></div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="h-cons">
+    <div class="section-head">
+      <div class="eyebrow">Mục 1.3</div>
+      <h2 id="h-cons">28 ứng viên ràng buộc ngữ nghĩa</h2>
+      <p class="muted">Mã chỉ là tạm. Chạm vào tên thực thể trong thẻ để xem nó trên bản đồ.</p>
+    </div>
+    <div class="filters" id="conFilters" role="group" aria-label="Lọc theo nguồn">
+      <button class="fbtn" data-f="all" aria-pressed="true">Tất cả</button>
+      <button class="fbtn" data-f="udemy" aria-pressed="false">Luật Udemy</button>
+      <button class="fbtn" data-f="custom" aria-pressed="false">Tùy biến từ thiện</button>
+      <button class="fbtn" data-f="doc" aria-pressed="false">Từ DOC</button>
+      <button class="fbtn" data-f="design" aria-pressed="false">Thiết kế</button>
+    </div>
+    <div class="cgrid" id="cons"></div>
+    <p class="excluded">Không đưa vào 1.3: giới hạn thời gian nộp bài (Udemy vẫn cho nộp practice test khi hết giờ), giới hạn 2 giờ video của khóa miễn phí Udemy, email duy nhất (đã là khóa), các quan hệ bắt buộc tham gia (EERD đã vẽ được), công thức của các thuộc tính dẫn xuất.</p>
+  </section>
+
+  <section class="section" aria-labelledby="h-cmp">
+    <div class="section-head">
+      <div class="eyebrow">Đối chiếu</div>
+      <h2 id="h-cmp">So với bài mẫu Shopee 9 điểm</h2>
+      <p class="muted">Bài mẫu chỉ còn hơn ở quan hệ 1:1, chuyên biệt hóa rời nhau và số thuộc tính dẫn xuất. Rubric không chấm theo kích thước, nên các con số này dùng để biết biên an toàn chứ không phải để đua.</p>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Tiêu chí</th><th class="num">Bài mẫu</th><th class="num">U0</th><th>Thanh so sánh</th></tr></thead>
+        <tbody id="cmpBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="h-dec">
+    <div class="section-head">
+      <div class="eyebrow">Trước khi viết</div>
+      <h2 id="h-dec">6 việc còn phải chốt</h2>
+      <p class="muted">Mỗi việc có sẵn phương án mặc định. Nhóm không có ý kiến thì làm theo mặc định.</p>
+    </div>
+    <div class="dgrid" id="decisions"></div>
+  </section>
+
+  <footer class="foot">
+    <div>Nguồn trong dự án: <span class="mono">docs/design/thiet-ke-U0.md</span> (bản làm việc), <span class="mono">docs/design/dictionary-1.2-huong-B.md</span> (lý do từng thực thể), <span class="mono">docs/research/bai-hoc-tu-bai-mau-9-diem.md</span> (bài học và checklist).</div>
+    <div>"Hình N" là hình số N trong bản nháp mục 1.1; "[n]" là tài liệu tham khảo số n của mục 1.1.</div>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var COLW = 196, X0 = 52, BW = 164, BH = 44, ROW0 = 60, ROWH = 112;
+  function cx(c) { return X0 + c * COLW + BW / 2; }
+  function cy(r) { return ROW0 + r * ROWH; }
+
+  var CL = { acc: "Tài khoản và vai trò", course: "Danh mục và khóa học", quiz: "Quiz", learn: "Học tập và tương tác" };
+
+  var E = [
+    { id: "USER_ACCOUNT", c: 0, r: 0, cl: "acc", kind: "Mạnh, lớp cha", attrs: [["UserID","key"],["Email","key","khóa thứ hai"],["PasswordHash"],["FullName (FirstName, LastName)","comp"],["DateOfBirth"],["Age","der"],["Status"],["CreatedAt"]], note: "Bỏ PhoneNumber so với DOC. DateOfBirth giữ lại để thực thi luật đủ 18 tuổi.", src: "Nguồn [2]" },
+    { id: "LEARNER", c: 0, r: 1, cl: "acc", kind: "Lớp con", inh: true, attrs: [["PreferredLanguage"],["LearningGoal"]], note: "Giữ như DOC. Có thuộc tính riêng và quan hệ riêng (ENROLLS) nên bảng được tính.", src: "Nguồn [2]" },
+    { id: "INSTRUCTOR", c: 2, r: 1, cl: "acc", kind: "Lớp con", inh: true, attrs: [["Headline"],["Biography"]], note: "Chỉ có sau khi đơn đăng ký được duyệt. Thêm Headline, bỏ Expertise và ApprovalStatus.", src: "Hình 8, Hình 9" },
+    { id: "ADMINISTRATOR", c: 1, r: 1, cl: "acc", kind: "Lớp con", inh: true, attrs: [["EmployeeCode"],["JobTitle"]], note: "Duyệt đơn giảng viên và duyệt xuất bản khóa. Kiểm duyệt Q&A và đánh giá chỉ lưu bằng Status.", src: "Hình 11, nguồn [5]" },
+    { id: "INSTRUCTOR_APPLICATION", c: 1, r: 0, cl: "acc", kind: "Mạnh", attrs: [["ApplicationID","key"],["SubmittedAt"],["Status"],["DecisionAt"],["Notes"]], note: "Đúng nghĩa trong DOC: người dùng nộp đơn, admin duyệt. Đây là điểm tùy biến của nền tảng từ thiện.", src: "Hình 9, nguồn [3]" },
+    { id: "CATEGORY", c: 3, r: 0, cl: "course", kind: "Mạnh", attrs: [["CategoryID","key"],["Name"],["Description"]], note: "Cây danh mục hai cấp, quan hệ đệ quy có tên vai trò ParentCategory và Subcategory.", src: "Hình 2, Hình 4, nguồn [7]" },
+    { id: "TOPIC", c: 4, r: 0, cl: "course", kind: "Mạnh", attrs: [["TopicID","key"],["Name"]], note: "Mới so với DOC. Nhãn chủ đề, khác cây danh mục: mỗi khóa tối đa 4 topic, khóa lại sau khi xuất bản.", src: "Hình 2, Hình 3, nguồn [8]" },
+    { id: "COURSE", c: 3, r: 1, cl: "course", kind: "Mạnh", attrs: [["CourseID","key"],["Title"],["Subtitle"],["Description"],["Level"],["Language"],["Status"],["CreatedAt"],["PublishedAt"],["LearningOutcome","mv"],["Requirement","mv"],["AverageRating","der"]], note: "Bỏ ListPrice vì mọi khóa đều miễn phí. Requirement thay cho quan hệ khóa tiên quyết. AverageRating là trung bình đơn giản.", src: "Hình 4, 5, 6" },
+    { id: "MODULE", c: 3, r: 2, cl: "course", kind: "Yếu", owner: "COURSE", attrs: [["ModuleNo","pkey"],["Title"],["Description"],["DisplayOrder"]], note: "Ứng với section của Udemy. Đang tô xanh trong DOC, chờ nhóm chốt giữ hay bỏ (D5).", src: "Hình 7" },
+    { id: "LESSON", c: 3, r: 3, cl: "course", kind: "Mạnh", attrs: [["LessonID","key"],["Title"],["ContentType"],["ResourceURL"],["DurationMinutes"],["DisplayOrder"],["IsPreview"]], note: "Chuyển từ thực thể yếu sang mạnh để tránh khóa ngoại 3 cột. Bỏ IsRequired vì phải hoàn thành mọi mục.", src: "Hình 7, nguồn [12], [13]" },
+    { id: "PUBLICATION_REVIEW", c: 2, r: 0, cl: "course", kind: "Mạnh", attrs: [["PublicationReviewID","key"],["SubmittedAt"],["Decision"],["Feedback"],["ReviewedAt"]], note: "Khóa phải được duyệt trước khi đăng. Decision là Approved hoặc Needs Fixes.", src: "Hình 11, nguồn [5]" },
+    { id: "QUIZ", c: 4, r: 2, cl: "quiz", kind: "Mạnh", attrs: [["QuizID","key"],["Title"],["QuizType"],["PassingScore"],["TimeLimitMinutes"],["DisplayOrder"]], note: "QuizType tách quiz thường và practice test. Bỏ MaxAttempts vì Udemy cho làm lại không giới hạn.", src: "Hình 12, nguồn [15]" },
+    { id: "QUIZ_QUESTION", c: 4, r: 3, cl: "quiz", kind: "Yếu", owner: "QUIZ", attrs: [["QuestionNo","pkey"],["Prompt"],["QuestionType"],["Points"],["Explanation"]], note: "Multiple Choice hoặc Multiple Selection. Có thể gắn bài giảng liên quan qua RELATES_TO.", src: "Hình 12, nguồn [14]" },
+    { id: "ANSWER_OPTION", c: 4, r: 4, cl: "quiz", kind: "Yếu", owner: "QUIZ_QUESTION", attrs: [["OptionNo","pkey"],["OptionText"],["IsCorrect"]], note: "Tối đa 15 lựa chọn mỗi câu.", src: "Hình 12" },
+    { id: "QUIZ_ATTEMPT", c: 3, r: 4, cl: "quiz", kind: "Mạnh", attrs: [["AttemptID","key"],["AttemptNo"],["StartedAt"],["SubmittedAt"],["Score","der"],["Passed","der"]], note: "Score tính từ các đáp án đã chọn qua SELECTS. LEARNER_ANSWER và ANSWER_SELECTION của DOC đã gộp vào SELECTS.", src: "Hình 12" },
+    { id: "ENROLLMENT", c: 1, r: 2, cl: "learn", kind: "Mạnh", attrs: [["EnrollmentID","key"],["EnrolledAt"],["Status"],["CompletedAt"],["ProgressPercentage","der"]], note: "Không còn AccessType và PricePaid vì không có thanh toán.", src: "Nguồn [21]" },
+    { id: "COURSE_QUESTION", c: 1, r: 3, cl: "learn", kind: "Mạnh", attrs: [["QuestionID","key"],["Title"],["Body"],["CreatedAt"],["Status"]], note: "Khác Udemy: khóa miễn phí vẫn có Q&A. Đăng ngay, admin ẩn sau qua Status.", src: "Hình 15, nguồn [22]" },
+    { id: "QUESTION_REPLY", c: 1, r: 4, cl: "learn", kind: "Yếu", owner: "COURSE_QUESTION", attrs: [["ReplyNo","pkey"],["Body"],["CreatedAt"],["IsTopAnswer"],["Status"]], note: "IsTopAnswer theo đúng tên gọi của Udemy.", src: "Nguồn [22]" },
+    { id: "COURSE_REVIEW", c: 0, r: 2, cl: "learn", kind: "Mạnh", attrs: [["ReviewID","key"],["Rating"],["Comment"],["CreatedAt"],["UpdatedAt"],["Status"]], note: "Mỗi lần ghi danh tối đa một đánh giá. Đăng ngay, admin ẩn sau qua Status.", src: "Nguồn [23]" }
+  ];
+  var EM = {}; E.forEach(function (e) { EM[e.id] = e; });
+
+  var R = [
+    { n: "SUBMITS", a: "USER_ACCOUNT", b: "INSTRUCTOR_APPLICATION", k: "1N", note: "Đơn toàn phần. Bị từ chối thì được nộp lại." },
+    { n: "DECIDES", a: "ADMINISTRATOR", b: "INSTRUCTOR_APPLICATION", k: "1N", note: "Đơn chưa duyệt thì chưa có admin." },
+    { n: "HAS_SUBCATEGORY", a: "CATEGORY", b: "CATEGORY", k: "1N", loop: true, note: "Đệ quy. ParentCategory phía 1, Subcategory phía N." },
+    { n: "CLASSIFIES", a: "CATEGORY", b: "COURSE", k: "1N", note: "COURSE toàn phần." },
+    { n: "TAGGED_WITH", a: "TOPIC", b: "COURSE", k: "NM", attrs: "IsPrimary", note: "Topic đại diện đánh dấu bằng IsPrimary." },
+    { n: "TEACHES", a: "INSTRUCTOR", b: "COURSE", k: "NM", attrs: "AssignedAt, IsOwner, IsVisible", note: "COURSE toàn phần." },
+    { n: "HAS_MODULE", a: "COURSE", b: "MODULE", k: "1N", id: true, note: "Định danh MODULE." },
+    { n: "HAS_LESSON", a: "MODULE", b: "LESSON", k: "1N", note: "LESSON toàn phần." },
+    { n: "HAS_QUIZ", a: "MODULE", b: "QUIZ", k: "1N", note: "QUIZ toàn phần." },
+    { n: "HAS_QUESTION", a: "QUIZ", b: "QUIZ_QUESTION", k: "1N", id: true, note: "Định danh QUIZ_QUESTION." },
+    { n: "HAS_OPTION", a: "QUIZ_QUESTION", b: "ANSWER_OPTION", k: "1N", id: true, note: "Định danh ANSWER_OPTION." },
+    { n: "RELATES_TO", a: "LESSON", b: "QUIZ_QUESTION", k: "1N", note: "Bài giảng liên quan của câu hỏi, cả hai phía không bắt buộc." },
+    { n: "UNDERGOES", a: "COURSE", b: "PUBLICATION_REVIEW", k: "1N", note: "PUBLICATION_REVIEW toàn phần." },
+    { n: "EVALUATES", a: "ADMINISTRATOR", b: "PUBLICATION_REVIEW", k: "1N", note: "Lần gửi chưa xử lý thì chưa có admin." },
+    { n: "ENROLLS", a: "LEARNER", b: "ENROLLMENT", k: "1N", note: "ENROLLMENT toàn phần." },
+    { n: "GRANTS", a: "COURSE", b: "ENROLLMENT", k: "1N", note: "ENROLLMENT toàn phần." },
+    { n: "LESSON_PROGRESS", a: "ENROLLMENT", b: "LESSON", k: "NM", attrs: "CompletionStatus, LastPositionSeconds, CompletedAt", note: "Tiến độ từng bài của mỗi lần ghi danh." },
+    { n: "TAKES", a: "ENROLLMENT", b: "QUIZ_ATTEMPT", k: "1N", note: "QUIZ_ATTEMPT toàn phần." },
+    { n: "ATTEMPT_OF", a: "QUIZ", b: "QUIZ_ATTEMPT", k: "1N", path: "right", note: "QUIZ_ATTEMPT toàn phần." },
+    { n: "SELECTS", a: "QUIZ_ATTEMPT", b: "ANSWER_OPTION", k: "NM", note: "Không có thuộc tính. Thay cho LEARNER_ANSWER và ANSWER_SELECTION." },
+    { n: "ASKS", a: "ENROLLMENT", b: "COURSE_QUESTION", k: "1N", note: "COURSE_QUESTION toàn phần. Lần ghi danh xác định người hỏi và khóa." },
+    { n: "CONCERNS", a: "LESSON", b: "COURSE_QUESTION", k: "1N", note: "Câu hỏi không bắt buộc gắn bài giảng." },
+    { n: "HAS_REPLY", a: "COURSE_QUESTION", b: "QUESTION_REPLY", k: "1N", id: true, note: "Định danh QUESTION_REPLY." },
+    { n: "WRITES", a: "USER_ACCOUNT", b: "QUESTION_REPLY", k: "1N", path: "left", note: "QUESTION_REPLY toàn phần." },
+    { n: "RATES", a: "ENROLLMENT", b: "COURSE_REVIEW", k: "11", note: "COURSE_REVIEW toàn phần. Mỗi học viên đánh giá một lần cho mỗi khóa." }
+  ];
+  var KLBL = { "1N": "1:N", "NM": "N:M", "11": "1:1" };
+
+  var C = [
+    ["C01","Chủ tài khoản phải đủ 18 tuổi tại thời điểm tạo tài khoản.","udemy","[2]",["USER_ACCOUNT"]],
+    ["C02","Một tài khoản chỉ thuộc lớp INSTRUCTOR khi có đơn đã được duyệt.","custom","Tùy biến",["USER_ACCOUNT","INSTRUCTOR","INSTRUCTOR_APPLICATION"]],
+    ["C03","Admin không được duyệt đơn do chính mình nộp.","doc","DOC 1.2.1",["ADMINISTRATOR","INSTRUCTOR_APPLICATION"]],
+    ["C04","Mỗi tài khoản có tối đa một đơn đang chờ duyệt.","design","Thiết kế",["USER_ACCOUNT","INSTRUCTOR_APPLICATION"]],
+    ["C05","DecisionAt chỉ có giá trị khi đơn đã được duyệt hoặc từ chối, và phải sau SubmittedAt.","design","Thiết kế",["INSTRUCTOR_APPLICATION"]],
+    ["C06","Mỗi khóa có đúng một giảng viên với IsOwner đúng.","udemy","Hình 10, [4]",["COURSE","INSTRUCTOR"]],
+    ["C07","Khóa chỉ được gửi duyệt khi có ít nhất 5 bài giảng.","udemy","[6]",["COURSE","LESSON","PUBLICATION_REVIEW"]],
+    ["C08","Khóa chỉ được gửi duyệt khi tổng thời lượng video từ 30 phút trở lên.","udemy","[6]",["COURSE","LESSON","PUBLICATION_REVIEW"]],
+    ["C09","Khóa chỉ được gửi duyệt khi có ít nhất 4 LearningOutcome.","udemy","[9]",["COURSE","PUBLICATION_REVIEW"]],
+    ["C10","PassingScore và TimeLimitMinutes chỉ có giá trị khi QuizType là Practice Test.","udemy","[15]",["QUIZ"]],
+    ["C11","Câu Multiple Choice có đúng một lựa chọn đúng, câu Multiple Selection có ít nhất một.","udemy","Hình 12, [14]",["QUIZ_QUESTION","ANSWER_OPTION"]],
+    ["C12","Mỗi câu hỏi có tối đa 15 lựa chọn.","udemy","Hình 12, [14]",["QUIZ_QUESTION","ANSWER_OPTION"]],
+    ["C13","Trong một lần làm, mỗi câu Multiple Choice được chọn tối đa một lựa chọn.","udemy","[14]",["QUIZ_ATTEMPT","ANSWER_OPTION"]],
+    ["C14","Các lựa chọn được chọn trong một lần làm phải thuộc câu hỏi của chính quiz đó.","design","Thiết kế",["QUIZ_ATTEMPT","ANSWER_OPTION","QUIZ"]],
+    ["C15","Quiz của một lần làm phải thuộc khóa của lần ghi danh tương ứng.","design","Thiết kế",["QUIZ_ATTEMPT","ENROLLMENT","QUIZ"]],
+    ["C16","Tiến độ chỉ được ghi cho bài giảng thuộc khóa của lần ghi danh.","design","Thiết kế",["ENROLLMENT","LESSON"]],
+    ["C17","Mỗi học viên có tối đa một lần ghi danh cho mỗi khóa.","design","Thiết kế",["LEARNER","ENROLLMENT","COURSE"]],
+    ["C18","Học viên chỉ được đánh giá sau khi đã bắt đầu học, tức có ít nhất một bản ghi tiến độ.","udemy","[23]",["COURSE_REVIEW","ENROLLMENT"]],
+    ["C19","Rating từ 1 đến 5, cho phép nửa sao với mức trên 1.","udemy","[23]",["COURSE_REVIEW"]],
+    ["C20","Mỗi khóa có tối đa 4 topic, và đúng một topic có IsPrimary đúng nếu khóa có topic.","udemy","[8]",["COURSE","TOPIC"]],
+    ["C21","Topic của khóa không được đổi sau khi khóa ở trạng thái Live.","udemy","[8]",["COURSE","TOPIC"]],
+    ["C22","Bài giảng liên quan của một câu hỏi quiz phải thuộc cùng khóa với quiz chứa câu hỏi đó.","udemy","[14]",["QUIZ_QUESTION","LESSON"]],
+    ["C23","Admin không được duyệt xuất bản khóa mà chính mình dạy.","doc","DOC 1.2.1",["ADMINISTRATOR","PUBLICATION_REVIEW","COURSE"]],
+    ["C24","Khóa chỉ ở trạng thái Live khi lần duyệt gần nhất có Decision là Approved.","udemy","Hình 11, [5]",["COURSE","PUBLICATION_REVIEW"]],
+    ["C25","DisplayOrder không trùng nhau giữa các bài giảng và quiz trong cùng một module.","design","Thiết kế",["MODULE","LESSON","QUIZ"]],
+    ["C26","Bài giảng mà một câu hỏi Q&A nhắc tới phải thuộc khóa của lần ghi danh đặt câu hỏi.","udemy","[22]",["COURSE_QUESTION","LESSON","ENROLLMENT"]],
+    ["C27","Người trả lời phải là học viên đã ghi danh khóa đó, hoặc giảng viên của khóa có IsVisible đúng.","udemy","[22], [4]",["QUESTION_REPLY","ENROLLMENT","INSTRUCTOR"]],
+    ["C28","Mỗi câu hỏi có tối đa một câu trả lời hay nhất, và chỉ giảng viên của khóa được chọn.","udemy","[22]",["QUESTION_REPLY","COURSE_QUESTION"]]
+  ];
+  var SRCL = { udemy: "Luật Udemy", custom: "Tùy biến", doc: "Từ DOC", design: "Thiết kế" };
+
+  var SVGNS = "http://www.w3.org/2000/svg";
+  function el(tag, attrs, parent) {
+    var n = document.createElementNS(SVGNS, tag);
+    for (var k in attrs) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+  function h(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  var svg = document.getElementById("map");
+  var gEdges = el("g", {}, svg), gDia = el("g", {}, svg), gSpec = el("g", {}, svg), gNodes = el("g", {}, svg), gLabels = el("g", {}, svg);
+
+  R.forEach(function (rel) {
+    var A = EM[rel.a], B = EM[rel.b], d, mx, my;
+    var ax = cx(A.c), ay = cy(A.r), bx = cx(B.c), by = cy(B.r);
+    if (rel.loop) {
+      d = "M" + (ax - 40) + " " + (ay - BH / 2) + " C" + (ax - 40) + " " + (ay - 62) + " " + (ax + 40) + " " + (ay - 62) + " " + (ax + 40) + " " + (ay - BH / 2);
+      mx = ax; my = ay - 50;
+    } else if (rel.path === "left") {
+      var lx = 16;
+      d = "M" + (ax - BW / 2) + " " + ay + " H" + lx + " V" + by + " H" + (bx - BW / 2);
+      mx = lx; my = (ay + by) / 2 + 40;
+    } else if (rel.path === "right") {
+      var rx = 1012, ly = by + BH / 2 + 18;
+      d = "M" + (ax + BW / 2) + " " + ay + " H" + rx + " V" + ly + " H" + bx + " V" + (by + BH / 2);
+      mx = (bx + rx) / 2 + 30; my = ly;
+    } else {
+      d = "M" + ax + " " + ay + " L" + bx + " " + by;
+      mx = (ax + bx) / 2; my = (ay + by) / 2;
+    }
+    rel.edge = el("path", { d: d, "class": "edge" }, gEdges);
+    var s = 7, dpath = "M" + mx + " " + (my - s) + " L" + (mx + s) + " " + my + " L" + mx + " " + (my + s) + " L" + (mx - s) + " " + my + " Z";
+    var dg = el("g", {}, gDia);
+    el("path", { d: dpath, "class": "dia" + (rel.k === "NM" ? " nm" : "") }, dg);
+    if (rel.id) {
+      var s2 = 4;
+      el("path", { d: "M" + mx + " " + (my - s2) + " L" + (mx + s2) + " " + my + " L" + mx + " " + (my + s2) + " L" + (mx - s2) + " " + my + " Z", "class": "dia" }, dg);
+    }
+    rel.dia = dg;
+    var lt = el("text", { x: mx + 11, y: my + 4, "class": "elabel" }, gLabels);
+    lt.textContent = rel.n + " " + KLBL[rel.k];
+    rel.label = lt;
+  });
+
+  var ua = EM.USER_ACCOUNT, scx = cx(ua.c), scy = cy(0) + 56;
+  var specLines = [];
+  specLines.push(el("path", { d: "M" + scx + " " + (cy(0) + BH / 2) + " V" + (scy - 13), "class": "spec-line" }, gSpec));
+  specLines.push(el("path", { d: "M" + (scx + 3) + " " + (cy(0) + BH / 2) + " V" + (scy - 13), "class": "spec-line" }, gSpec));
+  ["LEARNER", "ADMINISTRATOR", "INSTRUCTOR"].forEach(function (id) {
+    var s = EM[id], tx = cx(s.c) - (id === "ADMINISTRATOR" ? 34 : 0), ty = cy(s.r) - BH / 2;
+    specLines.push(el("path", { d: "M" + scx + " " + scy + " L" + tx + " " + ty, "class": "spec-line" }, gSpec));
+  });
+  var specC = el("circle", { cx: scx, cy: scy, r: 13, "class": "spec" }, gSpec);
+  var specT = el("text", { x: scx, y: scy + 4, "text-anchor": "middle", "class": "spec-t" }, gSpec);
+  specT.textContent = "o";
+  var specLbl = el("text", { x: scx + 20, y: scy + 4, "class": "elabel" }, gLabels);
+  specLbl.textContent = "chuyên biệt hóa, giao nhau, toàn phần";
+
+  E.forEach(function (e) {
+    var x = X0 + e.c * COLW, y = cy(e.r) - BH / 2;
+    var g = el("g", { "class": "node cl-" + e.cl, tabindex: "0", role: "button", "aria-label": e.id + ", " + e.kind }, gNodes);
+    el("rect", { x: x, y: y, width: BW, height: BH, "class": "box" }, g);
+    if (e.kind === "Yếu") el("rect", { x: x + 4, y: y + 4, width: BW - 8, height: BH - 8, "class": "inner" }, g);
+    var t = el("text", { x: x + BW / 2, y: y + BH / 2 + 4, "text-anchor": "middle" }, g);
+    t.textContent = e.id;
+    if (e.id.length > 18) t.setAttribute("font-size", "10.5");
+    g.addEventListener("click", function () { select(e.id); });
+    g.addEventListener("keydown", function (ev) { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); select(e.id); } });
+    e.g = g;
+  });
+
+  var panel = document.getElementById("panel");
+  function entBtn(id) {
+    var b = h("button", "ent", id);
+    b.type = "button";
+    b.addEventListener("click", function () { select(id, true); });
+    return b;
+  }
+
+  function renderPanel(e) {
+    panel.innerHTML = "";
+    var head = h("div"); head.style.display = "grid"; head.style.gap = "8px";
+    head.appendChild(h("div", "name", e.id));
+    var bd = h("div", "badges cl-" + e.cl);
+    bd.appendChild(h("span", "badge", e.kind + (e.owner ? ", chủ là " + e.owner : "")));
+    bd.appendChild(h("span", "badge plain", CL[e.cl]));
+    head.appendChild(bd);
+    panel.appendChild(head);
+
+    var at = h("div"); at.appendChild(h("div", "plabel", "Thuộc tính"));
+    var box = h("div", "attrs");
+    if (e.inh) box.appendChild(h("span", "attr inh", "UserID (thừa kế)"));
+    e.attrs.forEach(function (a) {
+      var s = h("span", "attr" + (a[1] ? " " + a[1] : ""), a[0] + (a[2] ? " (" + a[2] + ")" : ""));
+      var tip = { key: "khóa", pkey: "khóa riêng phần", der: "dẫn xuất", mv: "đa trị", comp: "phức hợp" }[a[1]];
+      if (tip) s.title = tip;
+      box.appendChild(s);
+    });
+    at.appendChild(box);
+    panel.appendChild(at);
+
+    var rs = R.filter(function (r) { return r.a === e.id || r.b === e.id; });
+    var rl = h("div"); rl.appendChild(h("div", "plabel", "Quan hệ (" + (rs.length + (["USER_ACCOUNT","LEARNER","INSTRUCTOR","ADMINISTRATOR"].indexOf(e.id) >= 0 ? 1 : 0)) + ")"));
+    var rows = h("div", "rels");
+    if (["LEARNER","INSTRUCTOR","ADMINISTRATOR"].indexOf(e.id) >= 0) {
+      var sr = h("div", "relrow"); var l = h("div"); l.appendChild(h("span", "rn", "Lớp con của ")); l.appendChild(entBtn("USER_ACCOUNT"));
+      sr.appendChild(l); sr.appendChild(h("span", "card", "o")); rows.appendChild(sr);
+    }
+    if (e.id === "USER_ACCOUNT") {
+      var sr2 = h("div", "relrow"); sr2.appendChild(h("div", "rn", "Chuyên biệt hóa thành 3 lớp con")); sr2.appendChild(h("span", "card", "o")); rows.appendChild(sr2);
+    }
+    rs.forEach(function (r) {
+      var row = h("div", "relrow");
+      var left = h("div");
+      left.appendChild(h("span", "rn", r.n));
+      var other = r.a === e.id ? r.b : r.a;
+      left.appendChild(h("span", "rx", other === e.id ? " với chính nó" : " với "));
+      if (other !== e.id) left.appendChild(entBtn(other));
+      if (r.attrs) { left.appendChild(document.createElement("br")); left.appendChild(h("span", "rx", "Thuộc tính: " + r.attrs)); }
+      if (r.id) { left.appendChild(document.createElement("br")); left.appendChild(h("span", "rx", "Quan hệ định danh")); }
+      row.appendChild(left);
+      row.appendChild(h("span", "card" + (r.k === "NM" ? " nm" : r.k === "11" ? " oo" : ""), KLBL[r.k]));
+      rows.appendChild(row);
+    });
+    rl.appendChild(rows);
+    panel.appendChild(rl);
+
+    var cs = C.filter(function (c) { return c[4].indexOf(e.id) >= 0; });
+    var cl = h("div"); cl.appendChild(h("div", "plabel", "Ràng buộc nhắc tới (" + cs.length + ")"));
+    var cbox = h("div", "cons");
+    if (!cs.length) cbox.appendChild(h("span", "muted", "Không có"));
+    cs.forEach(function (c) { var s = h("span", "src " + c[2], c[0]); s.title = c[1]; cbox.appendChild(s); });
+    cl.appendChild(cbox);
+    panel.appendChild(cl);
+
+    var nt = h("div"); nt.appendChild(h("div", "plabel", "Ghi chú"));
+    nt.appendChild(h("p", "note", e.note));
+    nt.appendChild(h("p", "note muted", e.src));
+    panel.appendChild(nt);
+  }
+
+  var current = null;
+  function select(id, scroll) {
+    current = id;
+    var connected = {}; connected[id] = true;
+    R.forEach(function (r) {
+      var on = r.a === id || r.b === id;
+      if (on) { connected[r.a] = true; connected[r.b] = true; }
+      r.edge.setAttribute("class", "edge " + (on ? "hot" : "dim"));
+      r.dia.setAttribute("class", on ? "" : "dim");
+      r.dia.querySelectorAll("path").forEach(function (p) { p.classList.toggle("hot", on); });
+      r.label.setAttribute("class", "elabel" + (on ? " on" : ""));
+    });
+    var specOn = ["USER_ACCOUNT","LEARNER","INSTRUCTOR","ADMINISTRATOR"].indexOf(id) >= 0;
+    if (specOn) ["USER_ACCOUNT","LEARNER","INSTRUCTOR","ADMINISTRATOR"].forEach(function (k) { connected[k] = true; });
+    specLines.concat([specC, specT]).forEach(function (n) { n.classList.toggle("dim", !specOn); });
+    specLbl.setAttribute("class", "elabel" + (specOn ? " on" : ""));
+    E.forEach(function (e) {
+      e.g.classList.toggle("sel", e.id === id);
+      e.g.classList.toggle("dim", !connected[e.id]);
+      e.g.setAttribute("aria-pressed", e.id === id ? "true" : "false");
+    });
+    renderPanel(EM[id]);
+    if (scroll) {
+      var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      document.getElementById("h-map").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    }
+  }
+  select("COURSE");
+
+  // Bảng quan hệ
+  var relBody = document.getElementById("relBody");
+  function renderRels(f) {
+    relBody.innerHTML = "";
+    R.filter(function (r) { return f === "all" || (f === "id" ? r.id : r.k === f); }).forEach(function (r) {
+      var tr = document.createElement("tr");
+      var td1 = h("td", "mono", r.n); td1.style.fontWeight = "600"; tr.appendChild(td1);
+      var td2 = h("td"); td2.appendChild(entBtn(r.a)); if (r.a !== r.b) { td2.appendChild(document.createTextNode(", ")); td2.appendChild(entBtn(r.b)); } tr.appendChild(td2);
+      var td3 = h("td"); td3.appendChild(h("span", "card" + (r.k === "NM" ? " nm" : r.k === "11" ? " oo" : ""), KLBL[r.k])); tr.appendChild(td3);
+      var td4 = h("td", null, (r.id ? "Định danh. " : "") + (r.attrs ? "Thuộc tính " + r.attrs + ". " : "") + r.note); tr.appendChild(td4);
+      relBody.appendChild(tr);
+    });
+  }
+  function wireFilters(groupId, fn) {
+    var g = document.getElementById(groupId);
+    g.querySelectorAll(".fbtn").forEach(function (b) {
+      b.addEventListener("click", function () {
+        g.querySelectorAll(".fbtn").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+        fn(b.getAttribute("data-f"));
+      });
+    });
+  }
+  renderRels("all"); wireFilters("relFilters", renderRels);
+
+  // Thanh đếm bảng
+  var meter = document.getElementById("meter");
+  var segs = [
+    { n: "Thực thể mạnh", v: 12, c: "var(--c-course)" },
+    { n: "Lớp con", v: 3, c: "var(--c-acc)" },
+    { n: "Thực thể yếu", v: 4, c: "var(--c-quiz)" },
+    { n: "Quan hệ N:M", v: 4, c: "var(--accent)", op: .55 },
+    { n: "Đa trị (tính 1 lần)", v: 1, c: "var(--c-learn)" }
+  ];
+  var MX = 20, MW = 600, MAX = 26, unit = MW / MAX, xpos = MX;
+  el("rect", { x: MX, y: 30, width: MW, height: 26, fill: "var(--bg)", stroke: "var(--line)" }, meter);
+  segs.forEach(function (s) {
+    var w = s.v * unit;
+    var r = el("rect", { x: xpos, y: 30, width: w, height: 26, fill: s.c }, meter);
+    if (s.op) r.setAttribute("opacity", s.op);
+    xpos += w;
+  });
+  el("rect", { x: xpos, y: 30, width: unit, height: 26, fill: "none", stroke: "var(--muted)", "stroke-dasharray": "3 3" }, meter);
+  var nt = el("text", { x: xpos + unit / 2, y: 22, "text-anchor": "middle", "class": "mt" }, meter); nt.textContent = "đa trị thứ 2, không tính";
+  var tx = MX + 15 * unit;
+  el("line", { x1: tx, y1: 18, x2: tx, y2: 66, stroke: "var(--warn)", "stroke-width": 2, "stroke-dasharray": "4 3" }, meter);
+  var tl = el("text", { x: tx, y: 82, "text-anchor": "middle" }, meter); tl.textContent = "Mức tối thiểu 15";
+  var cl24 = el("text", { x: MX + 24 * unit, y: 82, "text-anchor": "middle", "font-weight": "700" }, meter); cl24.textContent = "24";
+  [0, 5, 10, 20, 25].forEach(function (v) { var t = el("text", { x: MX + v * unit, y: 94, "text-anchor": "middle", "class": "mt" }, meter); t.textContent = v; });
+  var ml = document.getElementById("mlegend");
+  segs.forEach(function (s) {
+    var it = h("span", "it"); var i = document.createElement("i"); i.style.background = s.c; if (s.op) i.style.opacity = s.op;
+    it.appendChild(i); it.appendChild(document.createTextNode(s.n + ": " + s.v)); ml.appendChild(it);
+  });
+
+  // Ràng buộc
+  var consBox = document.getElementById("cons");
+  function renderCons(f) {
+    consBox.innerHTML = "";
+    C.filter(function (c) { return f === "all" || c[2] === f; }).forEach(function (c) {
+      var card = h("div", "con");
+      var top = h("div", "top"); top.appendChild(h("span", "code", c[0])); top.appendChild(h("span", "src " + c[2], SRCL[c[2]] + (c[2] === "udemy" ? " " + c[3] : ""))); card.appendChild(top);
+      card.appendChild(h("p", null, c[1]));
+      var ents = h("div", "ents"); c[4].forEach(function (id) { ents.appendChild(entBtn(id)); }); card.appendChild(ents);
+      consBox.appendChild(card);
+    });
+  }
+  renderCons("all"); wireFilters("conFilters", renderCons);
+
+  // So sánh
+  var CMP = [
+    ["Thực thể (kể cả lớp con)", 21, 19, ""], ["Thực thể yếu", 4, 4, ""], ["Chuyên biệt hóa", 2, 1, ""],
+    ["Mối quan hệ", 23, 25, "khoảng"], ["Quan hệ 1:1", 5, 1, ""], ["Quan hệ N:M", 2, 4, ""],
+    ["Thuộc tính đa trị", 1, 2, ""], ["Thuộc tính dẫn xuất", 13, 5, "khoảng"], ["Tổng thuộc tính", 130, 105, "khoảng"],
+    ["Bảng sau mapping", 21, 25, ""], ["Ràng buộc hợp lệ", 8, 28, ""]
+  ];
+  var cmpBody = document.getElementById("cmpBody");
+  CMP.forEach(function (r) {
+    var tr = document.createElement("tr");
+    tr.appendChild(h("td", null, r[0]));
+    tr.appendChild(h("td", "num", (r[3] ? "~" : "") + r[1]));
+    tr.appendChild(h("td", "num", String(r[2])));
+    var td = h("td"); var bars = h("div", "bars"); var mx = Math.max(r[1], r[2]);
+    var b1 = h("div", "bar"); b1.style.width = (r[1] / mx * 100) + "%"; b1.title = "Bài mẫu: " + r[1];
+    var b2 = h("div", "bar us"); b2.style.width = (r[2] / mx * 100) + "%"; b2.title = "U0: " + r[2];
+    bars.appendChild(b1); bars.appendChild(b2); td.appendChild(bars); tr.appendChild(td);
+    cmpBody.appendChild(tr);
+  });
+
+  // Việc cần chốt
+  var D = [
+    ["D1", "Chốt chính thức U0 (từ thiện)", "So với bản mua lẻ tối giản (24 bảng có thanh toán) hoặc bản đầy đủ (28 bảng).", "Chọn U0"],
+    ["D2", "Phần Coursera và freeCodeCamp trong 1.1", "U0 không còn mượn gì của Coursera. freeCodeCamp có ích làm bằng chứng cho mô hình từ thiện.", "Bỏ Coursera, giữ freeCodeCamp một đoạn ngắn"],
+    ["D3", "Tách PRACTICE_TEST thành lớp con của QUIZ", "Có thêm chuyên biệt hóa rời nhau (chữ d) như bài mẫu, ràng buộc C10 chuyển thành cấu trúc. Khoảng 30 phút công.", "Không tách"],
+    ["D4", "Mức thành thạo theo topic và gợi ý khóa học", "Dùng chung với Đồ án Tổng hợp, có quan hệ bậc ba tự nhiên, nhưng thêm 2 bảng và độ phức tạp.", "Không thêm"],
+    ["D5", "Giữ hay bỏ MODULE (đang tô xanh trong DOC)", "Hình 7 cho thấy section, Đồ án Tổng hợp có chapter, phần phức tạp đã gỡ nhờ LESSON thành thực thể mạnh. Nếu bỏ: LESSON thành thực thể yếu của COURSE và khai báo trong 1.2.1.", "Giữ MODULE, ghi rõ ứng với section của Udemy"],
+    ["D6", "LESSON thành thực thể mạnh", "Tránh khóa ngoại 3 cột ở LESSON_PROGRESS, RELATES_TO và CONCERNS. Vẫn còn 4 thực thể yếu.", "Đã áp dụng, chờ xác nhận"]
+  ];
+  var dBox = document.getElementById("decisions");
+  D.forEach(function (d) {
+    var c = h("div", "dcard");
+    c.appendChild(h("span", "dcode", d[0]));
+    c.appendChild(h("h3", null, d[1]));
+    c.appendChild(h("p", "note", d[2]));
+    var df = h("div", "def"); df.appendChild(document.createTextNode("Mặc định: ")); df.appendChild(h("b", null, d[3])); c.appendChild(df);
+    dBox.appendChild(c);
+  });
+})();
+</script>

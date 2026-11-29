@@ -1,0 +1,25 @@
+<section id="eerd-accounts" data-transition="fade" style="background:#F7F6F2;color:#3D4555;font-family:'IBM Plex Sans', Arial, sans-serif;padding:80px 96px 144px;display:flex;flex-direction:column;gap:32px">
+<h2 style="font-size:56px;font-weight:600;line-height:1.15;color:#14213D">EERD close view: accounts and roles</h2>
+<div style="display:flex;gap:48px;align-items:center">
+<div style="width:1180px;display:flex;justify-content:center">
+<img src="/_blob/478f4cdafb0e67b482d700a729ca82ad" alt="EERD area with USER_ACCOUNT, its total overlapping specialization into INSTRUCTOR, ADMINISTRATOR and LEARNER, and INSTRUCTOR_APPLICATION with SUBMITS and DECIDES" style="width:863px;height:740px;object-fit:contain;background:#FFFFFF;border:1px solid #DDD8CC;border-radius:12px">
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;flex-direction:column;gap:8px;background:#FFFEFB;border:1px solid #DDD8CC;border-left:6px solid #2B5FD9;border-radius:12px;padding:24px 28px">
+<h3 style="font-size:28px;font-weight:600;color:#14213D">Total, overlapping</h3>
+<p style="font-size:24px;line-height:1.4">The o circle and the double line: every account has a role and may hold several.</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px;background:#FFFEFB;border:1px solid #DDD8CC;border-left:6px solid #2B5FD9;border-radius:12px;padding:24px 28px">
+<h3 style="font-size:28px;font-weight:600;color:#14213D">Two keys, one composite</h3>
+<p style="font-size:24px;line-height:1.4">UserID and Email are both keys. FullName has FirstName and LastName; Age is derived.</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px;background:#FFFEFB;border:1px solid #DDD8CC;border-left:6px solid #2B5FD9;border-radius:12px;padding:24px 28px">
+<h3 style="font-size:28px;font-weight:600;color:#14213D">Applications</h3>
+<p style="font-size:24px;line-height:1.4">SUBMITS is total for the application. DECIDES is partial: a Pending application has no decider yet.</p>
+</div>
+</div>
+</div>
+<p style="position:absolute;left:96px;bottom:56px;width:900px;font-size:24px;color:#5F6673">CO2014 Assignment 1 · Group 5</p>
+<p style="position:absolute;right:96px;bottom:56px;width:700px;font-size:24px;color:#5F6673;text-align:right">Part 2 · EERD</p>
+<aside>About 1 minute. USER_ACCOUNT is the superclass. The circle with the letter o means overlapping, so one account can be a learner and an instructor at the same time. The double line from USER_ACCOUNT to the circle means total: every account has at least one role. The subset marks on the three edges point to the subclasses, as in slide 2B. UserID and Email are both underlined because both are keys. FullName is composite and Age, drawn dashed, is derived from DateOfBirth. An application is always submitted by one account, so SUBMITS is total on its side. It is decided by an administrator only after review, so DECIDES is partial.</aside>
+</section>

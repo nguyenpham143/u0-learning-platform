@@ -1,0 +1,84 @@
+% Part 3. Mapping to the relational schema
+% Sinh tự động bởi tools/xuat_latex.py từ docs/mapping/mapping.md. Sửa file markdown rồi chạy lại script.
+% emergencystretch cho TeX giãn dòng thêm khi một tên dài như COURSE_QUESTION rơi vào cuối dòng.
+% uchyph=0 cấm ngắt từ bắt đầu bằng chữ hoa, để tên thuộc tính như ReviewedAt không bị tách hai dòng.
+\setlength{\emergencystretch}{4em}
+\uchyph=0
+
+\section*{Part 3. Mapping to the relational schema}
+\phantomsection\addcontentsline{toc}{section}{Part 3. Mapping to the relational schema}
+\setcounter{section}{3}\setcounter{subsection}{0}
+
+The figure at the end of this part shows the relational schema mapped from the EERD in Part 2. The mapping follows the ER-to-relational and EER-to-relational mapping algorithms of the course textbook \cite{ref14} and slides \cite{ref15}. Every table keeps the name of the entity type, relationship type or multivalued attribute it comes from, and every column keeps the name of the attribute it stores. Primary keys are underlined, and each arrow goes from a foreign key to the primary key it references. When a foreign key has more than one column, a bracket under its columns and a bracket over the referenced columns show that the columns form one key. A single arrow joins the two brackets. The figure does not mark UNIQUE columns, so they are named here. Email is UNIQUE because it is a key of USER\_\allowbreak{}ACCOUNT in the EERD, and EnrollmentID in COURSE\_\allowbreak{}REVIEW is UNIQUE so that RATES stays 1:1.
+
+A foreign key column takes the name of the key it references, unless that name would hide the role of the referenced row. These columns are named after their roles: ApplicantID, DeciderID, ReviewerID, AuthorID, LearnerID, InstructorID, ParentCategoryID and RelatedLessonID. The derived attributes Age, AverageRating, ProgressPercentage, Score and Passed are not stored, because they are computed from stored data. The composite attribute FullName is stored through its components FirstName and LastName. Each attribute with a value set in Section~\ref{sec:1-2-2}, such as Status, Level and QuizType, keeps that value set as the domain of its column.
+
+\subsection*{Columns that allow NULL}
+\phantomsection\addcontentsline{toc}{subsection}{Columns that allow NULL}
+
+The figure shows the keys but not which columns may be empty. The table below lists the 29 columns that allow NULL, grouped by the reason. Every other column is NOT NULL, including every primary key column, as entity integrity requires. None of the five foreign keys that allow NULL is part of a primary key.
+
+\par\begingroup\small\setlength{\tabcolsep}{4pt}\setlength{\parskip}{0pt}\renewcommand{\arraystretch}{1.2}\centering
+\ifdefined\arrayrulecolor\arrayrulecolor{black}\fi
+\medskip
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.32\linewidth}|>{\raggedright\arraybackslash}p{0.58\linewidth}|}\hline
+\textbf{Reason} & \textbf{Columns} \\ \hline\end{tabular}\par
+\nobreak\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.32\linewidth}|>{\raggedright\arraybackslash}p{0.58\linewidth}|}\hline
+Foreign key of a 1:N relationship with partial participation on the N side & \mbox{INSTRUCTOR\_\allowbreak{}APPLICATION.DeciderID}, \mbox{CATEGORY.ParentCategoryID}, \mbox{PUBLICATION\_\allowbreak{}REVIEW.ReviewerID}, \mbox{QUIZ\_\allowbreak{}QUESTION.RelatedLessonID}, \mbox{COURSE\_\allowbreak{}QUESTION.LessonID} \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.32\linewidth}|>{\raggedright\arraybackslash}p{0.58\linewidth}|}\hline
+Time or result that stays empty until an event happens & \mbox{INSTRUCTOR\_\allowbreak{}APPLICATION.DecisionAt}, \mbox{COURSE.PublishedAt}, \mbox{PUBLICATION\_\allowbreak{}REVIEW.Decision}, \mbox{PUBLICATION\_\allowbreak{}REVIEW.ReviewedAt}, \mbox{ENROLLMENT.CompletedAt}, \mbox{LESSON\_\allowbreak{}PROGRESS.CompletedAt}, \mbox{QUIZ\_\allowbreak{}ATTEMPT.SubmittedAt}, \mbox{COURSE\_\allowbreak{}REVIEW.UpdatedAt} \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.32\linewidth}|>{\raggedright\arraybackslash}p{0.58\linewidth}|}\hline
+Used only by practice tests & \mbox{QUIZ.PassingScore}, \mbox{QUIZ.TimeLimitMinutes} \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.32\linewidth}|>{\raggedright\arraybackslash}p{0.58\linewidth}|}\hline
+Optional information that the user may leave out & \mbox{LEARNER.PreferredLanguage}, \mbox{LEARNER.LearningGoal}, \mbox{INSTRUCTOR.Biography}, \mbox{ADMINISTRATOR.JobTitle}, \mbox{INSTRUCTOR\_\allowbreak{}APPLICATION.Notes}, \mbox{CATEGORY.Description}, \mbox{COURSE.Subtitle}, \mbox{COURSE.Description}, \mbox{COURSE.Level}, \mbox{MODULE.Description}, \mbox{PUBLICATION\_\allowbreak{}REVIEW.Feedback}, \mbox{QUIZ\_\allowbreak{}QUESTION.Explanation}, \mbox{COURSE\_\allowbreak{}QUESTION.Body}, \mbox{COURSE\_\allowbreak{}REVIEW.Comment} \\ \hline\end{tabular}\par
+\medskip\endgroup
+
+\subsection*{Counting the tables}
+\phantomsection\addcontentsline{toc}{subsection}{Counting the tables}
+
+The assignment restricts three kinds of tables. A table generated from a superclass or a subclass counts only when its entity type has its own attributes and its own relationships. All tables generated from multivalued attributes count as one, and a table split out from a 1:1 or 1:N relationship counts only with a justification. Every other table comes from an entity type or an N:M relationship type and counts.
+
+The overlapping specialization of USER\_\allowbreak{}ACCOUNT is mapped to one table for the superclass and one table for each subclass, whose key UserID is also a foreign key to USER\_\allowbreak{}ACCOUNT. USER\_\allowbreak{}ACCOUNT has its own attributes and takes part in SUBMITS and WRITES. Each subclass has two attributes of its own and takes part in relationships that its siblings do not: LEARNER in ENROLLS, INSTRUCTOR in TEACHES, and ADMINISTRATOR in DECIDES and EVALUATES. All four tables of the specialization therefore count. The four weak entity types have attributes of their own, so their tables count as well. Every 1:1 and 1:N relationship is kept as a foreign key, so no table was split out from one.
+
+\par\begingroup\small\setlength{\tabcolsep}{4pt}\setlength{\parskip}{0pt}\renewcommand{\arraystretch}{1.2}\centering
+\ifdefined\arrayrulecolor\arrayrulecolor{black}\fi
+\medskip
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.60\linewidth}|>{\raggedright\arraybackslash}p{0.15\linewidth}|>{\raggedright\arraybackslash}p{0.15\linewidth}|}\hline
+\textbf{Source of the tables} & \textbf{Tables} & \textbf{Counted} \\ \hline\end{tabular}\par
+\nobreak\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.60\linewidth}|>{\raggedright\arraybackslash}p{0.15\linewidth}|>{\raggedright\arraybackslash}p{0.15\linewidth}|}\hline
+Regular entity types & 12 & 12 \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.60\linewidth}|>{\raggedright\arraybackslash}p{0.15\linewidth}|>{\raggedright\arraybackslash}p{0.15\linewidth}|}\hline
+Subclasses of USER\_\allowbreak{}ACCOUNT & 3 & 3 \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.60\linewidth}|>{\raggedright\arraybackslash}p{0.15\linewidth}|>{\raggedright\arraybackslash}p{0.15\linewidth}|}\hline
+Weak entity types & 4 & 4 \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.60\linewidth}|>{\raggedright\arraybackslash}p{0.15\linewidth}|>{\raggedright\arraybackslash}p{0.15\linewidth}|}\hline
+N:M relationship types & 4 & 4 \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.60\linewidth}|>{\raggedright\arraybackslash}p{0.15\linewidth}|>{\raggedright\arraybackslash}p{0.15\linewidth}|}\hline
+Multivalued attributes of COURSE & 2 & 1 \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.60\linewidth}|>{\raggedright\arraybackslash}p{0.15\linewidth}|>{\raggedright\arraybackslash}p{0.15\linewidth}|}\hline
+Total & 25 & 24 \\ \hline\end{tabular}\par
+\medskip\endgroup
+
+The schema therefore has 24 counted tables, above the minimum of 15 for a group of five students.
+
+\clearpage
+\newgeometry{margin=8mm}
+\thispagestyle{empty}
+\noindent\begin{minipage}[c][\textheight][c]{\textwidth}\centering
+\includegraphics[page=1,width=\linewidth,height=\dimexpr\textheight-9mm\relax,keepaspectratio]{Pics/schema-u0-report.pdf}
+\captionof{figure}{Relational schema of the proposed system.}\label{fig:schema-0}
+\end{minipage}
+\clearpage
+\restoregeometry
+
+

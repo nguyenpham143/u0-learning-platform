@@ -1,0 +1,624 @@
+<section class="module" id="module-5" style="background: var(--color-bg)">
+  <div class="module-content">
+    <header class="module-header animate-in">
+      <span class="module-number">05</span>
+      <h1 class="module-title">Ánh xạ sang lược đồ quan hệ</h1>
+      <p class="module-subtitle">Chín bước của Elmasri, áp vào từng góc của U0</p>
+    </header>
+
+    <div class="module-body">
+
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Vì sao phần này đáng 2.5 điểm</h2>
+        <p><span class="term" data-definition="Mapping (ánh xạ) là bước biến sơ đồ EERD thành các bảng của cơ sở dữ liệu quan hệ, theo một thuật toán cố định.">Mapping</span> là 2.5 điểm, nhiều thứ hai sau <span class="term" data-definition="EERD (Enhanced Entity Relationship Diagram) là sơ đồ thực thể liên kết mở rộng: ngoài thực thể và quan hệ còn có lớp cha, lớp con và chuyên biệt hóa.">EERD</span>. Thầy sẽ hỏi kiểu: bảng này sinh từ đâu, bước mấy, khóa chính sao lại gồm ba cột?</p>
+        <p>Hãy nghĩ tới chuyện chuyển nhà theo quy tắc đóng thùng. Mỗi loại đồ có một quy tắc đóng gói. Ai cũng đóng theo cùng quy tắc thì mở thùng ra là biết đồ của phòng nào.</p>
+
+        <div class="pattern-cards">
+          <div class="pattern-card" style="border-top-color: var(--color-actor-1)">
+            <div class="pattern-icon" style="background: var(--color-actor-1); color: white; font-family: var(--font-display); font-weight: 700">1</div>
+            <h4 class="pattern-title">Đồ lớn: mỗi món một thùng</h4>
+            <p class="pattern-desc">Mỗi thực thể thành một bảng riêng.</p>
+          </div>
+          <div class="pattern-card" style="border-top-color: var(--color-actor-2)">
+            <div class="pattern-icon" style="background: var(--color-actor-2); color: white; font-family: var(--font-display); font-weight: 700">2</div>
+            <h4 class="pattern-title">Đồ nhỏ: dán nhãn của món chính</h4>
+            <p class="pattern-desc"><span class="term" data-definition="Weak entity (thực thể yếu) là thực thể không tự nhận diện được bằng thuộc tính của mình; nó cần khóa của thực thể chủ (owner) cộng với partial key.">Thực thể yếu</span> mang khóa của chủ trong khóa của chính nó.</p>
+          </div>
+          <div class="pattern-card" style="border-top-color: var(--color-actor-3)">
+            <div class="pattern-icon" style="background: var(--color-actor-3); color: white; font-family: var(--font-display); font-weight: 700">3</div>
+            <h4 class="pattern-title">Dây nối: buộc vào phía nhiều</h4>
+            <p class="pattern-desc">Quan hệ <span class="term" data-definition="1:N (một nhiều): một thực thể bên này nối với nhiều thực thể bên kia, còn mỗi thực thể bên kia chỉ nối với một. Ví dụ một category có nhiều khóa học.">1:N</span> thành <span class="term" data-definition="Foreign key (khóa ngoại) là cột hoặc nhóm cột trỏ tới khóa chính của một bảng khác. Giá trị của nó phải có thật ở bảng được trỏ tới.">khóa ngoại</span> đặt ở phía N.</p>
+          </div>
+        </div>
+
+        <p>Trong U0, mỗi bảng và mỗi khóa ngoại đều truy ngược được về đúng một thành phần trên EERD và một bước của <span class="term" data-definition="Mapping algorithm (thuật toán ánh xạ) là chuỗi bước cố định để biến EERD thành lược đồ quan hệ. Giáo trình Elmasri trình bày thành 9 bước.">thuật toán ánh xạ</span> (giáo trình <span class="term" data-definition="Elmasri là tác giả chính của giáo trình cơ sở dữ liệu mà môn học dùng. Chương 9 của sách trình bày thuật toán ánh xạ EERD sang mô hình quan hệ.">Elmasri</span> chương 9, <span class="term" data-definition="Slide 3A là bộ slide bài giảng của môn về ánh xạ sang lược đồ quan hệ.">slide 3A</span>). Không có bảng nào tự nghĩ ra.</p>
+      </section>
+
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Hình lược đồ thật</h2>
+        <p>Đây là <span class="term" data-definition="Relational schema (lược đồ quan hệ) là bản mô tả mọi bảng của cơ sở dữ liệu: tên bảng, các cột, khóa chính và khóa ngoại. Đây là thứ được cài thật bằng SQL.">lược đồ quan hệ</span> của U0 sau ánh xạ, đúng hình trong <span class="term" data-definition="Part 3 là phần của báo cáo trình bày lược đồ sau ánh xạ: hình lược đồ, cách đọc hình, các cột được NULL và bảng đếm.">Part 3</span> của báo cáo. Mỗi khung là một <span class="term" data-definition="Trong mô hình quan hệ, relation (quan hệ) chính là một bảng. Đừng nhầm với relationship (mối liên kết) trên EERD.">relation</span>, tức một bảng.</p>
+
+        <div style="overflow: auto; max-height: 70vh; background: #FFFFFF; border: 1px solid var(--color-border); border-radius: var(--radius-md); box-shadow: var(--shadow-md); padding: var(--space-4); margin: var(--space-6) 0 var(--space-3)">
+          <img src="../mapping/export/schema-u0.svg" alt="Lược đồ quan hệ U0 sau ánh xạ: các bảng với khóa chính gạch chân và mũi tên từ khóa ngoại tới khóa chính" style="width: 100%; display: block">
+        </div>
+        <p style="font-size: var(--text-sm)"><a href="../mapping/export/schema-u0.svg" target="_blank" rel="noopener" style="color: var(--color-accent); font-weight: 600">Mở hình cỡ lớn</a></p>
+
+        <div class="icon-rows">
+          <div class="icon-row">
+            <div class="icon-circle" style="background: var(--color-accent-light); color: var(--color-accent); font-family: var(--font-display); font-weight: 700; text-decoration: underline">K</div>
+            <div>
+              <strong>Gạch chân là khóa chính</strong>
+              <p>Cột nằm trong <span class="term" data-definition="Primary key (khóa chính) là cột hoặc nhóm cột xác định duy nhất mỗi dòng của bảng.">primary key</span> được gạch chân. Khóa gồm nhiều cột là <span class="term" data-definition="Composite key (khóa ghép) là khóa gồm nhiều cột; chỉ cả nhóm cột mới xác định duy nhất một dòng.">composite key</span>, ví dụ (CourseID, ModuleNo) của MODULE.</p>
+            </div>
+          </div>
+          <div class="icon-row">
+            <div class="icon-circle" style="background: var(--color-info-light); color: var(--color-info); font-weight: 700">→</div>
+            <div>
+              <strong>Mũi tên đi từ khóa ngoại tới khóa chính nó tham chiếu</strong>
+              <p>Đầu mũi tên nằm ở bảng được trỏ tới. Đây là cách hình thể hiện <span class="term" data-definition="Referential integrity (toàn vẹn tham chiếu): giá trị khóa ngoại phải khớp một khóa chính đang có ở bảng được trỏ tới, hoặc là NULL nếu cột cho phép.">referential integrity</span>.</p>
+            </div>
+          </div>
+          <div class="icon-row">
+            <div class="icon-circle" style="background: var(--color-success-light); color: var(--color-success); font-weight: 700">( )</div>
+            <div>
+              <strong>Khóa ngoại nhiều cột có ngoặc</strong>
+              <p>Ngoặc dưới các cột khóa ngoại, ngoặc trên các cột được tham chiếu, nối bằng một mũi tên. Một mũi tên là một khóa ngoại.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout callout-info">
+          <div class="callout-icon">i</div>
+          <div class="callout-content">
+            <strong class="callout-title">Hình không đánh dấu UNIQUE</strong>
+            <p>Vì vậy báo cáo nêu bằng chữ. Email là <span class="term" data-definition="UNIQUE là ràng buộc SQL cấm hai dòng có cùng giá trị ở cột đó. Dùng cho khóa thứ hai như Email.">UNIQUE</span> vì là khóa của USER_ACCOUNT trên EERD. EnrollmentID trong COURSE_REVIEW là UNIQUE để RATES giữ <span class="term" data-definition="1:1 (một một): mỗi thực thể bên này nối với tối đa một thực thể bên kia, và ngược lại.">1:1</span>.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Chín bước, mỗi bước một ví dụ U0</h2>
+        <p>Thuật toán có chín bước cố định. Khi thầy chỉ vào một bảng, bạn cần nói được bảng đó ra đời ở bước nào.</p>
+
+        <div class="step-cards">
+          <div class="step-card">
+            <div class="step-num">1</div>
+            <div class="step-body">
+              <strong>Thực thể thường thành bảng</strong>
+              <p>Mỗi <span class="term" data-definition="Regular entity (thực thể thường, hay thực thể mạnh) có khóa riêng, không cần thực thể khác để nhận diện.">thực thể thường</span> thành một bảng. <span class="term" data-definition="Composite attribute (thuộc tính phức hợp) gồm nhiều thành phần nhỏ, ví dụ FullName gồm FirstName và LastName.">Thuộc tính phức hợp</span> lưu bằng các thành phần; <span class="term" data-definition="Derived attribute (thuộc tính dẫn xuất) tính được từ dữ liệu khác, ví dụ Age tính từ DateOfBirth, nên không cần lưu.">thuộc tính dẫn xuất</span> không lưu.</p>
+              <p style="margin-top: var(--space-2)"><strong style="display: inline; color: var(--color-accent)">Trong U0:</strong> 12 bảng. Ví dụ USER_ACCOUNT có FirstName, LastName thay cho FullName, và không có cột Age.</p>
+            </div>
+          </div>
+          <div class="step-card">
+            <div class="step-num">2</div>
+            <div class="step-body">
+              <strong>Thực thể yếu thành bảng</strong>
+              <p>Khóa chính gồm khóa của chủ cộng <span class="term" data-definition="Partial key (khóa riêng phần) là thuộc tính phân biệt các thực thể yếu của cùng một chủ, ví dụ ModuleNo phân biệt các module trong một khóa học.">partial key</span>.</p>
+              <p style="margin-top: var(--space-2)"><strong style="display: inline; color: var(--color-accent)">Trong U0:</strong> MODULE (CourseID, ModuleNo); QUIZ_QUESTION (QuizID, QuestionNo); ANSWER_OPTION (QuizID, QuestionNo, OptionNo); QUESTION_REPLY (QuestionID, ReplyNo).</p>
+            </div>
+          </div>
+          <div class="step-card">
+            <div class="step-num">3</div>
+            <div class="step-body">
+              <strong>Quan hệ 1:1</strong>
+              <p>Dùng cách khóa ngoại, đặt ở phía <span class="term" data-definition="Total participation (tham gia toàn phần): mọi thực thể của phía đó đều phải tham gia quan hệ. Ngược lại là partial (bán phần).">tham gia toàn phần</span>.</p>
+              <p style="margin-top: var(--space-2)"><strong style="display: inline; color: var(--color-accent)">Trong U0:</strong> RATES. COURSE_REVIEW.EnrollmentID là khóa ngoại UNIQUE, <span class="term" data-definition="NOT NULL là ràng buộc SQL bắt cột luôn phải có giá trị, không được bỏ trống.">NOT NULL</span>.</p>
+            </div>
+          </div>
+          <div class="step-card">
+            <div class="step-num">4</div>
+            <div class="step-body">
+              <strong>Quan hệ 1:N</strong>
+              <p>Khóa ngoại đặt ở phía N.</p>
+              <p style="margin-top: var(--space-2)"><strong style="display: inline; color: var(--color-accent)">Trong U0:</strong> 16 quan hệ 1:N không định danh thành 16 khóa ngoại, ví dụ CategoryID trong COURSE, (CourseID, ModuleNo) trong LESSON.</p>
+            </div>
+          </div>
+          <div class="step-card">
+            <div class="step-num">5</div>
+            <div class="step-body">
+              <strong>Quan hệ N:M</strong>
+              <p>Quan hệ <span class="term" data-definition="N:M (nhiều nhiều): mỗi bên nối được với nhiều thực thể bên kia, ví dụ một lần làm quiz chọn nhiều lựa chọn, và một lựa chọn được nhiều lần làm chọn.">N:M</span> cần một bảng mới, khóa chính gồm khóa của hai phía.</p>
+              <p style="margin-top: var(--space-2)"><strong style="display: inline; color: var(--color-accent)">Trong U0:</strong> TAGGED_WITH, TEACHES, LESSON_PROGRESS, SELECTS. SELECTS có 4 cột khóa vì khóa của ANSWER_OPTION có 3 cột.</p>
+            </div>
+          </div>
+          <div class="step-card">
+            <div class="step-num">6</div>
+            <div class="step-body">
+              <strong>Thuộc tính đa trị</strong>
+              <p>Tạo một bảng, khóa chính gồm khóa chủ cộng giá trị. <span class="term" data-definition="Multivalued attribute (thuộc tính đa trị) chứa được nhiều giá trị cho một thực thể, ví dụ một khóa học có nhiều learning outcome.">Thuộc tính đa trị</span> như <span class="term" data-definition="Learning outcome là điều học viên sẽ học được, giảng viên ghi cho từng khóa. Khóa cần ít nhất 4 learning outcome mới được gửi duyệt.">learning outcome</span> không nhét được vào một ô.</p>
+              <p style="margin-top: var(--space-2)"><strong style="display: inline; color: var(--color-accent)">Trong U0:</strong> COURSE_LEARNING_OUTCOME (CourseID, LearningOutcome); COURSE_REQUIREMENT (CourseID, Requirement).</p>
+            </div>
+          </div>
+          <div class="step-card" style="border-left-color: var(--color-border)">
+            <div class="step-num" style="background: var(--color-text-muted)">7</div>
+            <div class="step-body">
+              <strong>Quan hệ bậc n</strong>
+              <p><span class="term" data-definition="Quan hệ bậc n (n-ary relationship) nối từ ba thực thể trở lên trong cùng một quan hệ.">Quan hệ bậc n</span> nối từ ba thực thể trở lên.</p>
+              <p style="margin-top: var(--space-2)"><strong style="display: inline; color: var(--color-text-muted)">Trong U0:</strong> không có.</p>
+            </div>
+          </div>
+          <div class="step-card">
+            <div class="step-num">8</div>
+            <div class="step-body">
+              <strong>Chuyên biệt hóa</strong>
+              <p>Chọn một trong bốn phương án 8A, 8B, 8C hoặc 8D cho <span class="term" data-definition="Specialization (chuyên biệt hóa) là chia một lớp cha thành các lớp con có thuộc tính và quan hệ riêng, như USER_ACCOUNT chia thành LEARNER, INSTRUCTOR, ADMINISTRATOR.">chuyên biệt hóa</span>.</p>
+              <p style="margin-top: var(--space-2)"><strong style="display: inline; color: var(--color-accent)">Trong U0:</strong> 8A. Bảng USER_ACCOUNT và một bảng cho mỗi lớp con; khóa UserID vừa là khóa chính vừa là khóa ngoại.</p>
+            </div>
+          </div>
+          <div class="step-card" style="border-left-color: var(--color-border)">
+            <div class="step-num" style="background: var(--color-text-muted)">9</div>
+            <div class="step-body">
+              <strong>Union type (category)</strong>
+              <p><span class="term" data-definition="Union type (còn gọi là category) là lớp con có nhiều lớp cha khác loại, ví dụ chủ sở hữu có thể là một người hoặc một công ty.">Union type</span> là lớp con có nhiều lớp cha khác loại.</p>
+              <p style="margin-top: var(--space-2)"><strong style="display: inline; color: var(--color-text-muted)">Trong U0:</strong> không có.</p>
+            </div>
+          </div>
+        </div>
+
+        <p style="margin-top: var(--space-8)"><strong>Đếm kiểm số bảng.</strong> Năm nguồn cộng lại phải ra đúng 25:</p>
+        <div class="flow-steps" style="justify-content: center">
+          <div class="flow-step"><div class="flow-step-num">12</div><p>thực thể thường (bước 1)</p></div>
+          <span class="flow-arrow">+</span>
+          <div class="flow-step"><div class="flow-step-num">3</div><p>lớp con (bước 8)</p></div>
+          <span class="flow-arrow">+</span>
+          <div class="flow-step"><div class="flow-step-num">4</div><p>thực thể yếu (bước 2)</p></div>
+          <span class="flow-arrow">+</span>
+          <div class="flow-step"><div class="flow-step-num">4</div><p>bảng N:M (bước 5)</p></div>
+          <span class="flow-arrow">+</span>
+          <div class="flow-step"><div class="flow-step-num">2</div><p>bảng đa trị (bước 6)</p></div>
+          <span style="font-size: var(--text-xl); color: var(--color-text-muted)">=</span>
+          <div class="flow-step"><div class="flow-step-num" style="background: var(--color-success)">25</div><p>bảng</p></div>
+        </div>
+        <p>Còn 20 quan hệ 1:N thì gồm 4 <span class="term" data-definition="Identifying relationship (quan hệ định danh) nối thực thể yếu với chủ của nó; khóa của chủ trở thành một phần khóa của thực thể yếu.">quan hệ định danh</span> (đã xử lý ở bước 2) và 16 quan hệ thường (bước 4).</p>
+      </section>
+
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Khóa chảy dọc chuỗi quiz</h2>
+        <p>Chuỗi quiz là chỗ khóa ghép dài nhất của U0. Bấm từng bước để thấy khóa của QUIZ lan xuống tới SELECTS.</p>
+
+        <div class="flow-animation" data-steps='[
+          {"highlight":"flow-m5a1","label":"QUIZ là thực thể mạnh, khóa một cột QuizID"},
+          {"highlight":"flow-m5a2","label":"Bước 2: QUIZ_QUESTION là thực thể yếu, khóa là (QuizID, QuestionNo)","packet":true,"from":"m5a1","to":"m5a2"},
+          {"highlight":"flow-m5a3","label":"Bước 2 lần nữa: chủ của ANSWER_OPTION cũng yếu, nên khóa là (QuizID, QuestionNo, OptionNo)","packet":true,"from":"m5a2","to":"m5a3"},
+          {"highlight":"flow-m5a4","label":"QUIZ_ATTEMPT là thực thể mạnh với AttemptID, và có khóa ngoại QuizID qua ATTEMPT_OF"},
+          {"label":"Bước 5: SELECTS là N:M, mang đủ ba cột khóa của ANSWER_OPTION","packet":true,"from":"m5a3","to":"m5a5"},
+          {"highlight":"flow-m5a5","label":"và AttemptID của QUIZ_ATTEMPT. Khóa chính SELECTS có 4 cột","packet":true,"from":"m5a4","to":"m5a5"},
+          {"highlight":"flow-m5a5","label":"QuizID của SELECTS và QuizID của QUIZ_ATTEMPT phải bằng nhau. Khóa ngoại không tự đảm bảo, nên có ràng buộc 23"}
+        ]'>
+          <div class="flow-actors">
+            <div class="flow-actor" id="flow-m5a1">
+              <div class="flow-actor-icon" style="color: var(--color-actor-1)">Q</div>
+              <span>QUIZ (QuizID)</span>
+            </div>
+            <div class="flow-actor" id="flow-m5a2">
+              <div class="flow-actor-icon" style="color: var(--color-actor-2)">QQ</div>
+              <span>QUIZ_QUESTION</span>
+            </div>
+            <div class="flow-actor" id="flow-m5a3">
+              <div class="flow-actor-icon" style="color: var(--color-actor-3)">AO</div>
+              <span>ANSWER_OPTION</span>
+            </div>
+            <div class="flow-actor" id="flow-m5a4">
+              <div class="flow-actor-icon" style="color: var(--color-actor-4)">QA</div>
+              <span>QUIZ_ATTEMPT (AttemptID)</span>
+            </div>
+            <div class="flow-actor" id="flow-m5a5">
+              <div class="flow-actor-icon" style="color: var(--color-actor-5)">S</div>
+              <span>SELECTS</span>
+            </div>
+          </div>
+          <div class="flow-packet"></div>
+          <div class="flow-step-label">Bấm "Bước tiếp" để bắt đầu</div>
+          <div class="flow-controls">
+            <button class="btn btn-primary flow-next-btn">Bước tiếp</button>
+            <button class="btn flow-reset-btn">Làm lại</button>
+            <span class="flow-progress"></span>
+          </div>
+        </div>
+
+        <p>Ràng buộc 23 là một <span class="term" data-definition="Ràng buộc ngữ nghĩa là luật nghiệp vụ mà khóa và khóa ngoại không tự diễn đạt được. Nhóm viết 25 luật như vậy ở mục 1.3.">ràng buộc ngữ nghĩa</span>: khóa ngoại chỉ kiểm từng đầu, không kiểm hai đầu khớp nhau. Còn đây là bảng SELECTS đúng như trong file schema-check.sql.</p>
+
+        <div class="translation-block animate-in">
+          <div class="translation-code">
+            <span class="translation-label">SQL</span>
+            <pre><code><span class="code-comment">-- Step 5: SELECTS is N:M between QUIZ_ATTEMPT and ANSWER_OPTION; the foreign key to</span>
+<span class="code-comment">-- ANSWER_OPTION has all three columns of its key.</span>
+
+<span class="code-keyword">CREATE</span> <span class="code-keyword">TABLE</span> <span class="code-function">SELECTS</span> (
+    <span class="code-property">AttemptID</span>       <span class="code-keyword">INT</span>          <span class="code-keyword">NOT</span> <span class="code-keyword">NULL</span>,
+    <span class="code-property">QuizID</span>          <span class="code-keyword">INT</span>          <span class="code-keyword">NOT</span> <span class="code-keyword">NULL</span>,
+    <span class="code-property">QuestionNo</span>      <span class="code-keyword">SMALLINT</span>     <span class="code-keyword">NOT</span> <span class="code-keyword">NULL</span>,
+    <span class="code-property">OptionNo</span>        <span class="code-keyword">SMALLINT</span>     <span class="code-keyword">NOT</span> <span class="code-keyword">NULL</span>,
+    <span class="code-keyword">PRIMARY</span> <span class="code-keyword">KEY</span> (<span class="code-property">AttemptID</span>, <span class="code-property">QuizID</span>, <span class="code-property">QuestionNo</span>, <span class="code-property">OptionNo</span>),
+    <span class="code-keyword">FOREIGN</span> <span class="code-keyword">KEY</span> (<span class="code-property">AttemptID</span>) <span class="code-keyword">REFERENCES</span> <span class="code-function">QUIZ_ATTEMPT</span> (<span class="code-property">AttemptID</span>),
+    <span class="code-keyword">FOREIGN</span> <span class="code-keyword">KEY</span> (<span class="code-property">QuizID</span>, <span class="code-property">QuestionNo</span>, <span class="code-property">OptionNo</span>) <span class="code-keyword">REFERENCES</span> <span class="code-function">ANSWER_OPTION</span> (<span class="code-property">QuizID</span>, <span class="code-property">QuestionNo</span>, <span class="code-property">OptionNo</span>)
+);</code></pre>
+          </div>
+          <div class="translation-english">
+            <span class="translation-label">NÓI CHO DỄ HIỂU</span>
+            <div class="translation-lines">
+              <p class="tl">Hai dòng chú thích: đây là bước 5. SELECTS là N:M giữa QUIZ_ATTEMPT và ANSWER_OPTION, và khóa ngoại sang ANSWER_OPTION phải có đủ ba cột khóa.</p>
+              <p class="tl"><span class="term" data-definition="CREATE TABLE là câu lệnh SQL tạo một bảng, khai báo các cột, kiểu dữ liệu, khóa và ràng buộc.">CREATE TABLE</span>: tạo bảng SELECTS.</p>
+              <p class="tl">AttemptID cho biết lần làm bài nào. INT là kiểu số nguyên.</p>
+              <p class="tl">QuizID, QuestionNo, OptionNo cùng nhau chỉ đúng một lựa chọn của một câu hỏi. SMALLINT là số nguyên nhỏ.</p>
+              <p class="tl">Cả bốn cột đều NOT NULL vì đều nằm trong khóa chính: <span class="term" data-definition="Entity integrity (toàn vẹn thực thể) là luật của mô hình quan hệ: không cột nào của khóa chính được NULL, vì khóa chính dùng để nhận ra từng dòng.">entity integrity</span> cấm cột khóa chính bỏ trống.</p>
+              <p class="tl">Khóa chính bốn cột: một lựa chọn chỉ được chọn một lần trong một lần làm.</p>
+              <p class="tl">Khóa ngoại một cột trỏ về QUIZ_ATTEMPT.</p>
+              <p class="tl">MỘT khóa ngoại ba cột trỏ về ANSWER_OPTION, không phải ba khóa ngoại lẻ. <span class="term" data-definition="Bài mẫu Shopee là báo cáo mẫu được 9 điểm, đề tài Shopee, nhóm dùng làm chuẩn so sánh.">Bài mẫu Shopee</span> bị nghi trừ điểm vì trỏ khóa ngoại vào một phần khóa ghép.</p>
+              <p class="tl">Đóng câu lệnh tạo bảng.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Vì sao chọn 8A</h2>
+        <p>USER_ACCOUNT có ba <span class="term" data-definition="Subclass (lớp con) là thực thể con trong chuyên biệt hóa, kế thừa khóa và thuộc tính của lớp cha (superclass).">lớp con</span>, và chuyên biệt hóa này là <span class="term" data-definition="Overlapping (chồng lấn): một thực thể lớp cha được thuộc nhiều lớp con cùng lúc, ví dụ một người vừa học vừa dạy.">overlapping</span>: một người có thể vừa học vừa dạy. Bốn phương án của bước 8 cho bốn kết quả rất khác nhau.</p>
+
+        <div class="pattern-cards">
+          <div class="pattern-card" style="border-top-color: var(--color-success)">
+            <div class="pattern-icon" style="background: var(--color-success); color: white; font-family: var(--font-display); font-weight: 700">8A</div>
+            <h4 class="pattern-title"><span class="term" data-definition="Option 8A: một bảng cho lớp cha và một bảng cho mỗi lớp con; lớp con mang khóa của lớp cha làm khóa chính. Dùng được cho mọi kiểu chuyên biệt hóa.">Option 8A</span>: bảng lớp cha cộng một bảng mỗi lớp con</h4>
+            <p class="pattern-desc">Lớp con mang khóa lớp cha.</p>
+            <span class="scenario-label" style="color: var(--color-success); margin-top: var(--space-3)">Hợp với U0: có</span>
+            <p class="pattern-desc">Dùng được cho mọi chuyên biệt hóa. Mỗi lớp con có bảng riêng để khóa ngoại trỏ vào: TEACHES trỏ INSTRUCTOR, ENROLLMENT trỏ LEARNER, DECIDES và EVALUATES trỏ ADMINISTRATOR.</p>
+          </div>
+          <div class="pattern-card" style="border-top-color: var(--color-error)">
+            <div class="pattern-icon" style="background: var(--color-error); color: white; font-family: var(--font-display); font-weight: 700">8B</div>
+            <h4 class="pattern-title"><span class="term" data-definition="Option 8B: chỉ tạo bảng cho các lớp con, mỗi bảng chép lại thuộc tính của lớp cha. Chỉ dùng được khi chuyên biệt hóa là total.">Option 8B</span>: chỉ bảng lớp con</h4>
+            <p class="pattern-desc">Mỗi bảng chép lại thuộc tính lớp cha.</p>
+            <span class="scenario-label" style="color: var(--color-error); margin-top: var(--space-3)">Hợp với U0: không</span>
+            <p class="pattern-desc">Chỉ dùng được khi <span class="term" data-definition="Total (toàn phần) trong chuyên biệt hóa: mọi thực thể lớp cha phải thuộc ít nhất một lớp con.">total</span>. Với overlapping, một người vừa học vừa dạy bị chép email, mật khẩu ở hai bảng. SUBMITS và WRITES cũng mất chỗ trỏ chung.</p>
+          </div>
+          <div class="pattern-card" style="border-top-color: var(--color-error)">
+            <div class="pattern-icon" style="background: var(--color-error); color: white; font-family: var(--font-display); font-weight: 700">8C</div>
+            <h4 class="pattern-title"><span class="term" data-definition="Option 8C: một bảng duy nhất cộng một cột loại cho biết dòng thuộc lớp con nào. Chỉ hợp khi các lớp con rời nhau.">Option 8C</span>: một bảng cộng một cột loại</h4>
+            <p class="pattern-desc">Cột loại ghi dòng này thuộc lớp con nào.</p>
+            <span class="scenario-label" style="color: var(--color-error); margin-top: var(--space-3)">Hợp với U0: không</span>
+            <p class="pattern-desc">Chỉ hợp <span class="term" data-definition="Disjoint (rời nhau): mỗi thực thể lớp cha thuộc tối đa một lớp con.">disjoint</span>, một tài khoản chỉ có một loại.</p>
+          </div>
+          <div class="pattern-card" style="border-top-color: var(--color-actor-4)">
+            <div class="pattern-icon" style="background: var(--color-actor-4); color: white; font-family: var(--font-display); font-weight: 700">8D</div>
+            <h4 class="pattern-title"><span class="term" data-definition="Option 8D: một bảng duy nhất cộng một cột cờ đúng sai cho mỗi lớp con. Hợp với overlapping nhưng sinh nhiều cột NULL.">Option 8D</span>: một bảng cộng cờ đúng sai cho mỗi lớp con</h4>
+            <p class="pattern-desc">Mỗi lớp con một cột cờ.</p>
+            <span class="scenario-label" style="color: var(--color-actor-4); margin-top: var(--space-3)">Hợp với U0: có thể, nhưng tốn</span>
+            <p class="pattern-desc">Thuộc tính riêng của ba lớp con thành nhiều cột <span class="term" data-definition="NULL là giá trị đặc biệt nghĩa là chưa có hoặc không áp dụng. NULL không phải số 0, cũng không phải chuỗi rỗng.">NULL</span>. Khóa ngoại của TEACHES cũng không trỏ riêng được vào những tài khoản là giảng viên.</p>
+          </div>
+        </div>
+
+        <div class="scenario-block" style="margin-top: var(--space-8)">
+          <div class="scenario-context">
+            <span class="scenario-label">Thầy hỏi vặn</span>
+            <p><strong>"Bảng nào bảo đảm mọi tài khoản có ít nhất một vai?"</strong></p>
+          </div>
+          <div style="background: var(--color-surface); border-left: 3px solid var(--color-success); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; padding: var(--space-4); box-shadow: var(--shadow-sm)">
+            <span class="scenario-label" style="color: var(--color-success)">Trả lời thật</span>
+            <p>Khóa và khóa ngoại của 8A không ép được tính total; một dòng USER_ACCOUNT không có dòng lớp con nào vẫn chèn được. Ở <span class="term" data-definition="BTL2 là bài tập lớn thứ hai của môn, nơi lược đồ này được cài thật bằng SQL.">BTL2</span> nhóm sẽ cài bằng <span class="term" data-definition="Thủ tục (stored procedure) là đoạn chương trình lưu trong cơ sở dữ liệu; gọi một lần là chạy được nhiều câu lệnh.">thủ tục</span> đăng ký: thêm USER_ACCOUNT và LEARNER trong cùng một <span class="term" data-definition="Transaction (giao dịch) là một nhóm câu lệnh chạy như một khối: hoặc tất cả cùng thành công, hoặc không câu nào có hiệu lực.">giao dịch</span>.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen animate-in">
+        <h2 class="screen-heading">RATES: một quan hệ 1:1 thành một khóa ngoại UNIQUE</h2>
+        <p>Bước 3 có nhiều cách cho quan hệ 1:1, trong đó có cách khóa ngoại và cách <span class="term" data-definition="Merged relation (gộp bảng) là một cách của bước 3: gộp hai thực thể của quan hệ 1:1 vào một bảng. Chỉ hợp khi cả hai phía tham gia toàn phần.">gộp bảng</span>. U0 chọn cách khóa ngoại và đặt nó ở COURSE_REVIEW, phía tham gia toàn phần.</p>
+
+        <div class="translation-block animate-in">
+          <div class="translation-code">
+            <span class="translation-label">SQL</span>
+            <pre><code><span class="code-comment">-- Step 3: RATES is 1:1 with total participation of COURSE_REVIEW, so the foreign key goes into</span>
+<span class="code-comment">-- COURSE_REVIEW and is UNIQUE and NOT NULL.</span>
+
+<span class="code-keyword">CREATE</span> <span class="code-keyword">TABLE</span> <span class="code-function">COURSE_REVIEW</span> (
+    <span class="code-property">ReviewID</span>        <span class="code-keyword">INT</span>          <span class="code-keyword">NOT</span> <span class="code-keyword">NULL</span>,
+    <span class="code-property">Rating</span>          <span class="code-keyword">DECIMAL</span>(<span class="code-number">2</span>,<span class="code-number">1</span>) <span class="code-keyword">NOT</span> <span class="code-keyword">NULL</span> <span class="code-keyword">CHECK</span> (<span class="code-property">Rating</span> <span class="code-keyword">IN</span> (<span class="code-number">1.0</span>, <span class="code-number">1.5</span>, <span class="code-number">2.0</span>, <span class="code-number">2.5</span>, <span class="code-number">3.0</span>, <span class="code-number">3.5</span>, <span class="code-number">4.0</span>, <span class="code-number">4.5</span>, <span class="code-number">5.0</span>)),
+    <span class="code-property">Comment</span>         <span class="code-keyword">TEXT</span>,
+    <span class="code-property">CreatedAt</span>       <span class="code-keyword">TIMESTAMP</span>    <span class="code-keyword">NOT</span> <span class="code-keyword">NULL</span>,
+    <span class="code-property">UpdatedAt</span>       <span class="code-keyword">TIMESTAMP</span>,
+    <span class="code-property">Status</span>          <span class="code-keyword">VARCHAR</span>(<span class="code-number">20</span>)  <span class="code-keyword">NOT</span> <span class="code-keyword">NULL</span> <span class="code-keyword">CHECK</span> (<span class="code-property">Status</span> <span class="code-keyword">IN</span> (<span class="code-string">'Visible'</span>, <span class="code-string">'Hidden'</span>)),
+    <span class="code-property">EnrollmentID</span>    <span class="code-keyword">INT</span>          <span class="code-keyword">NOT</span> <span class="code-keyword">NULL</span>,
+    <span class="code-keyword">PRIMARY</span> <span class="code-keyword">KEY</span> (<span class="code-property">ReviewID</span>),
+    <span class="code-keyword">UNIQUE</span> (<span class="code-property">EnrollmentID</span>),
+    <span class="code-keyword">FOREIGN</span> <span class="code-keyword">KEY</span> (<span class="code-property">EnrollmentID</span>) <span class="code-keyword">REFERENCES</span> <span class="code-function">ENROLLMENT</span> (<span class="code-property">EnrollmentID</span>)
+);</code></pre>
+          </div>
+          <div class="translation-english">
+            <span class="translation-label">NÓI CHO DỄ HIỂU</span>
+            <div class="translation-lines">
+              <p class="tl">Chú thích: RATES là 1:1 và COURSE_REVIEW tham gia toàn phần, nên khóa ngoại nằm bên COURSE_REVIEW, vừa UNIQUE vừa NOT NULL. Đánh giá nào cũng có lần ghi danh.</p>
+              <p class="tl">Tạo bảng COURSE_REVIEW; ReviewID là mã riêng của mỗi đánh giá.</p>
+              <p class="tl">Rating có <span class="term" data-definition="CHECK là ràng buộc SQL chỉ cho phép giá trị thỏa một điều kiện, ví dụ Rating phải nằm trong tập nửa sao.">CHECK</span> theo tập giá trị nửa sao, từ 1.0 đến 5.0. DECIMAL(2,1) là số có một chữ số sau dấu chấm.</p>
+              <p class="tl">Comment không có NOT NULL nên được trống. TEXT là chuỗi dài.</p>
+              <p class="tl">CreatedAt bắt buộc; UpdatedAt được trống vì đánh giá chưa sửa thì chưa có thời điểm sửa. TIMESTAMP là ngày giờ.</p>
+              <p class="tl">Status là chuỗi tối đa 20 ký tự, chỉ nhận Visible hoặc Hidden, để <span class="term" data-definition="Admin là tài khoản thuộc lớp con ADMINISTRATOR, người quản trị nền tảng.">admin</span> ẩn được một đánh giá.</p>
+              <p class="tl">EnrollmentID NOT NULL nhờ tham gia toàn phần.</p>
+              <p class="tl">Khóa chính một cột ReviewID.</p>
+              <p class="tl">UNIQUE (EnrollmentID): mỗi lần ghi danh tối đa một đánh giá, tức giữ đúng tỉ số 1:1.</p>
+              <p class="tl">Khóa ngoại trỏ về ENROLLMENT, rồi đóng câu lệnh.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="scenario-block">
+          <div class="scenario-context">
+            <span class="scenario-label">Thầy hỏi vặn</span>
+            <p><strong>"Sao không gộp COURSE_REVIEW vào ENROLLMENT (cách gộp bảng của bước 3)?"</strong></p>
+          </div>
+          <div style="background: var(--color-surface); border-left: 3px solid var(--color-success); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; padding: var(--space-4); box-shadow: var(--shadow-sm)">
+            <span class="scenario-label" style="color: var(--color-success)">Trả lời</span>
+            <p>Gộp bảng chỉ hợp khi cả hai phía tham gia toàn phần. ENROLLMENT tham gia bán phần, nhiều lần ghi danh chưa có đánh giá. Gộp vào thì các cột Rating, Comment, CreatedAt, UpdatedAt, Status của đánh giá bị NULL ở mọi dòng chưa đánh giá. COURSE_REVIEW còn có Status riêng để admin ẩn.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Cột nào được NULL</h2>
+        <p>Lược đồ có 29 cột được NULL, và cột nào cũng có lý do. Khi thầy chỉ vào một cột được trống, bạn xếp nó vào đúng một trong bốn nhóm dưới đây.</p>
+
+        <div style="overflow-x: auto; margin: var(--space-6) 0; border: 1px solid var(--color-border); border-radius: var(--radius-md); box-shadow: var(--shadow-sm)">
+          <table style="width: 100%; border-collapse: collapse; background: var(--color-surface); font-size: var(--text-sm); line-height: var(--leading-normal); overflow-wrap: anywhere">
+            <thead>
+              <tr>
+                <th style="text-align: left; padding: var(--space-3) var(--space-4); background: var(--color-surface-warm); border-bottom: 2px solid var(--color-border); font-family: var(--font-display)">Lý do</th>
+                <th style="text-align: center; padding: var(--space-3) var(--space-4); background: var(--color-surface-warm); border-bottom: 2px solid var(--color-border); font-family: var(--font-display)">Số cột</th>
+                <th style="text-align: left; padding: var(--space-3) var(--space-4); background: var(--color-surface-warm); border-bottom: 2px solid var(--color-border); font-family: var(--font-display)">Ví dụ</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-border-light); vertical-align: top">Khóa ngoại của quan hệ 1:N mà phía N tham gia bán phần</td>
+                <td style="padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-border-light); vertical-align: top; text-align: center; font-weight: 700">5</td>
+                <td style="padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-border-light); vertical-align: top; font-family: var(--font-mono); font-size: var(--text-xs)">INSTRUCTOR_APPLICATION.DeciderID, CATEGORY.ParentCategoryID, PUBLICATION_REVIEW.ReviewerID, QUIZ_QUESTION.RelatedLessonID, COURSE_QUESTION.LessonID</td>
+              </tr>
+              <tr>
+                <td style="padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-border-light); vertical-align: top">Thời điểm hoặc kết quả chỉ có khi sự kiện xảy ra</td>
+                <td style="padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-border-light); vertical-align: top; text-align: center; font-weight: 700">8</td>
+                <td style="padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-border-light); vertical-align: top; font-family: var(--font-mono); font-size: var(--text-xs)">DecisionAt, PublishedAt, Decision, ReviewedAt, ENROLLMENT.CompletedAt, LESSON_PROGRESS.CompletedAt, QUIZ_ATTEMPT.SubmittedAt, UpdatedAt</td>
+              </tr>
+              <tr>
+                <td style="padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-border-light); vertical-align: top">Chỉ <span class="term" data-definition="Practice test là loại quiz luyện thi. Chỉ loại này dùng điểm đạt (PassingScore) và giới hạn thời gian (TimeLimitMinutes).">practice test</span> dùng</td>
+                <td style="padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-border-light); vertical-align: top; text-align: center; font-weight: 700">2</td>
+                <td style="padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-border-light); vertical-align: top; font-family: var(--font-mono); font-size: var(--text-xs)">QUIZ.PassingScore, QUIZ.TimeLimitMinutes</td>
+              </tr>
+              <tr>
+                <td style="padding: var(--space-3) var(--space-4); vertical-align: top">Thông tin tùy chọn người dùng có thể bỏ trống</td>
+                <td style="padding: var(--space-3) var(--space-4); vertical-align: top; text-align: center; font-weight: 700">14</td>
+                <td style="padding: var(--space-3) var(--space-4); vertical-align: top; font-family: var(--font-mono); font-size: var(--text-xs)">Biography, Subtitle, COURSE.Description, Comment...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>Mọi cột khác đều NOT NULL, kể cả mọi cột khóa chính (toàn vẹn thực thể). Không khóa ngoại nào được NULL nằm trong khóa chính.</p>
+      </section>
+
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Khóa ngoại đặt tên theo vai trò</h2>
+        <p>INSTRUCTOR_APPLICATION có hai khóa ngoại cùng trỏ về người dùng. Đây là ví dụ gọn nhất cho cả quy tắc NULL lẫn cách đặt tên khóa ngoại.</p>
+
+        <div class="translation-block animate-in">
+          <div class="translation-code">
+            <span class="translation-label">SQL</span>
+            <pre><code><span class="code-comment">-- SUBMITS (1:N, total on the application side) and DECIDES (1:N, partial) become foreign keys.</span>
+
+<span class="code-keyword">CREATE</span> <span class="code-keyword">TABLE</span> <span class="code-function">INSTRUCTOR_APPLICATION</span> (
+    <span class="code-property">ApplicationID</span>   <span class="code-keyword">INT</span>          <span class="code-keyword">NOT</span> <span class="code-keyword">NULL</span>,
+    <span class="code-property">SubmittedAt</span>     <span class="code-keyword">TIMESTAMP</span>    <span class="code-keyword">NOT</span> <span class="code-keyword">NULL</span>,
+    <span class="code-property">Status</span>          <span class="code-keyword">VARCHAR</span>(<span class="code-number">20</span>)  <span class="code-keyword">NOT</span> <span class="code-keyword">NULL</span> <span class="code-keyword">CHECK</span> (<span class="code-property">Status</span> <span class="code-keyword">IN</span> (<span class="code-string">'Pending'</span>, <span class="code-string">'Approved'</span>, <span class="code-string">'Rejected'</span>)),
+    <span class="code-property">DecisionAt</span>      <span class="code-keyword">TIMESTAMP</span>,
+    <span class="code-property">Notes</span>           <span class="code-keyword">TEXT</span>,
+    <span class="code-property">ApplicantID</span>     <span class="code-keyword">INT</span>          <span class="code-keyword">NOT</span> <span class="code-keyword">NULL</span>,
+    <span class="code-property">DeciderID</span>       <span class="code-keyword">INT</span>,
+    <span class="code-keyword">PRIMARY</span> <span class="code-keyword">KEY</span> (<span class="code-property">ApplicationID</span>),
+    <span class="code-keyword">FOREIGN</span> <span class="code-keyword">KEY</span> (<span class="code-property">ApplicantID</span>) <span class="code-keyword">REFERENCES</span> <span class="code-function">USER_ACCOUNT</span> (<span class="code-property">UserID</span>),
+    <span class="code-keyword">FOREIGN</span> <span class="code-keyword">KEY</span> (<span class="code-property">DeciderID</span>) <span class="code-keyword">REFERENCES</span> <span class="code-function">ADMINISTRATOR</span> (<span class="code-property">UserID</span>)
+);</code></pre>
+          </div>
+          <div class="translation-english">
+            <span class="translation-label">NÓI CHO DỄ HIỂU</span>
+            <div class="translation-lines">
+              <p class="tl">Chú thích: SUBMITS (1:N, toàn phần phía đơn) và DECIDES (1:N, bán phần) đều thành khóa ngoại.</p>
+              <p class="tl">Tạo bảng INSTRUCTOR_APPLICATION, mỗi dòng là một đơn xin làm giảng viên.</p>
+              <p class="tl">ApplicationID là mã đơn; SubmittedAt luôn có vì đơn nào cũng có lúc nộp.</p>
+              <p class="tl">Status chỉ nhận <span class="term" data-definition="Pending là trạng thái đơn đang chờ, chưa có quyết định duyệt hay từ chối.">Pending</span>, Approved hoặc Rejected.</p>
+              <p class="tl">DecisionAt và Notes được trống: đơn chưa quyết định thì chưa có thời điểm quyết định.</p>
+              <p class="tl">ApplicantID NOT NULL vì SUBMITS toàn phần phía đơn: đơn nào cũng có người nộp.</p>
+              <p class="tl">DeciderID được NULL vì DECIDES bán phần: đơn còn Pending thì chưa có ai quyết định.</p>
+              <p class="tl">Khóa chính ApplicationID.</p>
+              <p class="tl">ApplicantID trỏ USER_ACCOUNT, vì ai cũng nộp được đơn.</p>
+              <p class="tl">DeciderID trỏ ADMINISTRATOR, vì chỉ admin quyết định. Đúng hai đầu của hai quan hệ trên EERD.</p>
+              <p class="tl">Đóng câu lệnh tạo bảng.</p>
+            </div>
+          </div>
+        </div>
+
+        <p>Cả hai cột đều là UserID. Giữ tên gốc thì không biết ai là ai, nên nhóm đặt <span class="term" data-definition="Role name (tên vai trò) là tên đặt cho khóa ngoại theo vai của đối tượng trong quan hệ, ví dụ DeciderID thay vì UserID.">role name</span>. U0 có tám khóa ngoại đặt theo vai trò:</p>
+        <div style="display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-4) 0 var(--space-6)">
+          <span class="badge-code">ApplicantID</span>
+          <span class="badge-code">DeciderID</span>
+          <span class="badge-code">ReviewerID</span>
+          <span class="badge-code">AuthorID</span>
+          <span class="badge-code">LearnerID</span>
+          <span class="badge-code">InstructorID</span>
+          <span class="badge-code">ParentCategoryID</span>
+          <span class="badge-code">RelatedLessonID</span>
+        </div>
+
+        <div class="callout callout-accent">
+          <div class="callout-icon">!</div>
+          <div class="callout-content">
+            <strong class="callout-title">Một quy tắc cho cả năm thuộc tính dẫn xuất</strong>
+            <p>Age, AverageRating, ProgressPercentage, Score, Passed đều không lưu thành cột; BTL2 tính bằng <span class="term" data-definition="View là bảng ảo định nghĩa bằng một câu truy vấn. Dữ liệu được tính lại mỗi lần đọc, nên không bao giờ lệch với dữ liệu gốc.">view</span>. Bài mẫu Shopee bỏ một số thuộc tính dẫn xuất nhưng giữ một số khác, sang BTL2 lại thêm vào, nên bị coi là xử lý không thống nhất.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Bằng chứng lược đồ cài được</h2>
+        <p>Lược đồ được viết thành CREATE TABLE và dựng thử trên <span class="term" data-definition="SQLite là hệ quản trị cơ sở dữ liệu nhỏ gọn, cả cơ sở dữ liệu nằm trong một file, rất tiện để dựng thử lược đồ.">SQLite</span>, với thứ tự bảng đặt sao cho chạy được cả trên <span class="term" data-definition="MySQL là một hệ quản trị cơ sở dữ liệu quan hệ phổ biến, dùng ngôn ngữ SQL.">MySQL</span> 8 khi bật kiểm khóa ngoại. Sau đó nhóm nạp dữ liệu mẫu: phần dữ liệu đúng chèn được, còn 12 câu sai phải bị từ chối.</p>
+        <p>Sáu trong 12 câu sai của sample-data.sql, và thứ chặn từng câu:</p>
+
+        <div class="pattern-cards">
+          <div class="pattern-card" style="border-top-color: var(--color-error)">
+            <div class="pattern-icon" style="background: var(--color-error-light); color: var(--color-error); font-weight: 700">✕</div>
+            <h4 class="pattern-title">Chọn lựa chọn số 9 của câu hỏi (1, 1)</h4>
+            <p class="pattern-desc">Lựa chọn không tồn tại.</p>
+            <span class="scenario-label" style="color: var(--color-success); margin-top: var(--space-3)">Bị chặn bởi</span>
+            <p class="pattern-desc">Khóa ngoại ba cột từ SELECTS sang ANSWER_OPTION.</p>
+          </div>
+          <div class="pattern-card" style="border-top-color: var(--color-error)">
+            <div class="pattern-icon" style="background: var(--color-error-light); color: var(--color-error); font-weight: 700">✕</div>
+            <h4 class="pattern-title">Bài giảng thuộc module 9 của khóa 1</h4>
+            <p class="pattern-desc">Module không tồn tại.</p>
+            <span class="scenario-label" style="color: var(--color-success); margin-top: var(--space-3)">Bị chặn bởi</span>
+            <p class="pattern-desc">Khóa ngoại hai cột (CourseID, ModuleNo).</p>
+          </div>
+          <div class="pattern-card" style="border-top-color: var(--color-error)">
+            <div class="pattern-icon" style="background: var(--color-error-light); color: var(--color-error); font-weight: 700">✕</div>
+            <h4 class="pattern-title">Tài khoản chỉ là admin đi ghi danh</h4>
+            <p class="pattern-desc">Admin không phải learner.</p>
+            <span class="scenario-label" style="color: var(--color-success); margin-top: var(--space-3)">Bị chặn bởi</span>
+            <p class="pattern-desc">ENROLLMENT.LearnerID trỏ LEARNER.</p>
+          </div>
+          <div class="pattern-card" style="border-top-color: var(--color-error)">
+            <div class="pattern-icon" style="background: var(--color-error-light); color: var(--color-error); font-weight: 700">✕</div>
+            <h4 class="pattern-title">Tài khoản chỉ là learner được gán dạy</h4>
+            <p class="pattern-desc">Learner không phải instructor.</p>
+            <span class="scenario-label" style="color: var(--color-success); margin-top: var(--space-3)">Bị chặn bởi</span>
+            <p class="pattern-desc">TEACHES.InstructorID trỏ INSTRUCTOR.</p>
+          </div>
+          <div class="pattern-card" style="border-top-color: var(--color-error)">
+            <div class="pattern-icon" style="background: var(--color-error-light); color: var(--color-error); font-weight: 700">✕</div>
+            <h4 class="pattern-title">Đánh giá thứ hai cho cùng một lần ghi danh</h4>
+            <p class="pattern-desc">Phá tỉ số 1:1 của RATES.</p>
+            <span class="scenario-label" style="color: var(--color-success); margin-top: var(--space-3)">Bị chặn bởi</span>
+            <p class="pattern-desc">UNIQUE (EnrollmentID) của COURSE_REVIEW.</p>
+          </div>
+          <div class="pattern-card" style="border-top-color: var(--color-error)">
+            <div class="pattern-icon" style="background: var(--color-error-light); color: var(--color-error); font-weight: 700">✕</div>
+            <h4 class="pattern-title">Khóa học không có <span class="term" data-definition="Category là danh mục phân loại khóa học. Mỗi khóa học thuộc một category qua quan hệ CLASSIFIES.">category</span></h4>
+            <p class="pattern-desc">Khóa học nào cũng phải được phân loại.</p>
+            <span class="scenario-label" style="color: var(--color-success); margin-top: var(--space-3)">Bị chặn bởi</span>
+            <p class="pattern-desc">CategoryID NOT NULL (CLASSIFIES toàn phần).</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Kiểm tra nhanh: thầy hỏi, bạn chọn</h2>
+        <p>Mỗi câu là một tình huống trong phòng vấn đáp. Chọn câu trả lời bạn sẽ nói, rồi bấm "Kiểm tra".</p>
+
+        <div class="quiz-container" id="quiz-m5">
+          <div class="quiz-question-block"
+               data-correct="option-c"
+               data-explanation-right="LESSON là thực thể mạnh, nhưng nó trỏ tới MODULE có khóa hai cột. Khóa ngoại luôn có đủ số cột của khóa nó trỏ tới."
+               data-explanation-wrong="LESSON có mã riêng nên là thực thể mạnh, và khóa ngoại không làm tăng số bảng. Điều quyết định là khóa của MODULE có hai cột, nên khóa ngoại trỏ tới nó cũng phải có hai cột.">
+            <h3 class="quiz-question">Thầy hỏi: "Sao LESSON có khóa ngoại hai cột?"</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="option-a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Vì LESSON là thực thể yếu.</span>
+              </button>
+              <button class="quiz-option" data-value="option-b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Vì một bài giảng thuộc hai khóa.</span>
+              </button>
+              <button class="quiz-option" data-value="option-c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Vì LESSON trỏ tới MODULE, mà MODULE là thực thể yếu với khóa (CourseID, ModuleNo); khóa ngoại phải gồm đủ các cột của khóa được tham chiếu.</span>
+              </button>
+              <button class="quiz-option" data-value="option-d" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Để tăng số bảng.</span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <div class="quiz-question-block"
+               data-correct="option-a"
+               data-explanation-right="Khóa ngoại trỏ đúng đầu của quan hệ trên EERD. Nhờ 8A có bảng ADMINISTRATOR riêng, một learner không thể bị ghi làm người quyết định."
+               data-explanation-wrong="USER_ACCOUNT vẫn có khóa chính UserID, còn việc được NULL chỉ nói DECIDES bán phần. Lý do thật là DECIDES nối ADMINISTRATOR, nên trỏ vào ADMINISTRATOR thì khóa ngoại tự lọc người không phải admin.">
+            <h3 class="quiz-question">Thầy hỏi: "DeciderID sao không trỏ USER_ACCOUNT cho gọn?"</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="option-a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Vì DECIDES nối ADMINISTRATOR với đơn; trỏ ADMINISTRATOR thì khóa ngoại tự chặn người không phải admin.</span>
+              </button>
+              <button class="quiz-option" data-value="option-b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Trỏ đâu cũng như nhau.</span>
+              </button>
+              <button class="quiz-option" data-value="option-c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Vì USER_ACCOUNT không có khóa chính.</span>
+              </button>
+              <button class="quiz-option" data-value="option-d" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Vì DeciderID được NULL.</span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <div class="quiz-question-block"
+               data-correct="option-d"
+               data-explanation-right="Bước 6 đặt khóa là khóa chủ cộng giá trị, chính vì một khóa học có nhiều giá trị. Bỏ LearningOutcome khỏi khóa thì CourseID không được lặp, nên mỗi khóa học chỉ còn một dòng."
+               data-explanation-wrong="CourseID chỉ duy nhất trong COURSE; ở bảng đa trị nó phải lặp lại cho từng outcome. Chỉ giữ CourseID làm khóa thì mỗi khóa học còn đúng một outcome, trái luật ít nhất 4 outcome.">
+            <h3 class="quiz-question">Một bạn trong nhóm đề nghị đổi khóa chính của COURSE_LEARNING_OUTCOME thành chỉ CourseID. Hệ quả là gì?</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="option-a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Không sao, CourseID vẫn duy nhất.</span>
+              </button>
+              <button class="quiz-option" data-value="option-b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Bảng thành thực thể yếu.</span>
+              </button>
+              <button class="quiz-option" data-value="option-c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Không còn được tính bảng.</span>
+              </button>
+              <button class="quiz-option" data-value="option-d" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Mỗi khóa chỉ còn được một learning outcome, phá thuộc tính đa trị và luật ít nhất 4 outcome.</span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <div class="quiz-question-block"
+               data-correct="option-b"
+               data-explanation-right="Một cột loại chỉ chứa một giá trị, nên mỗi tài khoản chỉ thuộc được một lớp con. U0 là overlapping, nên 8C không hợp."
+               data-explanation-wrong="Cột UserType chỉ ghi được một loại cho mỗi tài khoản, trong khi U0 cho phép một người vừa học vừa dạy. 8C còn dồn cả ba lớp con vào một bảng, nên số bảng cũng đổi.">
+            <h3 class="quiz-question">Thầy hỏi: "Nếu em dùng 8C cho USER_ACCOUNT thì sao?"</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="option-a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Được, chỉ thêm cột UserType.</span>
+              </button>
+              <button class="quiz-option" data-value="option-b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>8C chỉ hợp chuyên biệt hóa rời nhau; U0 là overlapping nên một tài khoản vừa học vừa dạy không ghi được bằng một cột loại.</span>
+              </button>
+              <button class="quiz-option" data-value="option-c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>8C là bắt buộc cho total.</span>
+              </button>
+              <button class="quiz-option" data-value="option-d" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Không ảnh hưởng gì vì cùng số bảng.</span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <button class="quiz-check-btn" onclick="checkQuiz('quiz-m5')">Kiểm tra</button>
+          <button class="quiz-reset-btn" onclick="resetQuiz('quiz-m5')">Làm lại</button>
+        </div>
+
+        <p style="margin-top: var(--space-8); font-family: var(--font-display); font-size: var(--text-lg); font-weight: 600">Có 25 bảng. Câu hỏi tiếp theo của thầy chắc chắn là: bao nhiêu bảng được tính, và vì sao?</p>
+      </section>
+
+    </div>
+  </div>
+</section>
