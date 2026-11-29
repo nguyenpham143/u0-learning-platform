@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Hướng dẫn chung cho mọi agent lập trình (Claude Code, Codex, Copilot, Cursor) làm việc trong repo này. Người dùng của agent là một trong năm thành viên nhóm 5. Đọc hết file này trước khi sửa gì. Người dùng chỉ nói việc bằng lời ("bắt đầu B22", "chạy thử", "nộp bài"); agent tự lo git và GitHub theo các bảng dưới đây, không bắt người dùng mở GitHub trên web.
+Hướng dẫn chung cho mọi agent lập trình (Claude Code, Codex, Copilot, Cursor) làm việc trong repo này. Người dùng của agent là một trong năm thành viên nhóm 5. Đọc hết file này trước khi sửa gì. Người dùng chỉ nói việc bằng lời ("bắt đầu B22", "soát cụm Quiz", "chạy thử", "nộp bài"); agent tự lo git và GitHub theo các bảng dưới đây, không bắt người dùng mở GitHub trên web.
 
 ## Repo này là gì
 
@@ -10,12 +10,13 @@ Bài tập lớn môn Hệ cơ sở dữ liệu (CO2014, HCMUT, học kỳ 261) 
 
 | Đường dẫn | Chứa gì | Ai được sửa |
 | --- | --- | --- |
-| `btl2/sql/` | Script SQL của BTL2, chạy theo thứ tự tên file từ `00` đến `09`; `tests/` và `demo/` bên trong | Mỗi file một vai, ghi ở ba dòng chú thích đầu file |
+| `btl2/sql/` | Script SQL của BTL2, chạy theo thứ tự tên file từ `00` đến `09`; `tests/` và `demo/` bên trong | Mỗi file một vai, ghi ở ba dòng chú thích đầu file. File đầu ghi `written ahead by role A` chỉ được đọc, trừ file test cụm khi soát (mục Soát phần viết trước) |
 | `btl2/app/server/` | API Express, cổng 3001 | Theo task |
 | `btl2/app/web/` | Giao diện React, Vite, Ant Design, cổng 5173 | Theo task |
 | `btl2/docs/dac-ta-btl2.md` | Đặc tả BTL2: quyết định, quy ước tên, số lỗi, mẫu viết trigger và thủ tục, yêu cầu từng mục | Người tích hợp |
 | `btl2/docs/ke-hoach-btl2.md` | Kế hoạch BTL2: phân vai, bảng Tiến độ, các bước của từng task, Nhật ký | Người tích hợp |
 | `btl2/docs/hinh/` | Ảnh kết quả chạy và ảnh màn hình, tên dạng `Bnn-m-mo-ta.png` | Người làm task đó |
+| `btl2/docs/giai-thich/` | Trang giải thích từng cụm ràng buộc và từng mục phần 2 (B30), kèm kết quả soát | Người đứng tên cụm hoặc mục đó |
 | `design/` | Từ điển dữ liệu U0, nguồn duy nhất của mọi tên bảng, cột, quan hệ; hồ sơ thiết kế | Người tích hợp |
 | `tools/chay_btl2.py` | Dựng database, chạy test, đếm dòng, chạy demo | Người tích hợp |
 | `tools/` (các file còn lại) | Script sinh hình và soát nhất quán của BTL1 | Không sửa |
@@ -59,21 +60,37 @@ Vai nào là ai thì hỏi người dùng. Đường dẫn SQL tính từ `btl2/
 
 File dùng chung gồm `btl2/app/web/src/App.jsx`, `btl2/app/web/src/api.js`, `btl2/app/web/src/pages/CoursesPage.jsx` và `btl2/app/server/src/app.js`. Agent chỉ thêm phần của task mình vào đó (một route, một mục menu, một hàm gọi API), không sửa hay xóa phần đã có, và ghi tên file dùng chung đã đụng vào thân pull request.
 
+### Soát phần viết trước (B30 bước 1)
+
+Ngày 27 và 28/11 người tích hợp cùng Claude đã viết trước dữ liệu mẫu và trigger cụm của vai B đến E; đầu các file đó ghi `written ahead by role A`. Mọi test đang xanh, nhưng trigger và test do cùng một người viết, nên một chỗ hiểu sai ràng buộc sẽ nằm ở cả hai mà test vẫn xanh. Vì vậy người đứng tên mỗi cụm phải soát thật phần đó, không chỉ đọc để hiểu. Cụm Tài khoản của vai A do vai B soát (vai B là dự phòng của A). Việc này làm song song với B21 đến B24, theo các bước ở mục Soát cụm bên dưới.
+
+Mọi người soát đọc thêm câu chữ ràng buộc trong `btl1/report/1-3-semantic-constraints-group.md` (ràng buộc số n là Rnn), mục 6 (vế nào khai báo, vế nào trigger), mục 7 và mục 10 của đặc tả, vế khai báo của các ràng buộc đó trong `01-tables.sql` và các case đã có của vế khai báo trong `tests/test-01-tables.sql`. Tám ràng buộc chỉ cài bằng khai báo (R01, R02, R10, R12, R17, R18, R19, R23) chia cho cụm có bảng mà chúng chạm tới, để cả 25 ràng buộc đều có người soát. Case mới cho vế khai báo cũng thêm vào file test cụm của mình, không sửa `tests/test-01-tables.sql`.
+
+| Cụm | Người soát | Ràng buộc | Đọc | File được sửa |
+| --- | --- | --- | --- | --- |
+| Tài khoản | Vai B | R06 (mục 2.2.1), R07, R16; khai báo R01, R02, R17 | `03-triggers-accounts.sql`, `02-view-2-2-1.sql`, `04-trigger-2-2-1.sql`, `09-data-1-accounts.sql`, hai file test bên phải | `tests/test-03-accounts.sql`, `tests/test-04-r06.sql` |
+| Khóa học | Vai B | R03, R04, R05, R20; khai báo R18 | `03-triggers-courses.sql`, `09-data-2-courses.sql`, file test bên phải | `tests/test-03-courses.sql`, `btl2/docs/giai-thich/cum-khoa-hoc.md` |
+| Quiz | Vai C | R08, R09, R15, R24; khai báo R19, R23 | `03-triggers-quizzes.sql`, `09-data-3-quizzes.sql`, `09-data-5-attempts.sql`, file test bên phải | `tests/test-03-quizzes.sql`, `btl2/docs/giai-thich/cum-quiz.md` |
+| Học tập | Vai D | R11, R21, R22, ba trigger giữ khóa; khai báo R10, R12 | `03-triggers-learning.sql`, `09-data-4-learning.sql`, file test bên phải | `tests/test-03-learning.sql`, `btl2/docs/giai-thich/cum-hoc-tap.md` |
+| Tương tác | Vai E | R13, R14, R25 | `03-triggers-interaction.sql`, `09-data-6-interaction.sql`, file test bên phải | `tests/test-03-interaction.sql`, `btl2/docs/giai-thich/cum-tuong-tac.md` |
+
+Khi soát, file trigger và file dữ liệu mẫu chỉ được đọc. Thấy sai thì ghi lại bằng case test và nhận xét, không tự sửa; người tích hợp quyết cách sửa và giao ai sửa. Trang `cum-tai-khoan.md` do vai A viết, nên vai B ghi kết quả soát cụm Tài khoản vào thân pull request.
+
 ## Luật cứng
 
 | Luật | Vì sao |
 | --- | --- |
 | Không commit hay push lên `main`. Mọi thay đổi đi qua nhánh riêng và pull request. Riêng người tích hợp được đẩy thẳng `main` khi cập nhật kế hoạch sau lúc ghép | `main` là bản đã chạy xanh mà cả nhóm kéo về; GitHub bản miễn phí không khóa được `main` nên chỉ trông vào luật này |
-| Chỉ sửa file của task mình (bảng trên) và phần của mình trong file dùng chung | Mỗi mục phần 2 là điểm riêng của một người; sửa file của người khác làm mất bằng chứng ai làm gì và gây xung đột |
+| Chỉ sửa file của task mình (bảng Việc của từng người, hoặc cột File được sửa của bảng Soát) và phần của mình trong file dùng chung. File trigger và dữ liệu mẫu đầu ghi `written ahead by role A` chỉ được đọc, trừ khi người tích hợp giao sửa | Mỗi mục phần 2 là điểm riêng của một người; sửa file của người khác làm mất bằng chứng ai làm gì và gây xung đột |
 | Test đỏ vì file của người khác thì dừng lại, báo người dùng, không tự sửa file đó | Như trên |
 | Không đưa `btl2/.env` lên repo, không đọc hay in mật khẩu trong đó, không nhập mật khẩu hay mã xác thực thay người dùng | Mật khẩu sa là của từng máy |
-| Không sửa `btl1/`, `materials/`, `docs/archive/`, `tools/`, `btl2/docs/`, `design/` và `btl2/sql/tests/test-00-harness.sql`. Thấy đặc tả sai hay thiếu thì báo người dùng để hỏi người tích hợp | Các file này là của người tích hợp hoặc đã nộp |
+| Không sửa `btl1/`, `materials/`, `docs/archive/`, `tools/`, `btl2/docs/` (trừ ảnh của task mình trong `btl2/docs/hinh/` và trang của mình trong `btl2/docs/giai-thich/`), `design/` và `btl2/sql/tests/test-00-harness.sql`. Thấy đặc tả sai hay thiếu thì báo người dùng để hỏi người tích hợp | Các file này là của người tích hợp hoặc đã nộp |
 | Muốn đổi tên bảng, cột hay ràng buộc thì báo người tích hợp; từ điển `design/data-dictionary.md` phải đổi trước | Một nguồn duy nhất cho mọi tên |
-| Chạy `test` thoát 0 trước khi nộp | Người tích hợp chạy lại đúng lệnh đó trước khi ghép |
+| Chạy `test` thoát 0 trước khi nộp. Ngoại lệ duy nhất: pull request soát được FAIL ở đúng những case mới thêm đã kể tên trong thân pull request, mọi case khác vẫn PASS | Người tích hợp chạy lại đúng lệnh đó trước khi ghép; case FAIL của bài soát là bằng chứng lỗi, không phải lỗi của người soát |
 | Commit và pull request không thêm dòng `Co-Authored-By` của AI hay chữ "Generated with" | Luật của nhóm; việc dùng AI khai riêng khi làm báo cáo |
 | Không tự chạy `git reset --hard`, `git push --force`, không xóa nhánh của người khác; không chắc thì hỏi người dùng trước | Các lệnh này làm mất việc không lấy lại được |
 
-## Bốn việc
+## Năm việc
 
 ### Bắt đầu task (người dùng nói "bắt đầu B22")
 
@@ -83,6 +100,19 @@ File dùng chung gồm `btl2/app/web/src/App.jsx`, `btl2/app/web/src/api.js`, `b
 | 2 | `git switch -c b22-score-passed` (mã task viết thường, thêm vài chữ không dấu). Nhánh đã có thì `git switch b22-score-passed` rồi `git merge main` | `git branch --show-current` in tên nhánh |
 | 3 | `python tools/chay_btl2.py dung` | In `dung: 20 files ran without error.` |
 | 4 | Đọc mục `### B22` của kế hoạch và các mục đặc tả trong bảng task, rồi mở file của task | Biết các bước và điều kiện Xong khi |
+
+### Soát cụm (người dùng nói "soát cụm Quiz" hoặc "soát cụm của mình")
+
+| Bước | Việc | Đúng khi |
+| --- | --- | --- |
+| 1 | Hỏi người dùng giữ vai nào rồi tra bảng Soát để biết cụm. `git switch main`, `git pull`, `git switch -c soat-cum-quiz` (tên cụm không dấu như tên trang trong bảng; cụm Tài khoản dùng `soat-cum-tai-khoan`), rồi `python tools/chay_btl2.py dung` | Đang ở nhánh soát, `dung` chạy sạch |
+| 2 | Với từng ràng buộc của cụm, đặt câu chữ 1.3 cạnh mục 6 của đặc tả, vế khai báo trong `01-tables.sql` và trigger. Ghi lại chỗ cài đặt chặn ít hơn câu chữ (để lọt) hoặc chặn nhiều hơn (chặn điều 1.3 cho phép) | Mỗi ràng buộc có nhận xét khớp hoặc lệch |
+| 3 | Tìm thao tác lọt: với mỗi bảng mà ràng buộc chạm tới, xét INSERT, UPDATE (kể cả đổi khóa ngoại sang dòng khác), DELETE ở bảng cha lẫn bảng con, và câu lệnh chạm nhiều dòng; so với các case đã có trong file test | Có danh sách thao tác chưa có case |
+| 4 | Biến mỗi chỗ lệch ở bước 2 và mỗi thao tác ở bước 3 thành một case ở cuối file test cụm, trước dòng `GO` cuối, theo mẫu các case sẵn có: dòng tự dựng thêm dùng khóa từ 9001 trở lên mà file chưa dùng, case chặn truyền `@MessageContains`, và mỗi case chặn chỉ phạm đúng một ràng buộc vì nhiều trigger trên một bảng chạy không theo thứ tự nào (chú thích đầu file test giải thích thêm) | `python tools/chay_btl2.py test test-03-quizzes.sql` chạy hết, không có lỗi SQL |
+| 5 | Case mới FAIL thì kiểm lại: case chỉ phạm đúng một ràng buộc, dữ liệu đúng như mình nghĩ. Vẫn FAIL thì đó là lỗi thật: giữ case, không sửa trigger | Mỗi case FAIL có một câu giải thích |
+| 6 | Soát dữ liệu mẫu của cụm: dòng nào vô lý so với nghiệp vụ, thiếu gì cho demo mục phần 2 của mình | Có nhận xét |
+| 7 | Viết trang giải thích của cụm (tên ở bảng Soát): vế nào khai báo, vế nào trigger và vì sao, thao tác DML được kiểm, rồi mục "Kết quả soát" gom nhận xét của bước 2, 3, 5, 6. Soát cụm Tài khoản thì bỏ bước này | Trang đủ các phần |
+| 8 | Nộp như mục Nộp bài, commit và tiêu đề dạng "Soát cụm Quiz: <một câu>". Dòng Test của thân pull request ghi dòng kết quả cuối và tên từng case FAIL kèm một câu lý do; soát cụm Tài khoản thì chép nhận xét vào dòng "Còn dở hoặc cần hỏi" | Có link pull request |
 
 ### Chạy thử (người dùng nói "chạy thử")
 
@@ -102,8 +132,8 @@ Viết test trước, thấy FAIL rồi mới viết code (mục 10 của đặc
 | --- | --- | --- |
 | 1 | `git branch --show-current` | Không phải `main` |
 | 2 | `git fetch origin` rồi `git merge origin/main` | Không xung đột; có thì xem mục Sự cố |
-| 3 | `python tools/chay_btl2.py test` (task ứng dụng chạy thêm hai lệnh npm ở trên) | 0 FAIL |
-| 4 | `git status --short` | Chỉ có file của task và phần đã khai trong file dùng chung; không có `.env` |
+| 3 | `python tools/chay_btl2.py test` (task ứng dụng chạy thêm hai lệnh npm ở trên) | 0 FAIL; bài soát chỉ FAIL ở case mới đã kể tên |
+| 4 | `git status --short` | Chỉ có file của task (hoặc file được sửa ở bảng Soát) và phần đã khai trong file dùng chung; không có `.env` |
 | 5 | `git add` từng file một, không dùng `git add -A` hay `git add .` | `git status --short` chỉ còn file đã chọn |
 | 6 | `git commit -m "B22: <một câu tiếng Việt nói làm gì>"` | Có commit mới |
 | 7 | `git push -u origin HEAD` | Đẩy được nhánh |
@@ -126,11 +156,13 @@ Còn dở hoặc cần hỏi: không
 | --- | --- | --- |
 | 1 | `gh pr list` | Thấy pull request của task |
 | 2 | `gh pr checkout <số>` | Đang ở nhánh của task |
-| 3 | `gh pr diff <số> --name-only` | Chỉ có file của task và phần dùng chung đã khai |
-| 4 | `python3 tools/chay_btl2.py dung` rồi `python3 tools/chay_btl2.py test`; task ứng dụng chạy thêm hai lệnh npm | 0 FAIL |
-| 5 | Xanh: `gh pr merge <số> --squash --delete-branch`. Đỏ: `gh pr comment <số> --body "<case FAIL và lý do>"`, không merge | Merge xong, hoặc người nộp nhận được lời nhắn |
+| 3 | `gh pr diff <số> --name-only` | Chỉ có file của task (hoặc của dòng Soát) và phần dùng chung đã khai |
+| 4 | `python3 tools/chay_btl2.py dung` rồi `python3 tools/chay_btl2.py test`; task ứng dụng chạy thêm hai lệnh npm | 0 FAIL; bài soát chỉ FAIL ở case mới đã kể tên |
+| 5 | Xanh: `gh pr merge <số> --squash --delete-branch`. Đỏ: `gh pr comment <số> --body "<case FAIL và lý do>"`, không merge. Bài soát có case FAIL đã khai: xem đoạn dưới bảng | Merge xong, hoặc người nộp nhận được lời nhắn |
 | 6 | `git switch main`, `git pull`, rồi `python3 tools/chay_btl2.py dung` | `main` mới nhất dựng sạch |
 | 7 | Cập nhật bảng Tiến độ và thêm một dòng Nhật ký trong `btl2/docs/ke-hoach-btl2.md`, commit "Ghép B22", `git push` | `main` có dòng ghi việc ghép |
+
+Bài soát có case FAIL đã khai thì không merge ngay. Người tích hợp đọc từng case FAIL rồi quyết. Nếu cài đặt sai thì sửa trigger hoặc dữ liệu ngay trên nhánh đó (tự sửa hoặc giao vai đứng tên), cập nhật từ điển và đặc tả nếu cách hiểu ràng buộc đổi, test xanh mới merge. Nếu giữ cách hiểu hiện tại thì `gh pr comment` nhờ người soát đổi case cho khớp và ghi lý do vào trang giải thích.
 
 ## Sự cố thường gặp
 

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 @AGENTS.md
 
-Luật chung cho mọi agent (bản đồ thư mục, việc của từng vai, luật cứng, bốn việc bắt đầu, chạy thử, nộp bài, ghép bài) nằm ở `AGENTS.md`, nạp ở dòng trên. Phần dưới đây là phần riêng của người tích hợp: anh (vai A, xưng anh gọi em), BTL1, Overleaf và máy của anh. Khi người dùng là một bạn khác trong nhóm thì chỉ theo `AGENTS.md`.
+Luật chung cho mọi agent (bản đồ thư mục, việc của từng vai, luật cứng, năm việc bắt đầu, soát cụm, chạy thử, nộp bài, ghép bài) nằm ở `AGENTS.md`, nạp ở dòng trên. Phần dưới đây là phần riêng của người tích hợp: anh (vai A, xưng anh gọi em), BTL1, Overleaf và máy của anh. Khi người dùng là một bạn khác trong nhóm thì chỉ theo `AGENTS.md`.
 
 ## Dự án này là gì
 

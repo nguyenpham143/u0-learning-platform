@@ -15,7 +15,7 @@ Bạn mới trong nhóm làm theo mục "Lần đầu trên một máy" của [A
 
 ```
 README.md            file này
-AGENTS.md            luật và quy trình cho mọi agent: bản đồ, việc từng vai, bắt đầu, chạy thử, nộp bài, ghép bài
+AGENTS.md            luật và quy trình cho mọi agent: bản đồ, việc từng vai, bắt đầu, soát cụm, chạy thử, nộp bài, ghép bài
 CLAUDE.md            phần riêng của người tích hợp cho Claude Code (nạp AGENTS.md)
 btl2/                BTL2, đang làm
 ├── .env.example     mẫu thông tin kết nối; mỗi máy chép thành btl2/.env (không lên repo)
