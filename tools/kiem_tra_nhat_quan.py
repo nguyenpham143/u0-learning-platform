@@ -6,17 +6,17 @@ Cách chạy:
     python3 tools/kiem_tra_nhat_quan.py eerd [file.drawio]
     python3 tools/kiem_tra_nhat_quan.py van-ban [file.md]
 
-Chế độ tu-dien soát docs/design/data-dictionary.md: đối chiếu với bảng thực thể
-và bảng quan hệ trong docs/design/thiet-ke-U0.md, rồi kiểm tra quy ước đặt tên
+Chế độ tu-dien soát design/data-dictionary.md: đối chiếu với bảng thực thể
+và bảng quan hệ trong design/thiet-ke-U0.md, rồi kiểm tra quy ước đặt tên
 và các con số mà EERD bắt buộc phải có.
 
-Chế độ eerd đọc trang EERD của docs/eerd/eerd-u0.drawio (XML không nén) và so
+Chế độ eerd đọc trang EERD của btl1/eerd/eerd-u0.drawio (XML không nén) và so
 từng phần tử trên hình với từ điển: tên thực thể và loại, tên quan hệ, quan hệ
 định danh, tỉ số, ràng buộc tham gia, tên vai trò, chuyên biệt hóa, tên và loại
 của từng thuộc tính cùng thực thể chủ của nó. Sau đó đếm các ký hiệu bắt buộc và
 soát hình học: không hình nào đè lên nhau, không nét nào cắt nét khác.
 
-Chế độ van-ban soát một file văn bản của báo cáo (mặc định docs/report/1-2-proposed-system.md).
+Chế độ van-ban soát một file văn bản của báo cáo (mặc định btl1/report/1-2-proposed-system.md).
 Về tên: mọi tên viết hoa nối gạch dưới phải là thực thể hoặc quan hệ trong từ điển,
 mọi tên PascalCase phải là thuộc tính hoặc tên vai trò. Về độ phủ (chỉ trong mục
 1.2.2): mọi thực thể, mọi quan hệ đều được nhắc, và mỗi thuộc tính xuất hiện trong
@@ -25,7 +25,7 @@ dòng nào bắt đầu bằng ký hiệu danh sách, không bảng, không em d
 không dòng nhãn kiểu "Key and attributes:". Từ có dấu gạch nối chỉ được liệt kê
 để người viết tự xem lại.
 
-Chế độ rang-buoc soát mục 1.3 (mặc định docs/report/1-3-semantic-constraints-group.md,
+Chế độ rang-buoc soát mục 1.3 (mặc định btl1/report/1-3-semantic-constraints-group.md,
 bản 25 ràng buộc đã nộp). Trước hết chạy mọi phép soát của chế độ van-ban trên file đó.
 Sau đó: mỗi ràng buộc là một đoạn mở đầu bằng phần in đậm, dạng "**1. Tiêu đề:**"
 (mã R01) hoặc dạng cũ "**C01.**"; mã đi liền từ R01 (hoặc C01) và khớp đúng bảng ở
@@ -39,11 +39,11 @@ chủ chỉ là cảnh báo; các phép soát đồng bộ với từ điển v�
 Chế độ luoc-do soát kết quả ánh xạ (T5). Nó tự suy ra lược đồ mong đợi từ từ điển
 theo chín bước của slide 3A (thực thể mạnh, thực thể yếu, 1:1, 1:N, N:M, đa trị,
 chuyên biệt hóa 8A, không lưu thuộc tính dẫn xuất), rồi so với lược đồ thật mà
-SQLite dựng từ docs/mapping/schema-check.sql: tên bảng, cột, kiểu, NOT NULL, khóa
-chính, khóa ngoại, UNIQUE và CHECK tập giá trị. Sau đó nạp docs/mapping/sample-data.sql
+SQLite dựng từ btl1/mapping/schema-check.sql: tên bảng, cột, kiểu, NOT NULL, khóa
+chính, khóa ngoại, UNIQUE và CHECK tập giá trị. Sau đó nạp btl1/mapping/sample-data.sql
 khi khóa ngoại đang bật: phần đầu phải chèn được, mỗi câu sau dòng đánh dấu phải bị
-từ chối. Nếu đã có hình docs/mapping/schema-u0.drawio thì so hình với lược đồ; nếu đã có
-docs/mapping/mapping.md thì soát tên, hình thức và bảng đếm bảng (từng dòng nguồn và
+từ chối. Nếu đã có hình btl1/mapping/schema-u0.drawio thì so hình với lược đồ; nếu đã có
+btl1/mapping/mapping.md thì soát tên, hình thức và bảng đếm bảng (từng dòng nguồn và
 dòng Total) và bảng cột được NULL; từ 16/10 Part 3 không còn mục Step hay bảng truy vết.
 
 Mọi chế độ thoát với mã 1 nếu có lỗi.
@@ -55,9 +55,9 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DICT_PATH = ROOT / "docs/design/data-dictionary.md"
-U0_PATH = ROOT / "docs/design/thiet-ke-U0.md"
-EERD_PATH = ROOT / "docs/eerd/eerd-u0.drawio"
+DICT_PATH = ROOT / "design/data-dictionary.md"
+U0_PATH = ROOT / "design/thiet-ke-U0.md"
+EERD_PATH = ROOT / "btl1/eerd/eerd-u0.drawio"
 
 # Con số lấy từ thiet-ke-U0.md, bản nhóm đã duyệt.
 EXPECTED = {
@@ -603,7 +603,7 @@ def check_eerd(path=EERD_PATH):
 
 # Soát văn bản báo cáo
 
-TEXT_PATH = ROOT / "docs/report/1-2-proposed-system.md"
+TEXT_PATH = ROOT / "btl1/report/1-2-proposed-system.md"
 ACRONYMS = {"SQL", "EERD", "URL", "ERD", "CHECK"}
 
 
@@ -670,7 +670,7 @@ def check_text(path=TEXT_PATH):
 
 # Soát mục 1.3
 
-CONSTRAINT_PATH = ROOT / "docs/report/1-3-semantic-constraints-group.md"
+CONSTRAINT_PATH = ROOT / "btl1/report/1-3-semantic-constraints-group.md"
 SUBCLASS_OF = {"LEARNER": "USER_ACCOUNT", "INSTRUCTOR": "USER_ACCOUNT", "ADMINISTRATOR": "USER_ACCOUNT"}
 
 
@@ -777,7 +777,7 @@ def check_constraints(path=CONSTRAINT_PATH):
 
 # Soát ánh xạ sang lược đồ quan hệ (T5)
 
-MAPPING_DIR = ROOT / "docs/mapping"
+MAPPING_DIR = ROOT / "btl1/mapping"
 SCHEMA_SQL = MAPPING_DIR / "schema-check.sql"
 SAMPLE_SQL = MAPPING_DIR / "sample-data.sql"
 SCHEMA_DRAWIO = MAPPING_DIR / "schema-u0.drawio"

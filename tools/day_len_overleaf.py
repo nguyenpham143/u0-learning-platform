@@ -1,4 +1,4 @@
-"""Đẩy bản LaTeX trong docs/report/overleaf/ lên dự án Overleaf của nhóm, chỉ thêm hoặc cập nhật, không bao giờ xóa.
+"""Đẩy bản LaTeX trong btl1/report/overleaf/ lên dự án Overleaf của nhóm, chỉ thêm hoặc cập nhật, không bao giờ xóa.
 
 Chạy từ gốc repo bằng Python của công cụ ols (cài bằng uv tool, xem README):
   ~/.local/share/uv/tools/overleaf-sync/bin/python tools/day_len_overleaf.py --thu   chỉ in kế hoạch, không tải gì
@@ -9,9 +9,9 @@ Cần đăng nhập một lần trước (người dùng tự gõ mật khẩu t
 
 Không dùng lệnh `ols -l` của công cụ vì nó hỏi xóa từng file có trên Overleaf mà máy không có
 (main.tex, content_updated.tex, ảnh của nhóm). Script này chỉ đụng tới các file .tex, .png và .pdf
-nằm trong docs/report/overleaf/. Mỗi file đã đẩy được ghi mã băm vào .da-day.json; nếu bản trên
+nằm trong btl1/report/overleaf/. Mỗi file đã đẩy được ghi mã băm vào .da-day.json; nếu bản trên
 Overleaf khác cả bản ở máy lẫn bản đẩy lần trước, nghĩa là có người sửa thẳng trên Overleaf,
-script không ghi đè mà lưu bản đó vào docs/report/overleaf-tu-overleaf/ để so.
+script không ghi đè mà lưu bản đó vào btl1/report/overleaf-tu-overleaf/ để so.
 """
 import argparse
 import hashlib
@@ -28,8 +28,8 @@ import requests as reqs
 from olsync.olclient import UPLOAD_URL, OverleafClient
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / "docs/report/overleaf"
-CONFLICTS = ROOT / "docs/report/overleaf-tu-overleaf"
+SRC = ROOT / "btl1/report/overleaf"
+CONFLICTS = ROOT / "btl1/report/overleaf-tu-overleaf"
 LEDGER = SRC / ".da-day.json"
 COOKIE = Path.home() / ".config/overleaf-sync/btl1.olauth"
 PROJECT = "CO2014_Assignment1_Group5"

@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Sinh EERD của U0 thành docs/eerd/eerd-u0.drawio từ từ điển dữ liệu.
+"""Sinh EERD của U0 thành btl1/eerd/eerd-u0.drawio từ từ điển dữ liệu.
 
 Cách chạy:
     python3 tools/ve_eerd.py
 
 Tên thực thể, tên quan hệ, tỉ số, ràng buộc tham gia, quan hệ định danh, chuyên
 biệt hóa và mọi thuộc tính (kể cả loại khóa, đa trị, dẫn xuất, phức hợp) đều đọc
-từ docs/design/data-dictionary.md. File này chỉ giữ vị trí và style, nên muốn đổi
+từ design/data-dictionary.md. File này chỉ giữ vị trí và style, nên muốn đổi
 tên hay đổi quan hệ thì sửa từ điển rồi chạy lại.
-Style chép từ ~/Downloads/lab2-eerd.drawio, bảng tra ở docs/eerd/ky-hieu.md.
+Style chép từ ~/Downloads/lab2-eerd.drawio, bảng tra ở btl1/eerd/ky-hieu.md.
 
 File ra có hai trang. Trang EERD là sơ đồ đầy đủ thuộc tính. Trang Frame là khung
 bố cục nhóm đã duyệt (chỉ thực thể, quan hệ, tỉ số, tham gia, chuyên biệt hóa).
@@ -24,7 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from hinh_hoc import Scene, Shape, box, convex_overlap, dist_point_bbox, point_on_polyline, seg_bbox  # noqa: E402
 from kiem_tra_nhat_quan import ROOT, bare, kind_of, load_dict  # noqa: E402
 
-OUT = ROOT / "docs/eerd/eerd-u0.drawio"
+OUT = ROOT / "btl1/eerd/eerd-u0.drawio"
 
 # Style, giữ nguyên chuỗi của lab2-eerd.drawio.
 BASE = "whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontFamily=Helvetica;fontSize=12;fontColor=#000000;"

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Xuất trang EERD của docs/eerd/eerd-u0.drawio ra các file dùng trong báo cáo.
+"""Xuất trang EERD của btl1/eerd/eerd-u0.drawio ra các file dùng trong báo cáo.
 
 Cách chạy (sau python3 tools/ve_eerd.py):
     python3 tools/xuat_eerd.py
 
-File ra trong docs/eerd/export/ (chỉ chứa file sinh ra, không sửa tay):
+File ra trong btl1/eerd/export/ (chỉ chứa file sinh ra, không sửa tay):
     eerd-u0.svg      hình vector, xuất thẳng từ draw.io
     eerd-u0.pdf      hình vector, cắt sát nội dung
     eerd-u0.png      ảnh 3x dựng lại từ bản PDF (draw.io xuất PNG khổ lớn bị cụt)
@@ -22,8 +22,8 @@ from pathlib import Path
 import fitz
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / "docs/eerd/eerd-u0.drawio"
-OUT = ROOT / "docs/eerd/export"
+SRC = ROOT / "btl1/eerd/eerd-u0.drawio"
+OUT = ROOT / "btl1/eerd/export"
 DRAWIO = "/Applications/draw.io.app/Contents/MacOS/draw.io"
 A4 = fitz.paper_rect("a4-l")
 MARGIN = 28

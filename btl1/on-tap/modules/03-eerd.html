@@ -1,0 +1,547 @@
+<section class="module" id="module-3" style="background: var(--color-bg)">
+  <div class="module-content">
+    <header class="module-header animate-in">
+      <span class="module-number">03</span>
+      <h1 class="module-title">Đọc EERD như thầy đọc</h1>
+      <p class="module-subtitle">Mỗi nét đôi, mỗi đường gạch chân là một câu trả lời đã viết sẵn</p>
+    </header>
+
+    <div class="module-body">
+
+      <!-- MỞ ĐẦU: VÌ SAO -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Vì sao phải đọc được từng ký hiệu</h2>
+        <p><span class="term" data-definition="Enhanced Entity Relationship Diagram: sơ đồ thực thể liên kết mở rộng. Ngoài thực thể, quan hệ, thuộc tính như ERD thường, nó vẽ thêm lớp cha, lớp con và chuyên biệt hóa.">EERD</span> chiếm 4 trên 10 điểm, nhiều nhất trong <span class="term" data-definition="Bảng tiêu chí chấm điểm của đề, chia 10 điểm cho từng mục: 1.1, 1.2.1, 1.2.2, 1.3, EERD và mapping.">rubric</span>. Khi thầy chỉ vào một ký hiệu, bạn cần nói được nó nghĩa là gì, vì sao vẽ vậy, và khi <span class="term" data-definition="Mapping (ánh xạ): bước chuyển EERD thành lược đồ quan hệ, tức các bảng, cột, khóa chính và khóa ngoại.">mapping</span> nó thành gì.</p>
+
+        <div class="pattern-cards">
+          <div class="pattern-card" style="border-top-color: var(--color-actor-4)">
+            <div class="pattern-icon" style="background: var(--color-actor-4); color: #fff; font-weight: 700;">1</div>
+            <h4 class="pattern-title">Người đọc bản đồ không đoán</h4>
+            <p class="pattern-desc">Nét đứt là đường mòn, hai nét là quốc lộ. Họ biết vậy vì <span class="term" data-definition="Legend (bảng chú giải): bảng quy định mỗi ký hiệu trên hình nghĩa là gì. Ai đọc hình cũng dựa vào cùng một bảng nên không ai phải đoán.">bảng chú giải</span> đã quy định.</p>
+          </div>
+          <div class="pattern-card" style="border-top-color: var(--color-actor-2)">
+            <div class="pattern-icon" style="background: var(--color-actor-2); color: #fff; font-weight: 700;">2</div>
+            <h4 class="pattern-title">EERD cũng có bảng chú giải</h4>
+            <p class="pattern-desc">Đó là <span class="term" data-definition="Slide bài giảng của môn. Slide 2A về mô hình ER, trang 56 là bảng tổng hợp ký hiệu. Slide 2B về chuyên biệt hóa.">slide 2A</span> trang 56 (bảng tổng hợp ký hiệu) và slide 2B (chuyên biệt hóa). Thầy chấm 4 điểm bằng cách đọc đúng bảng đó.</p>
+          </div>
+          <div class="pattern-card" style="border-top-color: var(--color-actor-1)">
+            <div class="pattern-icon" style="background: var(--color-actor-1); color: #fff; font-weight: 700;">3</div>
+            <h4 class="pattern-title">Ký hiệu là nghiệp vụ</h4>
+            <p class="pattern-desc">Mỗi ký hiệu trên EERD là một quyết định nghiệp vụ. Đọc được ký hiệu là nói được nghiệp vụ, và ngược lại.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- MÀN 1: HÌNH THẬT -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Hình thật: toàn bộ EERD của U0</h2>
+        <p>Hình vẽ bằng <span class="term" data-definition="Phần mềm vẽ sơ đồ miễn phí, chạy trên trình duyệt hoặc trên máy. Nhóm dùng nó để vẽ EERD.">draw.io</span> theo đúng ký hiệu slide 2A, 2B và giáo trình <span class="term" data-definition="Giáo trình Fundamentals of Database Systems của Elmasri và Navathe, nguồn ký hiệu EERD mà slide của môn dựa theo.">Elmasri</span>, nền trắng như bài mẫu, cả sơ đồ trên một trang.</p>
+
+        <div style="overflow: auto; max-height: 70vh; background: #fff; border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: var(--space-3); box-shadow: var(--shadow-sm);">
+          <img src="../eerd/export/eerd-u0.svg" alt="EERD của thiết kế U0, Online Learning Platform" style="width: 100%; display: block;">
+        </div>
+        <p style="margin-top: var(--space-3); font-size: var(--text-sm);"><a href="../eerd/export/eerd-u0.svg" target="_blank" rel="noopener">Mở hình cỡ lớn</a></p>
+
+        <p>Đừng đọc từ góc trái sang. Hãy đi theo bốn cụm như module 2, mỗi cụm là một mảng nghiệp vụ.</p>
+        <div class="flow-steps">
+          <div class="flow-step">
+            <div class="flow-step-num">1</div>
+            <p>Tài khoản (USER_ACCOUNT)</p>
+          </div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step">
+            <div class="flow-step-num">2</div>
+            <p>Danh mục và khóa học (COURSE)</p>
+          </div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step">
+            <div class="flow-step-num">3</div>
+            <p>Quiz (QUIZ)</p>
+          </div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step">
+            <div class="flow-step-num">4</div>
+            <p>Học tập và tương tác (ENROLLMENT)</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- MÀN 2: BẢNG CHÚ GIẢI, KÉO THẢ -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Bảng chú giải: kéo ký hiệu vào ý nghĩa</h2>
+        <p>Tám cặp ký hiệu và ý nghĩa dưới đây lấy từ chính bảng chú giải đó. Kéo từng ký hiệu vào đúng ý nghĩa, rồi bấm "Kiểm tra".</p>
+
+        <div class="dnd-container" id="dnd-m3">
+          <div class="dnd-chips">
+            <div class="dnd-chip" draggable="true" data-answer="overlap">Vòng tròn chữ o</div>
+            <div class="dnd-chip" draggable="true" data-answer="partialkey">Tên gạch chân nét đứt</div>
+            <div class="dnd-chip" draggable="true" data-answer="total">Hai nét song song nối vào hình thoi</div>
+            <div class="dnd-chip" draggable="true" data-answer="weak">Hình chữ nhật viền đôi</div>
+            <div class="dnd-chip" draggable="true" data-answer="multi">Ellipse viền đôi</div>
+            <div class="dnd-chip" draggable="true" data-answer="ident">Hình thoi viền đôi</div>
+            <div class="dnd-chip" draggable="true" data-answer="composite">Ellipse nối với các ellipse con</div>
+            <div class="dnd-chip" draggable="true" data-answer="derived">Ellipse nét đứt</div>
+          </div>
+          <div class="dnd-zones">
+            <div class="dnd-zone" data-correct="weak">
+              <p class="dnd-zone-label"><strong>Thực thể yếu (<span class="term" data-definition="Weak entity (thực thể yếu): thực thể không tự có khóa đủ để phân biệt, phải mượn khóa của thực thể chủ qua quan hệ định danh.">weak entity</span>)</strong>. Ví dụ trong U0: MODULE, QUIZ_QUESTION, ANSWER_OPTION, QUESTION_REPLY</p>
+              <div class="dnd-zone-target">Thả vào đây</div>
+            </div>
+            <div class="dnd-zone" data-correct="ident">
+              <p class="dnd-zone-label"><strong>Quan hệ định danh (<span class="term" data-definition="Identifying relationship (quan hệ định danh): quan hệ nối thực thể yếu với thực thể chủ, qua đó thực thể yếu mượn khóa của chủ.">identifying relationship</span>)</strong>. Ví dụ trong U0: HAS_MODULE, HAS_QUESTION, HAS_OPTION, HAS_REPLY</p>
+              <div class="dnd-zone-target">Thả vào đây</div>
+            </div>
+            <div class="dnd-zone" data-correct="partialkey">
+              <p class="dnd-zone-label"><strong>Khóa riêng phần (<span class="term" data-definition="Partial key (khóa riêng phần): thuộc tính phân biệt các thực thể yếu thuộc cùng một chủ. Ví dụ ModuleNo chỉ duy nhất trong một COURSE.">partial key</span>)</strong>. Ví dụ trong U0: ModuleNo, QuestionNo, OptionNo, ReplyNo</p>
+              <div class="dnd-zone-target">Thả vào đây</div>
+            </div>
+            <div class="dnd-zone" data-correct="derived">
+              <p class="dnd-zone-label"><strong>Thuộc tính dẫn xuất (<span class="term" data-definition="Derived attribute (thuộc tính dẫn xuất): giá trị tính ra từ dữ liệu khác thay vì nhập trực tiếp, ví dụ AverageRating tính từ các Rating.">derived attribute</span>)</strong>. Ví dụ trong U0: Age, AverageRating, ProgressPercentage, Score, Passed</p>
+              <div class="dnd-zone-target">Thả vào đây</div>
+            </div>
+            <div class="dnd-zone" data-correct="multi">
+              <p class="dnd-zone-label"><strong>Thuộc tính đa trị (<span class="term" data-definition="Multivalued attribute (thuộc tính đa trị): một thực thể mang nhiều giá trị cho cùng thuộc tính, ví dụ một khóa học có nhiều LearningOutcome.">multivalued attribute</span>)</strong>. Ví dụ trong U0: LearningOutcome, Requirement</p>
+              <div class="dnd-zone-target">Thả vào đây</div>
+            </div>
+            <div class="dnd-zone" data-correct="composite">
+              <p class="dnd-zone-label"><strong>Thuộc tính phức hợp (<span class="term" data-definition="Composite attribute (thuộc tính phức hợp): thuộc tính ghép từ nhiều phần nhỏ hơn, ví dụ FullName gồm FirstName và LastName.">composite attribute</span>)</strong>. Ví dụ trong U0: FullName gồm FirstName, LastName</p>
+              <div class="dnd-zone-target">Thả vào đây</div>
+            </div>
+            <div class="dnd-zone" data-correct="total">
+              <p class="dnd-zone-label"><strong>Tham gia toàn phần (<span class="term" data-definition="Total participation (tham gia toàn phần): mọi thực thể của tập đó đều phải có mặt trong quan hệ. Vẽ bằng hai nét song song.">total participation</span>)</strong>. Ví dụ trong U0: COURSE trong CLASSIFIES</p>
+              <div class="dnd-zone-target">Thả vào đây</div>
+            </div>
+            <div class="dnd-zone" data-correct="overlap">
+              <p class="dnd-zone-label"><strong>Chuyên biệt hóa giao nhau (<span class="term" data-definition="Overlapping (giao nhau): một thực thể của lớp cha được thuộc nhiều lớp con cùng lúc. Ký hiệu là chữ o trong vòng tròn.">overlapping</span>)</strong>. Ví dụ trong U0: USER_ACCOUNT với ba lớp con</p>
+              <div class="dnd-zone-target">Thả vào đây</div>
+            </div>
+          </div>
+          <div style="display: flex; gap: var(--space-3); margin-top: var(--space-6);">
+            <button class="btn btn-primary" onclick="checkDnD('dnd-m3')">Kiểm tra</button>
+            <button class="btn" onclick="resetDnD('dnd-m3')">Làm lại</button>
+          </div>
+        </div>
+
+        <p>Ba ký hiệu ít gặp hơn, nhưng thầy vẫn có thể chỉ vào:</p>
+        <div style="overflow-x: auto; margin: var(--space-6) 0;">
+          <table style="width: 100%; border-collapse: collapse; font-size: var(--text-sm); background: var(--color-surface); overflow-wrap: anywhere;">
+            <thead>
+              <tr>
+                <th style="text-align: left; padding: 10px 12px; border: 1px solid var(--color-border); background: var(--color-bg-warm);">Ký hiệu</th>
+                <th style="text-align: left; padding: 10px 12px; border: 1px solid var(--color-border); background: var(--color-bg-warm);">Nghĩa</th>
+                <th style="text-align: left; padding: 10px 12px; border: 1px solid var(--color-border); background: var(--color-bg-warm);">Trong U0 và nguồn</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="padding: 10px 12px; border: 1px solid var(--color-border); vertical-align: top;">Tên gạch chân liền</td>
+                <td style="padding: 10px 12px; border: 1px solid var(--color-border); vertical-align: top;">Khóa</td>
+                <td style="padding: 10px 12px; border: 1px solid var(--color-border); vertical-align: top;">Email của USER_ACCOUNT cũng gạch chân liền vì là <span class="term" data-definition="Secondary key (khóa thứ hai): một thuộc tính khác cũng phân biệt được từng thực thể, ngoài khóa đã chọn. Trên EERD nó vẫn gạch chân liền.">khóa thứ hai</span>, như thực thể CAR có hai khóa ở slide 2A trang 27 và 29.</td>
+              </tr>
+              <tr>
+                <td style="padding: 10px 12px; border: 1px solid var(--color-border); vertical-align: top;">Nửa vòng tròn nằm trên cạnh từ vòng tròn tới lớp con</td>
+                <td style="padding: 10px 12px; border: 1px solid var(--color-border); vertical-align: top;"><span class="term" data-definition="Subset symbol (ký hiệu tập con): nửa vòng tròn đặt trên cạnh nối tới lớp con, cho biết lớp con là tập con của lớp cha.">Ký hiệu tập con</span>, miệng mở về phía lớp cha</td>
+                <td style="padding: 10px 12px; border: 1px solid var(--color-border); vertical-align: top;">Ba cạnh tới LEARNER, INSTRUCTOR, ADMINISTRATOR. Nguồn: slide 2B trang 8, 32, 36.</td>
+              </tr>
+              <tr>
+                <td style="padding: 10px 12px; border: 1px solid var(--color-border); vertical-align: top;">Ellipse nối thẳng vào hình thoi</td>
+                <td style="padding: 10px 12px; border: 1px solid var(--color-border); vertical-align: top;">Thuộc tính của quan hệ</td>
+                <td style="padding: 10px 12px; border: 1px solid var(--color-border); vertical-align: top;">Như Hours của WORKS_ON ở slide 2A trang 15. Trong U0 là IsPrimary của TAGGED_WITH (xem cuối module).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- MÀN 3: CHỈ CHO THẦY -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Chỉ cho thầy: thành phần nào nằm ở đâu</h2>
+        <p>Đề bắt EERD phải có đủ một danh sách thành phần. Học thuộc vị trí của từng cái, để khi thầy hỏi "chỉ cho tôi quan hệ đệ quy" thì tay bạn đặt đúng chỗ ngay.</p>
+
+        <div class="pattern-cards">
+          <div class="pattern-card" style="border-top-color: var(--color-actor-1)">
+            <h4 class="pattern-title">19 thực thể</h4>
+            <p class="pattern-desc">12 thực thể mạnh, 3 lớp con của USER_ACCOUNT, 4 thực thể yếu</p>
+          </div>
+          <div class="pattern-card" style="border-top-color: var(--color-actor-2)">
+            <h4 class="pattern-title">25 quan hệ</h4>
+            <p class="pattern-desc">20 quan hệ 1:N, 4 quan hệ N:M, 1 quan hệ 1:1, cộng một chuyên biệt hóa</p>
+          </div>
+          <div class="pattern-card" style="border-top-color: var(--color-actor-3)">
+            <h4 class="pattern-title">102 thuộc tính</h4>
+            <p class="pattern-desc">2 đa trị, 5 dẫn xuất, 1 phức hợp</p>
+          </div>
+        </div>
+
+        <div style="overflow-x: auto; margin: var(--space-6) 0;">
+          <table style="width: 100%; border-collapse: collapse; font-size: var(--text-sm); background: var(--color-surface); overflow-wrap: anywhere;">
+            <thead>
+              <tr>
+                <th style="text-align: left; padding: 10px 12px; border: 1px solid var(--color-border); background: var(--color-bg-warm);">Thành phần đề bắt</th>
+                <th style="text-align: left; padding: 10px 12px; border: 1px solid var(--color-border); background: var(--color-bg-warm);">Ở đâu trong U0</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="padding: 10px 12px; border: 1px solid var(--color-border); vertical-align: top;">Thực thể thường</td>
+                <td style="padding: 10px 12px; border: 1px solid var(--color-border); vertical-align: top;">12 thực thể mạnh, ví dụ COURSE, ENROLLMENT</td>
+              </tr>
+              <tr>
+                <td style="padding: 10px 12px; border: 1px solid var(--color-border); vertical-align: top;">Thực thể yếu</td>
+                <td style="padding: 10px 12px; border: 1px solid var(--color-border); vertical-align: top;">MODULE, QUIZ_QUESTION, ANSWER_OPTION, QUESTION_REPLY</td>
+              </tr>
+              <tr>
+                <td style="padding: 10px 12px; border: 1px solid var(--color-border); vertical-align: top;"><span class="term" data-definition="Superclass (lớp cha) là tập thực thể chung; subclass (lớp con) là tập con của nó, thừa hưởng mọi thuộc tính của lớp cha và có thêm phần riêng.">Lớp cha, lớp con</span></td>
+                <td style="padding: 10px 12px; border: 1px solid var(--color-border); vertical-align: top;">USER_ACCOUNT; LEARNER, INSTRUCTOR, ADMINISTRATOR (giao nhau, toàn phần)</td>
+              </tr>
+              <tr>
+                <td style="padding: 10px 12px; border: 1px solid var(--color-border); vertical-align: top;">Thuộc tính đơn trị</td>
+                <td style="padding: 10px 12px; border: 1px solid var(--color-border); vertical-align: top;">Ví dụ COURSE.Title</td>
+              </tr>
+              <tr>
+                <td style="padding: 10px 12px; border: 1px solid var(--color-border); vertical-align: top;">Thuộc tính đa trị</td>
+                <td style="padding: 10px 12px; border: 1px solid var(--color-border); vertical-align: top;">COURSE.LearningOutcome, COURSE.Requirement</td>
+              </tr>
+              <tr>
+                <td style="padding: 10px 12px; border: 1px solid var(--color-border); vertical-align: top;">Thuộc tính dẫn xuất</td>
+                <td style="padding: 10px 12px; border: 1px solid var(--color-border); vertical-align: top;">USER_ACCOUNT.Age, COURSE.AverageRating, ENROLLMENT.ProgressPercentage, QUIZ_ATTEMPT.Score, QUIZ_ATTEMPT.Passed</td>
+              </tr>
+              <tr>
+                <td style="padding: 10px 12px; border: 1px solid var(--color-border); vertical-align: top;">Thuộc tính phức hợp</td>
+                <td style="padding: 10px 12px; border: 1px solid var(--color-border); vertical-align: top;">USER_ACCOUNT.FullName (FirstName, LastName)</td>
+              </tr>
+              <tr>
+                <td style="padding: 10px 12px; border: 1px solid var(--color-border); vertical-align: top;">Quan hệ 1:1</td>
+                <td style="padding: 10px 12px; border: 1px solid var(--color-border); vertical-align: top;">RATES (ENROLLMENT với COURSE_REVIEW)</td>
+              </tr>
+              <tr>
+                <td style="padding: 10px 12px; border: 1px solid var(--color-border); vertical-align: top;">Quan hệ 1:N</td>
+                <td style="padding: 10px 12px; border: 1px solid var(--color-border); vertical-align: top;">20 quan hệ, ví dụ CLASSIFIES, HAS_LESSON</td>
+              </tr>
+              <tr>
+                <td style="padding: 10px 12px; border: 1px solid var(--color-border); vertical-align: top;">Quan hệ N:M</td>
+                <td style="padding: 10px 12px; border: 1px solid var(--color-border); vertical-align: top;">TAGGED_WITH, TEACHES, LESSON_PROGRESS, SELECTS</td>
+              </tr>
+              <tr>
+                <td style="padding: 10px 12px; border: 1px solid var(--color-border); vertical-align: top;">Quan hệ định danh</td>
+                <td style="padding: 10px 12px; border: 1px solid var(--color-border); vertical-align: top;">HAS_MODULE, HAS_QUESTION, HAS_OPTION, HAS_REPLY</td>
+              </tr>
+              <tr>
+                <td style="padding: 10px 12px; border: 1px solid var(--color-border); vertical-align: top;"><span class="term" data-definition="Recursive relationship (quan hệ đệ quy): quan hệ mà cả hai phía là cùng một tập thực thể, ví dụ category cha với category con.">Quan hệ đệ quy</span></td>
+                <td style="padding: 10px 12px; border: 1px solid var(--color-border); vertical-align: top;">HAS_SUBCATEGORY, <span class="term" data-definition="Role name (tên vai trò): nhãn ghi trên mỗi cạnh của quan hệ, cho biết thực thể đóng vai gì ở phía đó. Bắt buộc với quan hệ đệ quy.">vai trò</span> ParentCategory và Subcategory</td>
+              </tr>
+              <tr>
+                <td style="padding: 10px 12px; border: 1px solid var(--color-border); vertical-align: top;">Tùy chọn (<span class="term" data-definition="Union type (còn gọi là category): một lớp con có nhiều lớp cha khác loại. Đề không bắt buộc có.">union type</span>, <span class="term" data-definition="Quan hệ bậc ba (ternary relationship): quan hệ nối ba tập thực thể cùng lúc. Đề không bắt buộc có.">quan hệ bậc ba</span>, thuộc tính phức tạp)</td>
+                <td style="padding: 10px 12px; border: 1px solid var(--color-border); vertical-align: top;">Không có; đề cho phép không có</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout-info">
+          <div class="callout-icon">i</div>
+          <div class="callout-content">
+            <strong class="callout-title">25 quan hệ, 25 tên động từ khác nhau</strong>
+            <p>Bài mẫu Shopee dùng tên "Has" cho tám quan hệ khác nhau, nên lúc thuyết trình không gọi tên được từng quan hệ. Ở U0, nói "HAS_LESSON" hay "CLASSIFIES" là thầy biết ngay bạn đang chỉ vào đâu.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- MÀN 4: TOÀN PHẦN HAY BÁN PHẦN -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Toàn phần hay bán phần: một quy tắc cho mọi chỗ</h2>
+        <p>Thầy có thể chỉ vào bất kỳ cạnh nào và hỏi: "sao chỗ này hai nét, chỗ kia một nét?" Nhóm đã chốt một quy tắc duy nhất ở <span class="term" data-definition="Một mốc duyệt trong kế hoạch làm bài của nhóm. Tại đây nhóm chốt các quy tắc thiết kế để mọi người vẽ theo cùng một chuẩn.">cổng duyệt G0</span>, áp cho cả <span class="term" data-definition="Total participation (tham gia toàn phần, hai nét) và partial participation (tham gia bán phần, một nét): bán phần nghĩa là có thực thể được phép không tham gia quan hệ.">toàn phần và bán phần</span>.</p>
+
+        <div class="scenario-context" style="margin: var(--space-6) 0;">
+          <span class="scenario-label">Quy tắc G0</span>
+          <p style="margin: 0; font-size: var(--text-lg);"><strong>Phía nào bắt buộc ngay lúc tạo thì toàn phần, còn lại bán phần.</strong></p>
+        </div>
+
+        <div class="pattern-cards">
+          <div class="pattern-card" style="border-top-color: var(--color-actor-2)">
+            <span style="display: inline-block; padding: 2px 10px; border-radius: var(--radius-full); font-size: var(--text-xs); font-weight: 700; background: var(--color-info-light); color: var(--color-info);">Toàn phần</span>
+            <h4 class="pattern-title" style="margin-top: var(--space-2);">COURSE trong CLASSIFIES</h4>
+            <p class="pattern-desc"><em>Thầy: Khóa học không có category được không?</em></p>
+            <p class="pattern-desc">Tạo khóa là phải chọn category; khi mapping, CategoryID là <span class="term" data-definition="NOT NULL: ràng buộc cột không được để trống. Đây là cách tham gia toàn phần hiện ra trong lược đồ.">NOT NULL</span>.</p>
+          </div>
+          <div class="pattern-card" style="border-top-color: var(--color-actor-4)">
+            <span style="display: inline-block; padding: 2px 10px; border-radius: var(--radius-full); font-size: var(--text-xs); font-weight: 700; border: 1px solid var(--color-actor-4); color: var(--color-text);">Bán phần</span>
+            <h4 class="pattern-title" style="margin-top: var(--space-2);">COURSE trong HAS_MODULE</h4>
+            <p class="pattern-desc"><em>Thầy: Sao phía COURSE chỉ một nét?</em></p>
+            <p class="pattern-desc">Khóa ở trạng thái <span class="term" data-definition="Draft: trạng thái nháp của khóa học, giảng viên đang soạn, chưa gửi duyệt.">Draft</span> có thể chưa có module nào.</p>
+          </div>
+          <div class="pattern-card" style="border-top-color: var(--color-actor-2)">
+            <span style="display: inline-block; padding: 2px 10px; border-radius: var(--radius-full); font-size: var(--text-xs); font-weight: 700; background: var(--color-info-light); color: var(--color-info);">Toàn phần</span>
+            <h4 class="pattern-title" style="margin-top: var(--space-2);">COURSE trong TEACHES</h4>
+            <p class="pattern-desc"><em>Thầy: Có khóa nào không có giảng viên không?</em></p>
+            <p class="pattern-desc">Khóa tạo ra là có ngay giảng viên chủ.</p>
+          </div>
+          <div class="pattern-card" style="border-top-color: var(--color-actor-4)">
+            <span style="display: inline-block; padding: 2px 10px; border-radius: var(--radius-full); font-size: var(--text-xs); font-weight: 700; border: 1px solid var(--color-actor-4); color: var(--color-text);">Bán phần</span>
+            <h4 class="pattern-title" style="margin-top: var(--space-2);">QUIZ_QUESTION trong HAS_OPTION</h4>
+            <p class="pattern-desc"><em>Thầy: Câu hỏi không có lựa chọn thì làm sao trả lời?</em></p>
+            <p class="pattern-desc">Câu hỏi mới tạo có thể chưa có lựa chọn.</p>
+          </div>
+          <div class="pattern-card" style="border-top-color: var(--color-actor-4)">
+            <span style="display: inline-block; padding: 2px 10px; border-radius: var(--radius-full); font-size: var(--text-xs); font-weight: 700; border: 1px solid var(--color-actor-4); color: var(--color-text);">Bán phần</span>
+            <h4 class="pattern-title" style="margin-top: var(--space-2);">INSTRUCTOR_APPLICATION trong DECIDES</h4>
+            <p class="pattern-desc"><em>Thầy: Đơn nào cũng phải có admin quyết định chứ?</em></p>
+            <p class="pattern-desc">Đơn đang <span class="term" data-definition="Pending: trạng thái chờ của đơn xin làm giảng viên. Đơn đã nộp nhưng chưa có admin quyết định.">Pending</span> chưa có admin quyết định; DeciderID được NULL.</p>
+          </div>
+          <div class="pattern-card" style="border-top-color: var(--color-actor-2)">
+            <span style="display: inline-block; padding: 2px 10px; border-radius: var(--radius-full); font-size: var(--text-xs); font-weight: 700; background: var(--color-info-light); color: var(--color-info);">Toàn phần</span>
+            <h4 class="pattern-title" style="margin-top: var(--space-2);">INSTRUCTOR_APPLICATION trong SUBMITS</h4>
+            <p class="pattern-desc"><em>Thầy: Có đơn nào không có người nộp không?</em></p>
+            <p class="pattern-desc">Đơn nào cũng có người nộp.</p>
+          </div>
+          <div class="pattern-card" style="border-top-color: var(--color-actor-4)">
+            <span style="display: inline-block; padding: 2px 10px; border-radius: var(--radius-full); font-size: var(--text-xs); font-weight: 700; border: 1px solid var(--color-actor-4); color: var(--color-text);">Bán phần</span>
+            <h4 class="pattern-title" style="margin-top: var(--space-2);">ENROLLMENT trong RATES</h4>
+            <p class="pattern-desc"><em>Thầy: Ghi danh rồi thì bắt buộc phải đánh giá à?</em></p>
+            <p class="pattern-desc">Ghi danh chưa chắc có đánh giá. Phía COURSE_REVIEW thì toàn phần.</p>
+          </div>
+          <div class="pattern-card" style="border-top-color: var(--color-actor-4)">
+            <span style="display: inline-block; padding: 2px 10px; border-radius: var(--radius-full); font-size: var(--text-xs); font-weight: 700; border: 1px solid var(--color-actor-4); color: var(--color-text);">Bán phần</span>
+            <h4 class="pattern-title" style="margin-top: var(--space-2);">CATEGORY ở cả hai phía HAS_SUBCATEGORY</h4>
+            <p class="pattern-desc"><em>Thầy: Sao cả hai cạnh đều một nét?</em></p>
+            <p class="pattern-desc">Category gốc không có cha, category lá không có con.</p>
+          </div>
+        </div>
+
+        <p>Quy tắc này không chỉ nằm trên hình. Nó được ghi thành cột trong <span class="term" data-definition="Từ điển dữ liệu (data dictionary): tài liệu của nhóm ghi từng thực thể, thuộc tính, quan hệ cùng cách mapping. File design/data-dictionary.md.">từ điển dữ liệu</span>, cùng với <span class="term" data-definition="Cardinality ratio (tỉ số lực lượng): số thực thể tối đa mỗi phía được tham gia một quan hệ, viết là 1:1, 1:N hoặc N:M.">tỉ số</span> và cách mapping của từng quan hệ.</p>
+
+        <div class="translation-block animate-in">
+          <div class="translation-code">
+            <span class="translation-label">TỪ ĐIỂN</span>
+            <pre><code><span class="code-line"><span class="code-property">| # | Relationship | Side A | Side B | Ratio | Participation A | Participation B | Identifying | Attributes | Mapping | Note |</span></span><span class="code-line">| <span class="code-number">4</span> | <span class="code-function">CLASSIFIES</span> | CATEGORY | COURSE | 1:N | partial | <span class="code-keyword">total</span> | no | | <span class="code-string">FK CategoryID in COURSE, NOT NULL</span> | |</span><span class="code-line">| <span class="code-number">7</span> | <span class="code-function">HAS_MODULE</span> | COURSE | MODULE | 1:N | partial | total | <span class="code-keyword">yes</span> | | <span class="code-string">CourseID becomes part of the MODULE key (CourseID, ModuleNo)</span> | <span class="code-comment">Khóa Draft có thể chưa có module</span> |</span><span class="code-line">| <span class="code-number">25</span> | <span class="code-function">RATES</span> | ENROLLMENT | COURSE_REVIEW | 1:1 | partial | <span class="code-keyword">total</span> | no | | <span class="code-string">FK EnrollmentID in COURSE_REVIEW, UNIQUE, NOT NULL</span> | <span class="code-comment">Mỗi lần ghi danh có tối đa một đánh giá</span> |</span></code></pre>
+          </div>
+          <div class="translation-english">
+            <span class="translation-label">NÓI CHO DỄ HIỂU</span>
+            <div class="translation-lines">
+              <p class="tl">Dòng tiêu đề cho thấy mỗi quan hệ được chốt đủ hai phía tham gia và cách mapping ngay trong từ điển.</p>
+              <p class="tl">CLASSIFIES là 1:N, phía COURSE toàn phần, nên <span class="term" data-definition="Foreign key (khóa ngoại): cột trỏ tới khóa của bảng khác, giữ liên kết giữa hai bảng.">khóa ngoại</span> CategoryID trong COURSE phải NOT NULL.</p>
+              <p class="tl">HAS_MODULE là quan hệ định danh (yes): CourseID thành một phần khóa của MODULE. Phía COURSE bán phần vì khóa Draft chưa có module.</p>
+              <p class="tl">RATES là quan hệ 1:1 duy nhất. Phía COURSE_REVIEW toàn phần nên khóa ngoại nằm bên COURSE_REVIEW, và phải <span class="term" data-definition="UNIQUE: ràng buộc không cho hai dòng trùng giá trị ở cột đó. Đặt trên khóa ngoại thì phía bên kia chỉ được nối tối đa một lần.">UNIQUE</span> để giữ tỉ số 1:1.</p>
+            </div>
+          </div>
+        </div>
+        <p style="font-size: var(--text-sm); color: var(--color-text-secondary);">Nguồn: bảng quan hệ trong design/data-dictionary.md, dòng 338, 343, 346 và 364.</p>
+      </section>
+
+      <!-- MÀN 5: BA CHỖ THẦY HAY SOI -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Ba chỗ thầy hay soi</h2>
+        <p>Ba chỗ dưới đây là nơi bài mẫu từng sơ hở hoặc nơi đề bắt buộc. Nhìn hình phác, rồi tập nói câu giải thích thành lời.</p>
+
+        <div style="display: flex; flex-direction: column; gap: var(--space-6); margin: var(--space-6) 0;">
+
+          <div class="pattern-card" style="border-top-color: var(--color-actor-1)">
+            <div class="pattern-icon" style="background: var(--color-actor-1); color: #fff; font-weight: 700;">1</div>
+            <h4 class="pattern-title">Quan hệ đệ quy HAS_SUBCATEGORY</h4>
+            <svg viewBox="0 0 520 185" style="width: 100%; max-width: 520px; display: block; margin: var(--space-4) auto;" role="img" aria-label="CATEGORY nối hai cạnh tới hình thoi HAS_SUBCATEGORY, cạnh trên ghi ParentCategory và 1, cạnh dưới ghi Subcategory và N">
+              <polyline points="95,70 95,25 400,25 400,50" style="fill: none; stroke: #2C2A28; stroke-width: 1.5;"/>
+              <polyline points="95,110 95,160 400,160 400,130" style="fill: none; stroke: #2C2A28; stroke-width: 1.5;"/>
+              <rect x="20" y="70" width="150" height="40" style="fill: #fff; stroke: #2C2A28; stroke-width: 1.5;"/>
+              <text x="95" y="95" text-anchor="middle" style="font-size: 13px; font-weight: 600; fill: #2C2A28;">CATEGORY</text>
+              <polygon points="300,90 400,50 500,90 400,130" style="fill: #fff; stroke: #2C2A28; stroke-width: 1.5;"/>
+              <text x="400" y="94" text-anchor="middle" style="font-size: 12px; fill: #2C2A28;">HAS_SUBCATEGORY</text>
+              <text x="240" y="18" text-anchor="middle" style="font-size: 12px; font-style: italic; fill: #D94F30;">ParentCategory</text>
+              <text x="412" y="44" style="font-size: 13px; font-weight: 700; fill: #2C2A28;">1</text>
+              <text x="240" y="178" text-anchor="middle" style="font-size: 12px; font-style: italic; fill: #D94F30;">Subcategory</text>
+              <text x="412" y="148" style="font-size: 13px; font-weight: 700; fill: #2C2A28;">N</text>
+            </svg>
+            <p class="pattern-desc">Một hình thoi, hai cạnh từ CATEGORY tới hai góc hình thoi. Mỗi cạnh ghi tên vai trò: ParentCategory (phía 1) và Subcategory (phía N), như SUPERVISION ở slide 2A trang 15.</p>
+            <p class="pattern-desc" style="margin-top: var(--space-3);">Bài mẫu Shopee thiếu tên vai trò ở quan hệ "Is parent category of", trong khi tài liệu ôn tập của môn ghi rõ quan hệ đệ quy phải có tên vai trò. Tên vai trò còn là căn cứ đặt tên khóa ngoại ParentCategoryID khi mapping.</p>
+          </div>
+
+          <div class="pattern-card" style="border-top-color: var(--color-actor-3)">
+            <div class="pattern-icon" style="background: var(--color-actor-3); color: #fff; font-weight: 700;">2</div>
+            <h4 class="pattern-title">Chuyên biệt hóa của USER_ACCOUNT</h4>
+            <svg viewBox="0 0 600 240" style="width: 100%; max-width: 600px; display: block; margin: var(--space-4) auto;" role="img" aria-label="USER_ACCOUNT nối hai nét tới vòng tròn chữ o, từ vòng tròn ba cạnh có ký hiệu tập con tới LEARNER, INSTRUCTOR, ADMINISTRATOR">
+              <rect x="225" y="10" width="150" height="40" style="fill: #fff; stroke: #2C2A28; stroke-width: 1.5;"/>
+              <text x="300" y="35" text-anchor="middle" style="font-size: 13px; font-weight: 600; fill: #2C2A28;">USER_ACCOUNT</text>
+              <line x1="296" y1="50" x2="296" y2="97" style="stroke: #2C2A28; stroke-width: 1.5;"/>
+              <line x1="304" y1="50" x2="304" y2="97" style="stroke: #2C2A28; stroke-width: 1.5;"/>
+              <text x="314" y="78" style="font-size: 11px; font-style: italic; fill: #D94F30;">hai nét: total</text>
+              <line x1="300" y1="110" x2="120" y2="190" style="stroke: #2C2A28; stroke-width: 1.5;"/>
+              <line x1="300" y1="110" x2="300" y2="190" style="stroke: #2C2A28; stroke-width: 1.5;"/>
+              <line x1="300" y1="110" x2="480" y2="190" style="stroke: #2C2A28; stroke-width: 1.5;"/>
+              <path d="M -4 -7 A 7 7 0 0 1 -4 7" transform="translate(210,150) rotate(156.04)" style="fill: none; stroke: #2C2A28; stroke-width: 1.5;"/>
+              <path d="M -4 -7 A 7 7 0 0 1 -4 7" transform="translate(300,150) rotate(90)" style="fill: none; stroke: #2C2A28; stroke-width: 1.5;"/>
+              <path d="M -4 -7 A 7 7 0 0 1 -4 7" transform="translate(390,150) rotate(23.96)" style="fill: none; stroke: #2C2A28; stroke-width: 1.5;"/>
+              <circle cx="300" cy="110" r="14" style="fill: #fff; stroke: #2C2A28; stroke-width: 1.5;"/>
+              <text x="300" y="115" text-anchor="middle" style="font-size: 14px; font-weight: 700; fill: #2C2A28;">o</text>
+              <text x="322" y="114" style="font-size: 11px; font-style: italic; fill: #D94F30;">overlapping</text>
+              <rect x="40" y="190" width="160" height="40" style="fill: #fff; stroke: #2C2A28; stroke-width: 1.5;"/>
+              <text x="120" y="215" text-anchor="middle" style="font-size: 13px; font-weight: 600; fill: #2C2A28;">LEARNER</text>
+              <rect x="220" y="190" width="160" height="40" style="fill: #fff; stroke: #2C2A28; stroke-width: 1.5;"/>
+              <text x="300" y="215" text-anchor="middle" style="font-size: 13px; font-weight: 600; fill: #2C2A28;">INSTRUCTOR</text>
+              <rect x="400" y="190" width="160" height="40" style="fill: #fff; stroke: #2C2A28; stroke-width: 1.5;"/>
+              <text x="480" y="215" text-anchor="middle" style="font-size: 13px; font-weight: 600; fill: #2C2A28;">ADMINISTRATOR</text>
+            </svg>
+            <p class="pattern-desc">Vòng tròn chữ o là overlapping. Hai nét từ USER_ACCOUNT tới vòng tròn là total. Ký hiệu tập con nằm trên ba cạnh tới LEARNER, INSTRUCTOR, ADMINISTRATOR. Cả cấu trúc này là một <span class="term" data-definition="Specialization (chuyên biệt hóa): chia lớp cha thành các lớp con theo vai trò, mỗi lớp con có thuộc tính hoặc quan hệ riêng.">specialization</span>.</p>
+            <div class="scenario-context" style="margin: var(--space-4) 0 0;">
+              <span class="scenario-label">Câu phải nói được</span>
+              <p style="margin: 0;">"Một tài khoản có thể vừa là learner vừa là instructor, và tài khoản nào cũng có ít nhất một vai."</p>
+            </div>
+          </div>
+
+          <div class="pattern-card" style="border-top-color: var(--color-actor-5)">
+            <div class="pattern-icon" style="background: var(--color-actor-5); color: #fff; font-weight: 700;">3</div>
+            <h4 class="pattern-title">RATES, quan hệ 1:1 duy nhất</h4>
+            <svg viewBox="0 0 600 90" style="width: 100%; max-width: 600px; display: block; margin: var(--space-4) auto;" role="img" aria-label="ENROLLMENT nối một nét có chữ 1 tới hình thoi RATES, RATES nối hai nét có chữ 1 tới COURSE_REVIEW">
+              <line x1="160" y1="45" x2="240" y2="45" style="stroke: #2C2A28; stroke-width: 1.5;"/>
+              <line x1="360" y1="41" x2="430" y2="41" style="stroke: #2C2A28; stroke-width: 1.5;"/>
+              <line x1="360" y1="49" x2="430" y2="49" style="stroke: #2C2A28; stroke-width: 1.5;"/>
+              <rect x="10" y="25" width="150" height="40" style="fill: #fff; stroke: #2C2A28; stroke-width: 1.5;"/>
+              <text x="85" y="50" text-anchor="middle" style="font-size: 13px; font-weight: 600; fill: #2C2A28;">ENROLLMENT</text>
+              <polygon points="240,45 300,15 360,45 300,75" style="fill: #fff; stroke: #2C2A28; stroke-width: 1.5;"/>
+              <text x="300" y="49" text-anchor="middle" style="font-size: 12px; fill: #2C2A28;">RATES</text>
+              <text x="200" y="36" text-anchor="middle" style="font-size: 13px; font-weight: 700; fill: #D94F30;">1</text>
+              <text x="395" y="33" text-anchor="middle" style="font-size: 13px; font-weight: 700; fill: #D94F30;">1</text>
+              <rect x="430" y="25" width="160" height="40" style="fill: #fff; stroke: #2C2A28; stroke-width: 1.5;"/>
+              <text x="510" y="50" text-anchor="middle" style="font-size: 13px; font-weight: 600; fill: #2C2A28;">COURSE_REVIEW</text>
+            </svg>
+            <p class="pattern-desc">Chữ 1 ở cả hai cạnh. Đề bắt có quan hệ 1:1, và RATES có nghĩa nghiệp vụ thật: mỗi lần ghi danh tối đa một đánh giá. Đây không phải 1:1 gượng ép.</p>
+          </div>
+        </div>
+
+        <div class="callout callout-accent">
+          <div class="callout-icon">!</div>
+          <div class="callout-content">
+            <strong class="callout-title">Thuộc tính thuộc về cặp, nên quan hệ phải ở lại</strong>
+            <p>TAGGED_WITH mang IsPrimary; TEACHES mang AssignedAt, IsOwner, IsVisible; LESSON_PROGRESS mang CompletionStatus, LastPositionSeconds, CompletedAt. Ba quan hệ N:M này không thể thay bằng khóa ngoại, vì thuộc tính thuộc về CẶP chứ không thuộc về một phía.</p>
+          </div>
+        </div>
+
+        <div class="icon-rows">
+          <div class="icon-row">
+            <div class="icon-circle" style="background: var(--color-bg-warm); color: var(--color-text); font-weight: 700;">?</div>
+            <div>
+              <strong>Còn ký hiệu (min, max) thì sao?</strong>
+              <p>Slide 2A trang 63 và 64 có <span class="term" data-definition="Ký hiệu (min, max): ghi trên mỗi cạnh số lần tối thiểu và tối đa một thực thể tham gia quan hệ, ví dụ (1, 5).">ký hiệu (min, max)</span> cho số lần tham gia. U0 dùng ký hiệu tỉ số cộng tham gia, nhưng vì (min, max) tồn tại, các giới hạn như "tối đa 5 lựa chọn mỗi câu hỏi" bị coi là vẽ được trên EERD. Module 4 sẽ quay lại điểm này.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- QUIZ -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Thầy chỉ vào hình, bạn trả lời</h2>
+        <p>Bốn tình huống dưới đây lấy đúng kiểu thầy hay hỏi: chỉ vào một ký hiệu và hỏi nó đi đâu, vì sao như vậy.</p>
+
+        <div class="quiz-container" id="quiz-m3">
+          <div class="quiz-question-block"
+               data-correct="b"
+               data-explanation-right="CLASSIFIES là 1:N nên khóa ngoại đặt ở phía N là COURSE. Hai nét (toàn phần) đi vào lược đồ thành NOT NULL trên CategoryID."
+               data-explanation-wrong="Chỉ quan hệ N:M mới sinh bảng riêng. UNIQUE cũng sai vì nhiều khóa học dùng chung một category. Hai nét là toàn phần, nên khi mapping thành NOT NULL trên khóa ngoại CategoryID của COURSE.">
+            <h3 class="quiz-question">Thầy chỉ vào hai nét giữa COURSE và CLASSIFIES: "Hai nét này đi vào lược đồ thành cái gì?"</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Một bảng CLASSIFIES riêng</span>
+              </button>
+              <button class="quiz-option" data-value="b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Cột CategoryID trong COURSE là khóa ngoại NOT NULL</span>
+              </button>
+              <button class="quiz-option" data-value="c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>CategoryID UNIQUE</span>
+              </button>
+              <button class="quiz-option" data-value="d" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Không thành gì, chỉ là ghi chú</span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <div class="quiz-question-block"
+               data-correct="c"
+               data-explanation-right="Quy tắc G0: chỉ phía bắt buộc ngay lúc tạo mới là toàn phần. Điều kiện tối thiểu là ràng buộc 6 của 1.3 (ít nhất 5 bài giảng, 15 phút video, 4 learning outcome), kiểm khi gửi duyệt."
+               data-explanation-wrong="Không phải vẽ nhầm. MODULE là thực thể yếu chỉ giải thích phía MODULE, còn COURSE không phải lớp cha. Khóa Draft được phép chưa có module; điều kiện tối thiểu là ràng buộc 6 của 1.3, chỉ kiểm khi gửi duyệt.">
+            <h3 class="quiz-question">Thầy hỏi: "Sao phía COURSE trong HAS_MODULE chỉ một nét? Khóa học không có module thì học gì?"</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Vẽ nhầm, đáng lẽ phải hai nét</span>
+              </button>
+              <button class="quiz-option" data-value="b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Vì MODULE là thực thể yếu</span>
+              </button>
+              <button class="quiz-option" data-value="c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Khóa ở Draft có thể chưa có module; điều kiện tối thiểu chỉ kiểm khi gửi duyệt</span>
+              </button>
+              <button class="quiz-option" data-value="d" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Vì COURSE là lớp cha</span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <div class="quiz-question-block"
+               data-correct="a"
+               data-explanation-right="Hai cạnh cùng chạm CATEGORY, chỉ tên vai trò cho biết cạnh nào là phía cha. Tên vai trò cũng là nguồn của tên cột ParentCategoryID khi mapping."
+               data-explanation-wrong="Tỉ số 1:N vẫn còn, nhưng không biết phía 1 nằm ở cạnh nào vì cả hai cạnh cùng chạm CATEGORY. Bỏ tên vai trò không đổi tỉ số hay loại thực thể; nó làm mất nghĩa cha con và căn cứ đặt tên ParentCategoryID.">
+            <h3 class="quiz-question">Thầy che hai chữ ParentCategory và Subcategory rồi hỏi: "Bỏ hai chữ này thì sao?"</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Không phân biệt được nhánh nào là cha, nhánh nào là con, và mất căn cứ đặt tên khóa ngoại ParentCategoryID</span>
+              </button>
+              <button class="quiz-option" data-value="b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Không sao, tỉ số 1:N đủ rồi</span>
+              </button>
+              <button class="quiz-option" data-value="c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Thành quan hệ N:M</span>
+              </button>
+              <button class="quiz-option" data-value="d" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>CATEGORY thành thực thể yếu</span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <div class="quiz-question-block"
+               data-correct="d"
+               data-explanation-right="Hai nét từ USER_ACCOUNT tới vòng tròn là total: tài khoản nào cũng có ít nhất một vai. Overlapping chỉ nói một tài khoản được có nhiều vai cùng lúc."
+               data-explanation-wrong="Overlapping cho phép nhiều vai cùng lúc, không cho phép không có vai nào. Visitor không lưu trong CSDL nên không có dòng USER_ACCOUNT. Chính hai nét (total) bắt mọi tài khoản thuộc ít nhất một lớp con.">
+            <h3 class="quiz-question">Một tài khoản có trong USER_ACCOUNT nhưng không thuộc lớp con nào. Theo EERD, trạng thái này hợp lệ không?</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Hợp lệ vì overlapping</span>
+              </button>
+              <button class="quiz-option" data-value="b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Hợp lệ, đó là visitor</span>
+              </button>
+              <button class="quiz-option" data-value="c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Hợp lệ vì user defined</span>
+              </button>
+              <button class="quiz-option" data-value="d" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Không hợp lệ, vì chuyên biệt hóa là total (hai nét)</span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <button class="quiz-check-btn" onclick="checkQuiz('quiz-m3')">Kiểm tra</button>
+          <button class="quiz-reset-btn" onclick="resetQuiz('quiz-m3')">Làm lại</button>
+        </div>
+
+        <p style="margin-top: var(--space-10); font-size: var(--text-lg);"><strong>Hình đã nói được rất nhiều. Phần tiếp theo là những gì nó không nói được.</strong></p>
+      </section>
+
+    </div>
+  </div>
+</section>

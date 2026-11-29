@@ -3,8 +3,8 @@
 -- Run: python3 tools/chay_btl2.py dung
 SET QUOTED_IDENTIFIER ON; SET ANSI_NULLS ON;
 GO
--- Tables follow the order of docs/mapping/schema-check.sql, so every referenced table exists first.
--- Names, NULL rules and value sets come from docs/design/data-dictionary.md; types follow spec 5.1.
+-- Tables follow the order of btl1/mapping/schema-check.sql, so every referenced table exists first.
+-- Names, NULL rules and value sets come from design/data-dictionary.md; types follow spec 5.1.
 -- Changes from the BTL1 schema are those of spec 5.2: Score and Passed in QUIZ_ATTEMPT, and the
 -- composite key (AttemptID, QuizID) that SELECTS references to enforce R23.
 -- Foreign keys use NO ACTION on delete, except the four tables that depend only on COURSE

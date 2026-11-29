@@ -12,6 +12,5 @@ __pycache__/
 .cc-writes/
 .claude/settings.local.json
 
-# Video ôn tập 250 MB, quá lớn cho GitHub; bản gói ban-ghep thay bằng chính repo này
-outputs/knowledge-video/
-outputs/ban-ghep/
+# outputs/ chỉ có trên máy: video ôn tập BTL1 250 MB (quá lớn cho GitHub) và bản gói ban-ghep cũ
+outputs/

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Xuất hình lược đồ quan hệ docs/mapping/schema-u0.drawio ra các file dùng trong báo cáo.
+"""Xuất hình lược đồ quan hệ btl1/mapping/schema-u0.drawio ra các file dùng trong báo cáo.
 
 Cách chạy (sau python3 tools/ve_luoc_do.py):
     python3 tools/xuat_luoc_do.py
 
-File ra trong docs/mapping/export/ (chỉ chứa file sinh ra, không sửa tay):
+File ra trong btl1/mapping/export/ (chỉ chứa file sinh ra, không sửa tay):
     schema-u0.svg      hình vector, xuất thẳng từ draw.io
     schema-u0.pdf      hình vector, cắt sát nội dung
     schema-u0.png      ảnh 3x dựng lại từ bản PDF (draw.io xuất PNG khổ lớn bị cụt)
@@ -25,8 +25,8 @@ from ve_luoc_do import load_schema
 from xuat_eerd import drawio_export, fit
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / "docs/mapping/schema-u0.drawio"
-OUT = ROOT / "docs/mapping/export"
+SRC = ROOT / "btl1/mapping/schema-u0.drawio"
+OUT = ROOT / "btl1/mapping/export"
 A4P = fitz.paper_rect("a4")
 
 

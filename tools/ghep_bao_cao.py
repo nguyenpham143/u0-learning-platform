@@ -9,7 +9,7 @@ Thứ tự ghép theo đánh số của đề: bìa và Introduction (0-front-ma
 References (references.md). Các file nguồn giữ nguyên, script chỉ dời cấp tiêu đề và thêm
 khung ghi chú nháp tiếng Việt (class draft-note), nên sửa nội dung thì sửa file nguồn rồi chạy lại.
 
-File ra trong docs/report/draft/ (sinh ra, không sửa tay):
+File ra trong btl1/report/draft/ (sinh ra, không sửa tay):
     BTL1-Nhom5-draft.html   bản HTML, mở được bằng trình duyệt
     BTL1-Nhom5-draft.pdf    bản PDF A4 in bằng Chrome headless, mục lục có số trang, có bookmark
     BTL1-Nhom5-1-3-constraints.pdf, BTL1-Nhom5-part3-mapping.pdf  riêng 1.3 và Part 3, tách từ
@@ -38,17 +38,17 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from kiem_tra_nhat_quan import ACRONYMS, bare, load_dict, read_tables  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-REPORT = ROOT / "docs/report"
+REPORT = ROOT / "btl1/report"
 OUT = REPORT / "draft"
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-SQL = ROOT / "docs/mapping/schema-check.sql"
+SQL = ROOT / "btl1/mapping/schema-check.sql"
 EXTRACTS = {  # file tách riêng: (tiêu đề bắt đầu, tiêu đề ngay sau phần đó)
     "1-3-constraints": ("1.3 Semantic Constraints", "Part 2. EERD Design"),
     "part3-mapping": ("Part 3. Mapping to the Relational Schema", "References"),
 }
 NEW_FILES = [REPORT / "0-front-matter.md", REPORT / "1-1-reference-systems.md", REPORT / "2-eerd.md"]
 CITING_FILES = [REPORT / "1-1-reference-systems.md", REPORT / "1-2-proposed-system.md",
-                REPORT / "1-3-semantic-constraints.md", REPORT / "2-eerd.md", ROOT / "docs/mapping/mapping.md"]
+                REPORT / "1-3-semantic-constraints.md", REPORT / "2-eerd.md", ROOT / "btl1/mapping/mapping.md"]
 DRAFT_DATE = "9 October 2026"
 MM = 72 / 25.4
 SLOT_MARGIN = 12 * MM  # lề của trang hình, khớp @page landscape và figp trong CSS
@@ -60,16 +60,16 @@ NOTES = {
 <code>python3 tools/ghep_bao_cao.py</code> từ các file trong repo. Chữ tô vàng là chỗ còn trống.
 Khung xanh như khung này chỉ có trong bản nháp.</p>
 <table><tr><th>Phần</th><th>File nguồn</th><th>Tình trạng</th></tr>
-<tr><td>Bìa, Introduction</td><td>docs/report/0-front-matter.md</td><td>Nháp mới, thiếu MSSV, email, lớp, mã môn; bảng phân công chờ Q2</td></tr>
-<tr><td>1.1</td><td>docs/report/1-1-reference-systems.md</td><td>Xong bước 1 đến 4 của T3, chờ bước 5 (ảnh cần đăng nhập) và G3</td></tr>
-<tr><td>1.2.1, 1.2.2</td><td>docs/report/1-2-proposed-system.md</td><td>Hoàn chỉnh, chờ G2</td></tr>
-<tr><td>1.3</td><td>docs/report/1-3-semantic-constraints.md</td><td>Hoàn chỉnh, chờ G4</td></tr>
-<tr><td>Part 2 EERD</td><td>docs/report/2-eerd.md và hình đã qua G1</td><td>Hình đã chốt; phần chữ là nháp mới</td></tr>
-<tr><td>Part 3 Mapping</td><td>docs/mapping/mapping.md</td><td>Hoàn chỉnh, chờ G5</td></tr>
-<tr><td>References</td><td>docs/report/references.md</td><td>28 nguồn, đã bỏ Coursera và đánh lại số</td></tr>
+<tr><td>Bìa, Introduction</td><td>btl1/report/0-front-matter.md</td><td>Nháp mới, thiếu MSSV, email, lớp, mã môn; bảng phân công chờ Q2</td></tr>
+<tr><td>1.1</td><td>btl1/report/1-1-reference-systems.md</td><td>Xong bước 1 đến 4 của T3, chờ bước 5 (ảnh cần đăng nhập) và G3</td></tr>
+<tr><td>1.2.1, 1.2.2</td><td>btl1/report/1-2-proposed-system.md</td><td>Hoàn chỉnh, chờ G2</td></tr>
+<tr><td>1.3</td><td>btl1/report/1-3-semantic-constraints.md</td><td>Hoàn chỉnh, chờ G4</td></tr>
+<tr><td>Part 2 EERD</td><td>btl1/report/2-eerd.md và hình đã qua G1</td><td>Hình đã chốt; phần chữ là nháp mới</td></tr>
+<tr><td>Part 3 Mapping</td><td>btl1/mapping/mapping.md</td><td>Hoàn chỉnh, chờ G5</td></tr>
+<tr><td>References</td><td>btl1/report/references.md</td><td>28 nguồn, đã bỏ Coursera và đánh lại số</td></tr>
 </table>""",
     "1.1": """<p><b>Mục 1.1 đã xong bước 1 đến 4 của T3, chờ bước 5 và G3.</b> Nguồn là
-<code>docs/report/1-1-reference-systems.md</code>, thay cho Claude Doc. Bước 5 còn lại: các màn hình
+<code>btl1/report/1-1-reference-systems.md</code>, thay cho Claude Doc. Bước 5 còn lại: các màn hình
 chỉ chụp được khi đăng nhập (danh sách ở bước 5 của T3 trong kế hoạch). Bảng truy vết 1.1.3 được script
 soát với từ điển.</p>""",
     "tasks": """<p>Bảng phân công chờ chốt Q2. Cột Main tasks đang điền theo đề xuất của kế hoạch
@@ -310,8 +310,8 @@ def assemble():
         shift_headings((REPORT / "1-3-semantic-constraints.md").read_text(encoding="utf-8"), 1),
         figure_slots((REPORT / "2-eerd.md").read_text(encoding="utf-8"), REPORT, figures),
         figure_slots(re.sub(r"^# .*$", "# Part 3. Mapping to the Relational Schema",
-                            (ROOT / "docs/mapping/mapping.md").read_text(encoding="utf-8"), count=1, flags=re.M),
-                     ROOT / "docs/mapping", figures),
+                            (ROOT / "btl1/mapping/mapping.md").read_text(encoding="utf-8"), count=1, flags=re.M),
+                     ROOT / "btl1/mapping", figures),
         '<div class="refs" markdown="1">\n\n' + (REPORT / "references.md").read_text(encoding="utf-8") + "\n</div>",
     ]
     body = markdown.markdown("\n\n".join(parts), extensions=["tables", "md_in_html"])

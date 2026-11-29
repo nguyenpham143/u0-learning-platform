@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sinh hình lược đồ quan hệ docs/mapping/schema-u0.drawio từ docs/mapping/schema-check.sql.
+"""Sinh hình lược đồ quan hệ btl1/mapping/schema-u0.drawio từ btl1/mapping/schema-check.sql.
 
 Cách chạy:
     python3 tools/ve_luoc_do.py
@@ -24,8 +24,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SQL = ROOT / "docs/mapping/schema-check.sql"
-OUT = ROOT / "docs/mapping/schema-u0.drawio"
+SQL = ROOT / "btl1/mapping/schema-check.sql"
+OUT = ROOT / "btl1/mapping/schema-u0.drawio"
 
 # Mỗi dải là một hàng ngang gồm một hoặc vài bảng. Thứ tự: tài khoản, danh mục và khóa học,
 # nội dung khóa (MODULE, LESSON), học tập và tương tác, cuối cùng là quiz. Đặt cụm học tập

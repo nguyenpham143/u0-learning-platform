@@ -1,15 +1,15 @@
-"""Chuyển mục 1.1, 1.2.1, 1.2.2 (markdown trong docs/report) sang LaTeX cho dự án Overleaf của nhóm.
+"""Chuyển mục 1.1, 1.2.1, 1.2.2 (markdown trong btl1/report) sang LaTeX cho dự án Overleaf của nhóm.
 
 Chạy từ gốc repo:  python3 tools/xuat_latex.py
-Kết quả nằm ở docs/report/overleaf/ theo đúng cấu trúc thư mục trên Overleaf:
+Kết quả nằm ở btl1/report/overleaf/ theo đúng cấu trúc thư mục trên Overleaf:
   BTL/content_updated.tex (1.1, 1.2.1, 1.2.2 và danh mục nguồn dạng thebibliography trong một file,
   đúng tên file mà main.tex của nhóm \\input)
   và Pics/ (ảnh của 1.1).
-  BTL/semantic-constraints.tex (1.3) từ docs/report/1-3-semantic-constraints-group.md, bản chép từ
+  BTL/semantic-constraints.tex (1.3) từ btl1/report/1-3-semantic-constraints-group.md, bản chép từ
   Google Doc của nhóm phụ trách 1.3; content_updated.tex nạp file này qua HOOK_13.
   BTL/introduction.tex (Introduction không đánh số: Rationale, Objectives, Task assignment) từ phần
-  sau bìa của docs/report/0-front-matter.md; content_updated.tex nạp file này qua HOOK_INTRO.
-  BTL/part3-mapping.tex (Part 3) từ docs/mapping/mapping.md, kèm Pics/schema-u0-report.pdf (bản chép của
+  sau bìa của btl1/report/0-front-matter.md; content_updated.tex nạp file này qua HOOK_INTRO.
+  BTL/part3-mapping.tex (Part 3) từ btl1/mapping/mapping.md, kèm Pics/schema-u0-report.pdf (bản chép của
   hình lược đồ); content_updated.tex nạp file này qua HOOK_P3.
 File tự mở Part 1 (\\section* và đặt số mục là 1), nên 1.1 là \\subsection và 1.1.1 là \\subsubsection.
 """
@@ -18,7 +18,7 @@ import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-REPORT = ROOT / "docs/report"
+REPORT = ROOT / "btl1/report"
 OUT = REPORT / "overleaf"
 
 SECTION_LABELS = {"1.1": "sec:1-1", "1.1.1": "sec:1-1-1", "1.1.2": "sec:1-1-2", "1.1.3": "sec:1-1-3",
@@ -153,7 +153,7 @@ def convert(md, figs, level_of):
     return "\n".join(out).rstrip() + "\n"
 
 
-HEADER = ("% {title}\n% Sinh tự động bởi tools/xuat_latex.py từ docs/report/{src}. Sửa file markdown rồi chạy lại script.\n"
+HEADER = ("% {title}\n% Sinh tự động bởi tools/xuat_latex.py từ btl1/report/{src}. Sửa file markdown rồi chạy lại script.\n"
           "% emergencystretch cho TeX giãn dòng thêm khi một tên dài như COURSE_QUESTION rơi vào cuối dòng.\n"
           "% uchyph=0 cấm ngắt từ bắt đầu bằng chữ hoa, để tên thuộc tính như ReviewedAt không bị tách hai dòng.\n"
           "\\setlength{{\\emergencystretch}}{{4em}}\n\\uchyph=0\n\n")
@@ -170,7 +170,7 @@ PART1 = (r"\section*{Part 1. Data requirements analysis}" "\n"
 # 90 độ trong một minipage cỡ \textheight x \textwidth, rồi trang được gắn /Rotate 90 (giống gói pdflscape)
 # để trình xem PDF hiện nó đứng thẳng. Lề hẹp bằng \newgeometry và \captionof đều dùng gói có sẵn trong
 # main.tex; \pdfpageattr chỉ có ở pdfLaTeX, máy khác thì trang chỉ không tự xoay.
-EERD_SRC = ROOT / "docs/eerd/export/eerd-u0.pdf"
+EERD_SRC = ROOT / "btl1/eerd/export/eerd-u0.pdf"
 EERD_OUT = "eerd-u0-report.pdf"
 
 
@@ -199,14 +199,14 @@ PART2 = "\n".join([
     eerd_page(0, r"EERD of the proposed online learning platform, drawn in the notation of the course textbook~\cite{ref14} and slides~\cite{ref15}.",r"{\Large\bfseries Part 2. EERD design\par}\medskip"),
     ROTATE_OFF, r"\restoregeometry", ""])
 
-# Part 3 lấy từ docs/mapping/mapping.md, bản nhóm chốt ngày 15/10. Hình lược đồ (schema-u0.pdf, 723 x 1562 pt)
+# Part 3 lấy từ btl1/mapping/mapping.md, bản nhóm chốt ngày 15/10. Hình lược đồ (schema-u0.pdf, 723 x 1562 pt)
 # là trang dọc nên không cần xoay như EERD. Ngày 15/10 anh bỏ hai trang phóng to nửa trên và nửa dưới, chỉ
 # giữ một hình cả lược đồ, đặt trên trang lề hẹp như Part 2. Ngày 16/10 anh chốt Part 3 bám rubric như bài
 # mẫu: bỏ các mục Step 1 đến Step 9, bảng truy vết và mục kiểm tra lược đồ, chỉ còn đoạn đọc hình, hình lược
 # đồ và phần biện luận đếm bảng.
-SRC_P3 = ROOT / "docs/mapping/mapping.md"
+SRC_P3 = ROOT / "btl1/mapping/mapping.md"
 OUT_P3 = "BTL/part3-mapping.tex"  # đúng tên mà HOOK_P3 chờ
-SCHEMA_SRC = ROOT / "docs/mapping/export/schema-u0.pdf"
+SCHEMA_SRC = ROOT / "btl1/mapping/export/schema-u0.pdf"
 SCHEMA_OUT = "schema-u0-report.pdf"
 PART3 = (r"\section*{Part 3. Mapping to the relational schema}" "\n"
          r"\phantomsection\addcontentsline{toc}{section}{Part 3. Mapping to the relational schema}" "\n"
@@ -237,7 +237,7 @@ def part3(figs):
     return (HEADER.format(title="Part 3. Mapping to the relational schema", src="../mapping/mapping.md")
             + PART3 + unnumbered_toc(convert(pre, figs, levels)) + "\n" + schema_pages(caps) + "\n"
             + unnumbered_toc(convert(post, figs, levels))).replace(
-        "docs/report/../mapping/", "docs/mapping/")
+        "btl1/report/../mapping/", "btl1/mapping/")
 
 
 # Chỗ chờ cho phần của các bạn khác: tạo file có đúng tên này trên Overleaf là phần đó hiện đúng chỗ,

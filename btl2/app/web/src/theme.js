@@ -1,6 +1,6 @@
 // Look of the whole app, modelled on Udemy, the reference system of Assignment 1 (spec 9.7).
 // Purple, ink, the Live badge and the star colour were measured on the Udemy screenshots of the
-// report (docs/report/figures); the greys and the other badges were chosen to sit with them. No Udemy
+// report (btl1/report/figures); the greys and the other badges were chosen to sit with them. No Udemy
 // logo, font or image is used; the font stays the system font so the demo needs no network.
 // Screens 3.2 and 3.3 get this look through ConfigProvider without importing anything.
 

@@ -1,6 +1,6 @@
 # Lưu trữ
 
-Các file ở đây đã bị bản khác thay thế, chỉ giữ để tra lý do và lịch sử. Không dùng để tra tên thực thể hay thuộc tính; nguồn duy nhất là `docs/design/data-dictionary.md`. Đường dẫn ghi bên trong các file này là đường dẫn cũ, lúc chúng còn nằm ở `docs/design/` hoặc `docs/eerd/`.
+Các file ở đây đã bị bản khác thay thế, chỉ giữ để tra lý do và lịch sử. Không dùng để tra tên thực thể hay thuộc tính; nguồn duy nhất là `design/data-dictionary.md`. Đường dẫn ghi bên trong các file này, kể cả cột chỉ bản thay thế ở bảng dưới, là đường dẫn cũ; từ 29/11/2026 tra đường dẫn mới ở bảng "Đổi chỗ ngày 29/11/2026" trong `README.md` của repo.
 
 | File | Nội dung | Bị thay bởi | Dời vào ngày |
 | --- | --- | --- | --- |

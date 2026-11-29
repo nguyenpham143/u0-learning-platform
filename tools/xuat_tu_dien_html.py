@@ -4,7 +4,7 @@
 Cách chạy:
     python3 tools/xuat_tu_dien_html.py
 
-Đọc docs/design/data-dictionary.md, ghi ra docs/design/data-dictionary.html.
+Đọc design/data-dictionary.md, ghi ra design/data-dictionary.html.
 Chạy lại mỗi khi từ điển đổi, rồi đăng lại trang cùng đường dẫn.
 """
 import re
@@ -14,8 +14,8 @@ from pathlib import Path
 import markdown
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / "docs/design/data-dictionary.md"
-OUT = ROOT / "docs/design/data-dictionary.html"
+SRC = ROOT / "design/data-dictionary.md"
+OUT = ROOT / "design/data-dictionary.html"
 
 KINDS = {
     "key": "k-key", "secondary key": "k-key", "partial key": "k-pkey", "simple": "k-simple",
