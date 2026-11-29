@@ -20,21 +20,21 @@ Cập nhật ngày 29/11/2026. Từ 7/11 đến 26/11 không có việc BTL2 nà
 | 3 Ứng dụng | API Express cổng 3001 với bốn route tra cứu và `GET /api/courses/:id`; giao diện HCMUT Learning cổng 5173 theo kiểu Udemy (mục 9.7 của đặc tả) với menu hai trang, ô Acting as và hộp thoại khóa học của 3.1 (B26 phần giao diện) | Năm route khóa học còn lại của B25, API thống kê (B32), ba màn hình (B26 đến B28) |
 | Demo | `demo-constraints.sql` đủ năm cụm (17 bước chặn, 5 bước cho qua), `demo-2-2-1.sql` | Demo của các mục còn lại, soát phiếu chấm, diễn tập (B29 đến B31), đóng gói (B33) |
 
-Còn mở: H1 (hạn nộp, ngày demo) chưa có nên lịch vẫn giả định demo sau Thứ Hai 30/11; H2 (phân vai) và H3 (máy demo) chưa chốt; Cổng 0 chưa qua vì chưa máy Windows nào chạy `dung`; `ban-ghep/` trên Drive chưa có bản nào (bản ghép 29/11 đã đóng gói ở `outputs/ban-ghep/ban-ghep-2026-11-29.zip`, chờ anh đưa lên). Máy anh đã đạt các điều kiện kỹ thuật của Cổng 1.
+Còn mở: H1 (hạn nộp, ngày demo) chưa có nên lịch vẫn giả định demo sau Thứ Hai 30/11; H2 (phân vai) và H3 (máy demo) chưa chốt; Cổng 0 chưa qua vì chưa máy Windows nào chạy `dung`; từ 29/11 cả nhóm làm trên repo GitHub riêng tư `kevinclaude07/CO2014_Database_Assignment` (D13 thay D11, nhánh `main` thay `ban-ghep/` trên Drive) nhưng chưa mời bạn nào vì chưa có username GitHub của các bạn. Máy anh đã đạt các điều kiện kỹ thuật của Cổng 1.
 
 Anh duyệt ngày 28/11 cùng mười hai task, giữ nguyên như đã làm: từ điển v1.5 (sửa CHECK của R18, R19 và phạm vi kiểm của R07, R16); tên hiển thị HCMUT Learning; đồng giảng dạy của user 9 ở khóa 2 để ẩn; Language của khóa 4, 8 là Vietnamese; lần ghi danh 8 để Completed; harness có `@MessageContains`. Vì lần ghi danh 8 là Completed nên dữ liệu mẫu chưa có lần ghi danh Active nào đủ điều kiện cho demo B24; vai E thêm hoặc chọn lần khác khi viết B24.
 
 Ngày 28/11 anh quyết giữ trg_ANSWER_OPTION_R08_OptionRules kiểm mọi UPDATE trên ANSWER_OPTION (bắt cả câu đổi khóa chuyển lựa chọn sang câu hỏi khác); từ điển lên v1.6 và mục 6 của đặc tả đã sửa theo.
 
-Việc kế tiếp: hỏi giảng viên H1, bung `outputs/ban-ghep/ban-ghep-2026-11-29.zip` rồi đưa nội dung thư mục `ban-ghep/` trong đó (gồm `btl2/` và `tools/`) lên `ban-ghep/` trên Drive, và nhờ một bạn Windows chạy `dung`; các bạn viết B21 đến B24 trên bản ghép đó. Bốn bạn vẫn phải đọc hiểu trigger cụm của mình (B30) vì sẽ bị hỏi khi vấn đáp.
+Việc kế tiếp: hỏi giảng viên H1, lấy username GitHub của bốn bạn để mời vào repo, và nhờ một bạn Windows clone repo rồi chạy `dung`; các bạn viết B21 đến B24 trên nhánh riêng rồi mở pull request. Bốn bạn vẫn phải đọc hiểu trigger cụm của mình (B30) vì sẽ bị hỏi khi vấn đáp.
 
 ## Cách dùng kế hoạch
 
 Mỗi task có một người làm, ghi ở cột Người làm của bảng Tiến độ. Task ghi "Cả nhóm" thì mỗi người tự làm phần của mình. Một task xong khi mọi dòng "Xong khi" của nó đúng và người tích hợp đã chạy lại trên máy mình. Cột Trạng thái nhận một trong bốn giá trị: Chưa làm, Đang làm, Chờ duyệt, Xong.
 
-Người làm gửi file đúng tên ở mục 4 của đặc tả vào thư mục Drive chung (D11); người tích hợp chép vào repo, chạy `python3 tools/chay_btl2.py test`, rồi đổi Trạng thái. Lỗi phát sinh khi ghép quay về người làm task gây lỗi. Mỗi file chỉ một người sửa.
+Từ 29/11 (D13 thay D11) cả nhóm làm trên repo GitHub riêng tư `kevinclaude07/CO2014_Database_Assignment`. Người làm tạo nhánh riêng từ `main`, chỉ sửa file đúng tên ở mục 4 của đặc tả, đẩy nhánh lên rồi mở pull request; người tích hợp lấy nhánh về, chạy `python3 tools/chay_btl2.py test`, merge vào `main` rồi đổi Trạng thái. Lỗi phát sinh khi ghép quay về người làm task gây lỗi. Mỗi file chỉ một người sửa.
 
-Đường về: sau mỗi lần `test` thoát 0, người tích hợp thay thư mục `ban-ghep/` trên Drive bằng bản vừa chạy xanh, gồm `btl2/` (bỏ `.env` và `node_modules`) và `tools/chay_btl2.py`, rồi ghi ngày giờ vào Nhật ký. Trước khi viết hay chạy thử, mỗi người lấy `ban-ghep/` mới nhất về máy. Thư mục này cũng là bản sao lưu ngoài máy của người tích hợp.
+Đường về: nhánh `main` chỉ nhận bản đã chạy `test` thoát 0, nên `main` thay cho thư mục `ban-ghep/` trên Drive; chỗ nào trong kế hoạch còn nhắc `ban-ghep/` thì hiểu là `main`. Trước khi viết hay chạy thử, mỗi người `git pull` bản `main` mới nhất. Repo không chứa `.env` (mỗi máy tự tạo từ `btl2/.env.example`), `node_modules` (cài lại bằng `npm ci`) và video ôn tập. Repo trên GitHub cũng là bản sao lưu ngoài máy của người tích hợp.
 
 Hạn gửi file trong mỗi sprint là tối Thứ Sáu, để người tích hợp có từ Thứ Bảy đến Thứ Hai chạy lại và trả lỗi trước cổng.
 
@@ -115,7 +115,7 @@ Dùng khi biết hạn thật (H1) và thời gian còn lại không đủ cho l
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | B01 | 0 | Chốt quyết định và phân vai | Anh | | Anh | | Đang làm (bước 2 xong 1/11) |
 | B02 | 0 | Cài môi trường | Cả nhóm | | | | Đang làm (máy anh xong bước 1, 2, 4, 5, 7 ngày 4/11; bốn máy Windows chưa bắt đầu) |
-| B03 | 0 | Khung thư mục, `chay_btl2.py`, harness test | A | | Anh, Claude | | Đang làm (bước 1 đến 6 xong 4/11; harness thêm `@MessageContains` 27/11 ở B06, anh duyệt 28/11; bước 7: bản ghép đóng gói 29/11, chờ đưa lên Drive và một máy Windows chạy `dung`) |
+| B03 | 0 | Khung thư mục, `chay_btl2.py`, harness test | A | | Anh, Claude | | Đang làm (bước 1 đến 6 xong 4/11; harness thêm `@MessageContains` 27/11 ở B06, anh duyệt 28/11; bước 7: bản đầu tiên lên `main` trên GitHub 29/11, chờ mời các bạn và một máy Windows clone rồi chạy `dung`) |
 | B04 | 1 | Từ điển v1.4 | A | | Anh, Claude | B01 | Xong (v1.4 ngày 7/11, v1.5 ngày 27/11; anh duyệt 28/11) |
 | B05 | 1 | `01-tables.sql`: 25 bảng và ràng buộc khai báo | A | | Anh, Claude | B03 | Xong (anh duyệt 28/11; ảnh B05-1 dựng lại 28/11) |
 | B06 | 1 | Test ràng buộc khai báo | A (từ E, 7/11) | | Anh, Claude | B05, B07 (lệch kế hoạch 27/11: không chờ B08 đến B11) | Xong (94 case, anh duyệt 28/11) |
@@ -174,7 +174,7 @@ Cả nhóm, mỗi người trên máy mình. Đầu vào là mục 3 của đặ
 | 4 | Cài Node.js 24, chạy `node --version` | In v24 |
 | 5 | Người dùng macOS đầu tiên làm xong: nếu lệnh docker ở mục 3 cần sửa thì báo người tích hợp sửa đặc tả | Mục 3 khớp lệnh đã chạy thật |
 | 6 | Gửi ảnh chụp kết quả bước 2 vào nhóm | Đủ năm ảnh |
-| 7 | Sau B03: lấy `ban-ghep/` trên Drive, tạo `btl2/.env` từ `btl2/.env.example`, chạy `python3 tools/chay_btl2.py dung` | Thoát 0 trên máy mình (một máy Windows trước Cổng 0, cả năm máy trước Cổng 1) |
+| 7 | Sau B03: clone repo GitHub (từ 29/11 thay cho lấy `ban-ghep/` trên Drive), tạo `btl2/.env` từ `btl2/.env.example`, chạy `python3 tools/chay_btl2.py dung` | Thoát 0 trên máy mình (một máy Windows trước Cổng 0, cả năm máy trước Cổng 1) |
 
 ### B03. Khung thư mục, công cụ chạy và harness test
 
@@ -188,7 +188,7 @@ Vai A. Đầu vào là mục 3, 4, 10 của đặc tả. Đầu ra là cây `btl
 | 4 | Viết `tests/test-00-selftest.sql` với bốn case tự kiểm: ExpectError với `THROW 50001, 'x', 1` phải PASS; ExpectOk với `SELECT 1` phải PASS; ExpectError với một thủ tục tạm theo khung 5.5 (mở giao dịch, THROW 51001, CATCH thì ROLLBACK rồi THROW) phải PASS với số 51001; ExpectError chờ 50001 nhưng chạy `SELECT 1` phải in FAIL | Ba case đầu PASS; case thứ tư in FAIL và `test` thoát mã 1 |
 | 5 | Xóa case thứ tư sau khi đã thấy nó FAIL | `test` thoát 0 |
 | 6 | Thêm các lệnh của `chay_btl2.py` vào bảng Cách chạy trong `README.md` | README có bốn dòng mới |
-| 7 | Đưa bản đầu tiên lên `ban-ghep/` trên Drive; nhờ một bạn Windows làm bước 7 của B02 | `dung` thoát 0 trên ít nhất một máy Windows |
+| 7 | Đưa bản đầu tiên lên `ban-ghep/` trên Drive (từ 29/11 là nhánh `main` trên GitHub); nhờ một bạn Windows làm bước 7 của B02 | `dung` thoát 0 trên ít nhất một máy Windows |
 
 ## Sprint 1
 
@@ -519,3 +519,4 @@ Vai A, cả nhóm gửi ảnh. Đầu vào là ảnh trong `docs/btl2/hinh/`, b�
 | 29/11 | B26, B27, B28 | Anh duyệt bản nhìn kiểu Udemy của app và bảng thiết kế năm khung; quyết định D12 của đặc tả chuyển sang Chốt. Vai D và E làm 3.2, 3.3 theo mục 9.7 và bảng thiết kế; link còn riêng tư tới khi anh chia sẻ. Sự cố: lúc ghi D12, một script mở `dac-ta-btl2.md` để ghi trước khi đọc nên file bị xóa trắng; đã dựng lại từ `docs/archive/dac-ta-btl2-2026-11-29-truoc-giao-dien-udemy.md` cộng D12 và mục 9.7, đối chiếu thì khác bản archive đúng phần thêm đó. |
 | 29/11 | B26 | Theo lựa chọn của anh, đổi màu đỏ của app sang `#cf1322` cho khớp bảng thiết kế: `colorError` trong `src/theme.js`, áp cho nút Delete, hộp xác nhận xóa, chữ báo lỗi và khung lỗi. Kiểm trên trình duyệt: biến `--ant-color-error` là `#cf1322`, chữ báo lỗi của hộp thoại đo được `rgb(207, 19, 34)`; nút Delete dùng cùng token nhưng chưa mở hộp thoại sửa để nhìn tận mắt. `npm run build` xanh. Đặc tả 9.7 và ghi chú trên bảng thiết kế sửa theo. |
 | 29/11 | B03 | Theo yêu cầu của anh, đóng gói bản ghép cho `ban-ghep/` theo luật Đường về: `outputs/ban-ghep/ban-ghep-2026-11-29.zip` (61 file, 132 KB) gồm `btl2/` và `tools/chay_btl2.py`, bỏ `.env`, `node_modules`, `dist` và ba thư mục `.claude` rỗng; không file nào chứa mật khẩu sa. Trước khi gói, container `btl2-sql` đang tắt nên bật lại qua tab terminal; trên repo `test` 8 file 314 PASS, 0 FAIL, `dung` 20 file sạch, `dem` 25 bảng đủ, `npm test` máy chủ 13 pass. Bung bản gói ra thư mục sạch, chép `.env` vào: `test` 314 PASS, `dung` và `dem` thoát 0; `npm ci` rồi `npm test` máy chủ 13 pass, `npm ci` rồi `npm run build` giao diện xanh. Chưa đưa lên Drive (anh làm); chưa máy Windows nào chạy nên Cổng 0 vẫn chưa qua. Bản gói chưa kèm đặc tả `docs/btl2/dac-ta-btl2.md`, đúng luật Đường về. |
+| 29/11 | B03, D13 | Lệch kế hoạch: anh quyết chuyển sang GitHub cho cả nhóm, thay Q4 của BTL1 và D11. Repo riêng tư `kevinclaude07/CO2014_Database_Assignment` (tên theo mã môn và tên bài), nhánh `main`; commit đầu 2425a92 gồm 295 file, khoảng 48 MB. `.gitignore` bỏ `.env`, `node_modules`, `dist`, `__pycache__`, video ôn tập 250 MB và `outputs/ban-ghep/`; đã soát không file nào trong repo chứa mật khẩu sa. Bản zip ở dòng trên không cần đưa lên Drive nữa, giữ trên máy anh. Sửa theo: D11 và D13 của đặc tả, Cách dùng kế hoạch và Đường về, bước 7 của B02 và B03, bốn dòng BTL2 trong README, Q4 của kế hoạch BTL1, CLAUDE.md. Bản trước khi sửa của các file này nằm ở commit 2425a92 nên không chép vào archive. Chưa mời bạn nào vì chưa có username GitHub. Lệnh git ghi phải chạy qua tab terminal vì sandbox chặn ghi `.git`. |
