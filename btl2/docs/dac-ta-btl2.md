@@ -537,7 +537,7 @@ Phần thống kê có cây danh mục, ô chọn khoảng ngày, ô số "Min e
 | Không kết nối được database | 503 | `Cannot connect to the database. Check that SQL Server is running.` |
 | Lỗi khác | 500 | `Unexpected database error.`, chi tiết chỉ ghi ở log máy chủ |
 
-Thân phản hồi lỗi luôn là `{ code, message }`. `code` là số lỗi SQL Server khi lỗi đến từ SQL Server, ngược lại là một trong BAD_REQUEST, NOT_FOUND, DB_UNAVAILABLE, INTERNAL (thêm 27/11/2026 ở B12).
+Mã trên đường dẫn (`:id` của khóa, học viên, lần ghi danh) luôn được kiểm bằng `positiveId` trong `app/server/src/ids.js` trước khi chạm database: chỉ nhận chữ số không có số 0 đứng đầu, tối đa 2147483647, sai thì trả 400 BAD_REQUEST. Mã trong chuỗi truy vấn hay thân yêu cầu (`categoryId`, `actorId`, `actorInstructorId`, `ownerInstructorId`) chỉ được kiểm như vậy khi có mặt; thiếu thì máy chủ truyền NULL xuống thủ tục, để thủ tục tự báo lỗi nghiệp vụ (ví dụ 51012, 51034 với `(none)` ở mục 8.1.1) hoặc bỏ điều kiện lọc. Không dùng `Number()` vì nó nhận `1e3` thành 1000 và để số vượt tầm INT xuống SQL Server thành lỗi 500 (thêm 30/11/2026). Thân phản hồi lỗi luôn là `{ code, message }`. `code` là số lỗi SQL Server khi lỗi đến từ SQL Server, ngược lại là một trong BAD_REQUEST, NOT_FOUND, DB_UNAVAILABLE, INTERNAL (thêm 27/11/2026 ở B12).
 
 
 ### 9.7 Giao diện tham khảo Udemy

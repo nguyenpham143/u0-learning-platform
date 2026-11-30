@@ -1,7 +1,7 @@
 // Read-only lists for the pickers of every screen (spec 9.2, last row).
 import { Router } from 'express';
 import { getPool, sql } from '../db.js';
-import { HttpError } from '../errors.js';
+import { positiveId } from '../ids.js';
 
 export const lookups = Router();
 
@@ -41,10 +41,7 @@ lookups.get('/learners', async (req, res) => {
 });
 
 lookups.get('/learners/:id/enrollments', async (req, res) => {
-  const learnerId = Number(req.params.id);
-  if (!Number.isInteger(learnerId) || learnerId <= 0) {
-    throw new HttpError(400, 'BAD_REQUEST', 'Learner id must be a positive whole number.');
-  }
+  const learnerId = positiveId(req.params.id, 'Learner');
   const pool = await getPool();
   const result = await pool.request()
     .input('LearnerID', sql.Int, learnerId)

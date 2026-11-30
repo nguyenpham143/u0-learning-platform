@@ -4,25 +4,15 @@
 import { Router } from 'express';
 import { getPool, sql } from '../db.js';
 import { HttpError } from '../errors.js';
+import { positiveId } from '../ids.js';
 import { FULL_NAME } from './lookups.js';
 
 export const courses = Router();
 
-const INT_MAX = 2147483647;
-
-// A path id that SQL Server INT can hold, or 400 before any database work.
-function courseId(value) {
-  const id = /^[1-9][0-9]*$/.test(value) ? Number(value) : NaN;
-  if (!(id <= INT_MAX)) {
-    throw new HttpError(400, 'BAD_REQUEST', 'Course id must be a positive whole number.');
-  }
-  return id;
-}
-
 // One COURSE row with its owner, for the edit dialog of screen 3.1. LEFT JOIN keeps a course
 // that has no owner row, although the sample data gives every course one.
 courses.get('/:id', async (req, res) => {
-  const id = courseId(req.params.id);
+  const id = positiveId(req.params.id, 'Course');
   const pool = await getPool();
   const result = await pool.request()
     .input('CourseID', sql.Int, id)
