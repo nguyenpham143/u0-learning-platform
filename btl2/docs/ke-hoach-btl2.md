@@ -6,27 +6,30 @@ Lập ngày 30/10/2026. Sửa ngày 4/11/2026 theo review hai model ở [review-
 
 **Đặc tả:** [dac-ta-btl2.md](dac-ta-btl2.md). Mỗi task dưới đây trỏ tới mục của đặc tả chứa tên đối tượng, chữ ký, số lỗi và thông báo. Task không lặp lại những thứ đó; người làm đọc mục được trỏ.
 
-**Cách tiếp cận:** chia lược đồ thành năm cụm theo EERD (Tài khoản, Khóa học, Quiz, Học tập, Tương tác). Mỗi vai giữ một cụm suốt bài: dữ liệu mẫu của cụm, trigger ràng buộc của cụm, một mục phần 2 và một màn hình gần cụm đó. Sprint 1 dựng bảng và dữ liệu, Sprint 2 cài trigger ràng buộc, Sprint 3 viết phần 2, Sprint 4 làm giao diện và diễn tập. Cuối mỗi sprint có một cổng để kiểm cả nhóm. Task nào ghi cổng ở cột Cần trước thì chờ cổng đó; task khác bắt đầu ngay khi các task nó cần đã xong, không chờ hết sprint.
+**Cách tiếp cận:** chia lược đồ thành năm cụm theo EERD (Tài khoản, Khóa học, Quiz, Học tập, Tương tác). Mỗi vai giữ một cụm suốt bài: dữ liệu mẫu của cụm, trigger ràng buộc của cụm, một mục phần 2 và một màn hình gần cụm đó. Từ 30/11/2026 "giữ" nghĩa là soát: vai A (anh và Claude) viết mọi thứ, vai B đến E soát cụm, mục và màn hình của vai mình. Sprint 1 dựng bảng và dữ liệu, Sprint 2 cài trigger ràng buộc, Sprint 3 viết phần 2, Sprint 4 làm giao diện và diễn tập. Cuối mỗi sprint có một cổng để kiểm cả nhóm. Task nào ghi cổng ở cột Cần trước thì chờ cổng đó; task khác bắt đầu ngay khi các task nó cần đã xong, không chờ hết sprint.
 
 ## Tình hình hiện tại
 
-Cập nhật ngày 30/11/2026. Từ 7/11 đến 26/11 không có việc BTL2 nào được làm. Ngày 27/11 anh cùng Claude làm trước mười hai task B04 đến B14 và B19; ngày 28/11 chạy lại toàn bộ trên máy anh, soát từng dòng Xong khi, bổ sung ảnh kết quả, và anh duyệt cả mười hai (nay là Xong). Cùng ngày anh quyết cho làm trước bốn task trigger cụm B15 đến B18; cả bốn chạy xanh và anh đã duyệt (nay là Xong). Trong đó B06 đến B13 và B15 đến B18 vốn của các vai khác; vai B đến E vẫn giữ mục phần 2 của mình. Ngày 29/11 B26 đã làm hết phần không cần thủ tục; phần còn lại của B26 và các task ứng dụng khác chờ B21 đến B24 (`05-trigger-2-2-2.sql` đến `08-func-2-4.sql` vẫn chỉ có dòng đầu file). Cũng ngày 29/11 anh quyết viết trước riêng route `GET /api/courses/:id` của B25 (câu SELECT, không cần thủ tục) trong `btl2/app/server/src/routes/courses.js`; năm route còn lại vẫn của vai C và chờ B21, B23. Cũng ngày 29/11 anh yêu cầu giao diện tham khảo UX/UI của Udemy: theme chung, thanh trên nền trắng và hộp thoại 3.1 đã đổi, hướng cho 3.2 và 3.3 ghi ở mục 9.7 và quyết định D12 của đặc tả, kèm bảng thiết kế năm khung trên claude.ai (https://claude.ai/artifact/U7JpG6pKP3C1xXUjasvAyQ, riêng tư, anh chia sẻ cho vai D và E khi cần); anh duyệt cả hai ngày 29/11.
+Cập nhật ngày 30/11/2026. Từ 7/11 đến 26/11 không có việc BTL2 nào được làm. Ngày 27/11 anh cùng Claude làm trước mười hai task B04 đến B14 và B19; ngày 28/11 chạy lại toàn bộ trên máy anh, soát từng dòng Xong khi, bổ sung ảnh kết quả, và anh duyệt cả mười hai (nay là Xong). Cùng ngày anh quyết cho làm trước bốn task trigger cụm B15 đến B18; cả bốn chạy xanh và anh đã duyệt (nay là Xong). Trong đó B06 đến B13 và B15 đến B18 vốn của các vai khác; lúc đó vai B đến E còn giữ mục phần 2 của mình (đến 30/11 thì đổi, đoạn Đổi cách chia việc bên dưới). Ngày 29/11 B26 đã làm hết phần không cần thủ tục; phần còn lại của B26 và các task ứng dụng khác chờ B21 đến B24 (`05-trigger-2-2-2.sql` đến `08-func-2-4.sql` vẫn chỉ có dòng đầu file). Cũng ngày 29/11 anh quyết viết trước riêng route `GET /api/courses/:id` của B25 (câu SELECT, không cần thủ tục) trong `btl2/app/server/src/routes/courses.js`; năm route còn lại chờ B21, B23. Cũng ngày 29/11 anh yêu cầu giao diện tham khảo UX/UI của Udemy: theme chung, thanh trên nền trắng và hộp thoại 3.1 đã đổi, hướng cho 3.2 và 3.3 ghi ở mục 9.7 và quyết định D12 của đặc tả, kèm bảng thiết kế năm khung trên claude.ai (https://claude.ai/artifact/U7JpG6pKP3C1xXUjasvAyQ, riêng tư, anh chia sẻ cho vai D và E khi cần); anh duyệt cả hai ngày 29/11.
 
 | Phần | Đã có | Còn thiếu |
 | --- | --- | --- |
 | 1.1 Bảng và ràng buộc | 25 bảng, mọi ràng buộc khai báo (`01-tables.sql`); đủ 31 trigger nêu ở mục 6 và 8.2 (mọi ràng buộc cần trigger, cộng ba trigger giữ khóa), B14 đến B19 đều Xong; 8 file test cho 314 PASS, 0 FAIL, mỗi R01 đến R25 có case chặn và case cho qua | Không (B20 đóng 28/11, Cổng 2 đạt trên máy anh) |
 | 1.2 Dữ liệu mẫu | Đủ 25 bảng, `dem` thoát 0, khớp bảng 7.3 | Score và Passed thật của QUIZ_ATTEMPT chờ trigger B22 |
-| 2 Chín đối tượng SQL | 2.2.1 (view và bốn trigger R06, B19) | 2.1, 2.2.2, 2.3, 2.4 (B21 đến B24), mỗi mục là điểm của một bạn |
+| 2 Chín đối tượng SQL | 2.2.1 (view và bốn trigger R06, B19) | 2.1, 2.2.2, 2.3, 2.4 (B21 đến B24); từ 30/11 anh và Claude viết, vai B đến E soát |
 | 3 Ứng dụng | API Express cổng 3001 với bốn route tra cứu và `GET /api/courses/:id`; giao diện HCMUT Learning cổng 5173 theo kiểu Udemy (mục 9.7 của đặc tả) với menu hai trang, ô Acting as và hộp thoại khóa học của 3.1 (B26 phần giao diện) | Năm route khóa học còn lại của B25, API thống kê (B32), ba màn hình (B26 đến B28) |
 | Demo | `demo-constraints.sql` đủ năm cụm (17 bước chặn, 5 bước cho qua), `demo-2-2-1.sql` | Demo của các mục còn lại, soát phiếu chấm, diễn tập (B29 đến B31), đóng gói (B33) |
+| Báo cáo (chờ H1) | Khung tiếng Anh ở `btl2/docs/bao-cao/`: Part 4 mục 4.1, 4.2, 4.4.1 và đoạn mở đầu Part 5 đã viết; bảng bằng chứng theo phiếu chấm (30/11, chờ anh duyệt) | Bảy mục chờ task của vai B đến E (4.3, 4.4.2, 4.5, 4.6, 5.1 phần gọi thủ tục, 5.2, 5.3), vai A viết khi task ghép xong; ảnh còn thiếu ghi trong README của thư mục, đường lên Overleaf |
 
-Còn mở: H1 (hạn nộp, ngày demo) chưa có nên lịch vẫn giả định demo sau Thứ Hai 30/11; H2 (phân vai) và H3 (máy demo) chưa chốt; Cổng 0 chưa qua vì chưa máy Windows nào chạy `dung`; từ 29/11 cả nhóm làm trên repo GitHub riêng tư `hcmut-database-system-hk261/group5-online-learning-platform` (D13 thay D11, nhánh `main` thay `ban-ghep/` trên Drive); ngày 30/11 đã gửi lời mời quyền Write cho bốn tài khoản kgbao0905, hoangnguyen2807, nguyenpham143, huylehcmutk24-blip, chờ các bạn chấp nhận (lời mời hết hạn sau bảy ngày), chưa ghép tài khoản nào với vai nào. Cũng ngày 30/11: mục 8.3 của đặc tả vá ba đường làm Score, Passed sai trước khi vai C viết B22; route tra cứu học viên kiểm mã bằng hàm chung `positiveId` (`btl2/app/server/src/ids.js`, luật ở mục 9.6); vai A viết ba trang giải thích đầu tiên trong `btl2/docs/giai-thich/` (cụm Tài khoản, câu hỏi chung, mục 2.2.1), phần R06 và cụm Tài khoản chờ vai B soát. Máy anh đã đạt các điều kiện kỹ thuật của Cổng 1.
+Còn mở: H1 (hạn nộp, ngày demo) chưa có nên lịch vẫn giả định demo sau Thứ Hai 30/11; H2 (phân vai) chốt 30/11, H3 (máy demo) chưa chốt; Cổng 0 chưa qua vì chưa máy Windows nào chạy `dung`; từ 29/11 cả nhóm làm trên repo GitHub riêng tư `hcmut-database-system-hk261/group5-online-learning-platform` (D13 thay D11, nhánh `main` thay `ban-ghep/` trên Drive); ngày 30/11 đã gửi lời mời quyền Write cho bốn tài khoản kgbao0905, hoangnguyen2807, nguyenpham143, huylehcmutk24-blip, chờ các bạn chấp nhận (lời mời hết hạn sau bảy ngày); tài khoản nào giữ vai nào ở bảng phân vai của mục Vai và phân công gợi ý. Cũng ngày 30/11: mục 8.3 của đặc tả vá ba đường làm Score, Passed sai trước khi vai C viết B22; route tra cứu học viên kiểm mã bằng hàm chung `positiveId` (`btl2/app/server/src/ids.js`, luật ở mục 9.6); vai A viết ba trang giải thích đầu tiên trong `btl2/docs/giai-thich/` (cụm Tài khoản, câu hỏi chung, mục 2.2.1), phần R06 và cụm Tài khoản chờ vai B soát. Máy anh đã đạt các điều kiện kỹ thuật của Cổng 1.
 
-Anh duyệt ngày 28/11 cùng mười hai task, giữ nguyên như đã làm: từ điển v1.5 (sửa CHECK của R18, R19 và phạm vi kiểm của R07, R16); tên hiển thị HCMUT Learning; đồng giảng dạy của user 9 ở khóa 2 để ẩn; Language của khóa 4, 8 là Vietnamese; lần ghi danh 8 để Completed; harness có `@MessageContains`. Vì lần ghi danh 8 là Completed nên dữ liệu mẫu chưa có lần ghi danh Active nào đủ điều kiện cho demo B24; vai E thêm hoặc chọn lần khác khi viết B24.
+Anh duyệt ngày 28/11 cùng mười hai task, giữ nguyên như đã làm: từ điển v1.5 (sửa CHECK của R18, R19 và phạm vi kiểm của R07, R16); tên hiển thị HCMUT Learning; đồng giảng dạy của user 9 ở khóa 2 để ẩn; Language của khóa 4, 8 là Vietnamese; lần ghi danh 8 để Completed; harness có `@MessageContains`. Vì lần ghi danh 8 là Completed nên dữ liệu mẫu chưa có lần ghi danh Active nào đủ điều kiện cho demo B24; vai A thêm hoặc chọn lần khác khi viết B24.
 
 Ngày 28/11 anh quyết giữ trg_ANSWER_OPTION_R08_OptionRules kiểm mọi UPDATE trên ANSWER_OPTION (bắt cả câu đổi khóa chuyển lựa chọn sang câu hỏi khác); từ điển lên v1.6 và mục 6 của đặc tả đã sửa theo.
 
-Việc kế tiếp: hỏi giảng viên H1, nhắc bốn bạn chấp nhận lời mời vào repo (gửi 30/11), và nhờ một bạn Windows clone repo rồi chạy `dung`; các bạn viết B21 đến B24 trên nhánh riêng rồi mở pull request. Song song, mỗi bạn soát thật dữ liệu mẫu và trigger cụm mà anh cùng Claude viết trước dưới tên vai mình, vai B soát thêm cụm Tài khoản của vai A (B30 bước 1, cách làm ở mục Soát phần viết trước của `AGENTS.md`): test và trigger do cùng một người viết nên test xanh chưa chứng minh là đúng, và các bạn sẽ bị hỏi cụm của mình khi vấn đáp.
+Đổi cách chia việc ngày 30/11/2026 (anh quyết): anh và Claude làm mọi task còn lại từ đầu đến cuối, gồm bốn mục phần 2 (B21 đến B24), API (B25, B32), ba màn hình (B26 đến B28), đóng gói và báo cáo (B33). Vai B đến E không viết task nào; việc của các bạn là soát thật: cụm ràng buộc của vai mình (B30 bước 1), rồi mục phần 2 và màn hình đi kèm khi chúng lên `main` (B30 bước 2). Bảng phân vai giữ nguyên, chỉ đổi nghĩa từ "viết" sang "soát"; cách soát ở `AGENTS.md`.
+
+Việc kế tiếp: anh và Claude viết B21, B22, B23 (không phụ thuộc nhau), rồi B24 (cần B22), B25, B32, B26 đến B28. Song song, hỏi giảng viên H1, nhắc bốn bạn chấp nhận lời mời vào repo (gửi 30/11) và nhờ một bạn Windows clone repo rồi chạy `dung`. Các bạn soát ngay cụm ràng buộc của vai mình, vai B soát thêm cụm Tài khoản và R06 của vai A (mục Soát phần viết trước của `AGENTS.md`), rồi soát mục phần 2 của vai mình khi mục đó lên `main`: test và mã do cùng một người viết nên test xanh chưa chứng minh là đúng, và các bạn sẽ bị hỏi cụm và mục của mình khi vấn đáp.
 
 ## Cách dùng kế hoạch
 
@@ -34,25 +37,39 @@ Mỗi task có một người làm, ghi ở cột Người làm của bảng Ti�
 
 Từng bước bắt đầu, chạy thử, nộp bài và ghép bài viết bằng lệnh cụ thể trong `AGENTS.md` ở gốc repo, để agent của mỗi người tự làm. Từ 29/11 (D13 thay D11) cả nhóm làm trên repo GitHub riêng tư `hcmut-database-system-hk261/group5-online-learning-platform`. Người làm tạo nhánh riêng từ `main`, chỉ sửa file đúng tên ở mục 4 của đặc tả, đẩy nhánh lên rồi mở pull request; người tích hợp lấy nhánh về, chạy `python3 tools/chay_btl2.py test`, merge vào `main` rồi đổi Trạng thái. Lỗi phát sinh khi ghép quay về người làm task gây lỗi. Mỗi file chỉ một người sửa.
 
+Từ 30/11/2026 người làm của mọi task còn lại là vai A (anh và Claude). Vai B đến E chỉ mở pull request soát: thêm case vào file test của cụm hoặc mục mình soát và viết trang giải thích kèm kết quả soát, không sửa file của task. Lỗi do bài soát tìm ra thì người tích hợp sửa.
+
 Đường về: nhánh `main` chỉ nhận bản đã chạy `test` thoát 0, nên `main` thay cho thư mục `ban-ghep/` trên Drive; chỗ nào trong kế hoạch còn nhắc `ban-ghep/` thì hiểu là `main`. Trước khi viết hay chạy thử, mỗi người `git pull` bản `main` mới nhất. Repo không chứa `.env` (mỗi máy tự tạo từ `btl2/.env.example`), `node_modules` (cài lại bằng `npm ci`) và video ôn tập. Repo trên GitHub cũng là bản sao lưu ngoài máy của người tích hợp.
 
 Hạn gửi file trong mỗi sprint là tối Thứ Sáu, để người tích hợp có từ Thứ Bảy đến Thứ Hai chạy lại và trả lỗi trước cổng.
 
 ## Vai và phân công gợi ý
 
-Vai A nên là người tích hợp (anh), làm cùng Claude. Anh gán năm vai cho năm người ở B01. Cột "Mục phần 2" bảo đảm ai cũng đứng tên ít nhất một mục, đúng luật của đề.
+Vai A nên là người tích hợp (anh), làm cùng Claude. Anh gán năm vai cho năm người ở B01. Từ 30/11/2026 vai A làm mọi task; ở dòng của vai B đến E, các cột Mục phần 2, Màn hình và Việc khác ghi phần vai đó soát (đoạn cuối mục này).
 
 Từ 7/11/2026 bốn bạn còn lại bận bài môn khác, nên anh cùng Claude làm trước mọi việc không cần họ: việc của vai A, cộng bốn việc dựng sẵn trước đây giao cho E và D. Đó là dữ liệu cụm Tài khoản (B07), test ràng buộc khai báo (B06), khung Express (B12) và khung React (B13). Bốn việc này không phải mục phần 2 nên không ai mất phần đứng tên. Dữ liệu, trigger và mục phần 2 của các cụm B đến E vẫn để chủ cụm làm, vì họ phải giải thích được cụm của mình khi vấn đáp. Để bớt tải cho C (giữ 2.2.2, mục khó nhất), API thống kê và hàm (B32) giao cho E, người dùng chúng ở màn hình 3.3.
 
 Cột Dự phòng ghi ai đọc hiểu việc của vai đó: vai chính vắng thì người dự phòng làm thay, và ở B30 người dự phòng trình bày cụm và mục phần 2 của vai mình dự phòng.
 
-| Vai | Cụm và ràng buộc 1.3 | Mục phần 2 đứng tên | Màn hình | Dữ liệu mẫu | Việc khác | Dự phòng |
+| Vai | Cụm và ràng buộc 1.3 | Mục phần 2 | Màn hình | Dữ liệu mẫu | Việc khác | Dự phòng |
 | --- | --- | --- | --- | --- | --- | --- |
 | A | Tài khoản: R07, R16 | 2.2.1 (R06) | | 09-data-1 | Khung và công cụ chạy, từ điển v1.4, `01-tables.sql`, test ràng buộc khai báo, khung Express, khung React, tích hợp mỗi sprint, đóng gói và báo cáo (B33), soát cuối | B |
 | B | Khóa học: R03, R04, R05, R20 | 2.1 (ba thủ tục COURSE) | 3.1 | 09-data-2 | | C |
 | C | Quiz: R08, R09, R15, R24 | 2.2.2 (Score, Passed) | | 09-data-3, 09-data-5 | API khóa học (B25) | D |
 | D | Học tập: R11, R21, R22, ba trigger giữ khóa | 2.3 (hai thủ tục truy vấn) | 3.2 | 09-data-4 | | E |
 | E | Tương tác: R13, R14, R25 | 2.4 (hai hàm) | 3.3 | 09-data-6 | API thống kê và hàm | A |
+
+Phân vai chốt ngày 30/11/2026 (H2), anh giao Claude tự chia. Vai B giao cho Khôi Nguyên vì bạn làm Part 2 và Part 3 của BTL1 (EERD và ánh xạ) nên nắm lược đồ sát nhất, mà vai B nặng nhất: mục 2.1 có nhiều số lỗi nhất, thêm màn hình 3.1, soát hai cụm (Khóa học và Tài khoản kèm R06) và dự phòng cho vai A. Ba bạn còn lại cùng làm Part 1 và Part 2, trình độ ngang nhau theo hồ sơ nhóm, nên vai C, D, E chia theo thứ tự trong bảng thành viên của BTL1. Tài khoản kgbao0905 không có tên hiển thị, ghép với Kiều Gia Bảo theo chữ đầu của tên; ba tài khoản kia có tên hiển thị trùng tên thật. Đổi vai thì sửa bảng dưới, cột Người làm của bảng Tiến độ và dòng H2.
+
+| Vai | Người | MSSV | Tài khoản GitHub |
+| --- | --- | --- | --- |
+| A | Nguyễn Đình Đăng Khoa | 2411630 | kevinclaude07 |
+| B | Phạm Vũ Khôi Nguyên | 2412372 | nguyenpham143 |
+| C | Kiều Gia Bảo | 2410236 | kgbao0905 |
+| D | Lê Bảo Huy | 2452385 | huylehcmutk24-blip |
+| E | Nguyễn Hồng Huy Hoàng | 2452357 | hoangnguyen2807 |
+
+Đổi cách chia việc ngày 30/11/2026 (anh quyết): vai A, tức anh cùng Claude, làm mọi task từ đầu đến cuối, kể cả mục phần 2, API và màn hình ghi ở dòng của vai B đến E trong bảng vai. Bốn vai B đến E chỉ soát. Mỗi vai soát cụm ràng buộc của mình, mục phần 2 của mình và phần ứng dụng đi kèm: vai B soát 2.1 và màn hình 3.1 (cùng cụm Tài khoản và 2.2.1 của vai A); vai C soát 2.2.2 và API khóa học; vai D soát 2.3 và màn hình 3.2; vai E soát 2.4, API thống kê và màn hình 3.3. Kết quả soát là case test mới và trang trong `btl2/docs/giai-thich/`. Cột Dự phòng giữ nghĩa cũ cho buổi trình bày ở B30.
 
 ## Ràng buộc chung
 
@@ -113,7 +130,7 @@ Dùng khi biết hạn thật (H1) và thời gian còn lại không đủ cho l
 
 | Task | Sprint | Nội dung | Vai gợi ý | Mục phần 2 | Người làm | Cần trước | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| B01 | 0 | Chốt quyết định và phân vai | Anh | | Anh | | Đang làm (bước 2 xong 1/11) |
+| B01 | 0 | Chốt quyết định và phân vai | Anh | | Anh | | Đang làm (bước 2 xong 1/11; bước 3 xong 30/11, anh giao Claude chia vai) |
 | B02 | 0 | Cài môi trường | Cả nhóm | | | | Đang làm (máy anh xong bước 1, 2, 4, 5, 7 ngày 4/11; bốn máy Windows chưa bắt đầu) |
 | B03 | 0 | Khung thư mục, `chay_btl2.py`, harness test | A | | Anh, Claude | | Đang làm (bước 1 đến 6 xong 4/11; harness thêm `@MessageContains` 27/11 ở B06, anh duyệt 28/11; bước 7: bản đầu tiên lên `main` trên GitHub 29/11, lời mời cho bốn bạn gửi 30/11; chờ các bạn chấp nhận và một máy Windows clone rồi chạy `dung`) |
 | B04 | 1 | Từ điển v1.4 | A | | Anh, Claude | B01 | Xong (v1.4 ngày 7/11, v1.5 ngày 27/11; anh duyệt 28/11) |
@@ -133,19 +150,19 @@ Dùng khi biết hạn thật (H1) và thời gian còn lại không đủ cho l
 | B18 | 2 | Trigger cụm Tương tác (R13, R14, R25) | E | | Anh, Claude (làm thay vai E 28/11) | Cổng 1 (lệch kế hoạch 28/11: viết trước Cổng 1) | Xong (anh duyệt 28/11; bước 1 đến 5 xong 28/11: 13 case chặn FAIL trước khi có trigger, sau đó 26 PASS; vá thêm 2 case sau lượt soát, nay 28 PASS; ảnh B18-1, B18-2) |
 | B19 | 2 | Trigger ràng buộc 6 | A | 2.2.1 | Anh, Claude | B05 (viết trước Cổng 1; bước 1 chờ B08) | Xong (anh duyệt 28/11; ảnh B19-1, B19-2) |
 | B20 | 2 | Tích hợp Sprint 2 | A | | Anh, Claude | B14 đến B19 | Xong (28/11: `dung`, `dem`, `test` thoát 0 với 314 PASS; không dòng dữ liệu nào bị chặn; bảng đếm ở `btl2/docs/b20-bang-dem-case.md`) |
-| B21 | 3 | Thủ tục thêm, sửa, xóa COURSE | B | 2.1 | | Cổng 2 | Chưa làm |
-| B22 | 3 | Trigger tính Score và Passed | C | 2.2.2 | | Cổng 2 | Chưa làm |
-| B23 | 3 | Hai thủ tục truy vấn | D | 2.3 | | Cổng 2 | Chưa làm |
-| B24 | 3 | Hai hàm | E | 2.4 | | Cổng 2, B22 | Chưa làm |
-| B25 | 3 | API khóa học | C | | Anh, Claude (riêng route GET làm thay vai C 29/11) | B12, B21, B23 | Đang làm (`GET /api/courses/:id` xong 29/11; năm route còn lại và bốn lệnh curl của bước 3, 4 chờ B21, B23) |
-| B26 | 3, 4 | Màn hình 3.1 | B | | Anh, Claude (làm thay vai B 28/11) | B13 (bước 1 đến 3), B25 (bước 4, 5) | Đang làm (bước 1, 2 xong 28/11, chế độ sửa kiểm 29/11 và kiểm lại trên dòng thật của `GET /api/courses/:id` sau khi đổi sang `forceRender`; bước 3 xong phần kiểm tra phía giao diện, còn đường lỗi 51002 của thủ tục chờ B21 và B25; bước 4 có nút Delete và hộp xác nhận, phần chạy thật (51032, 51034) chờ usp_Course_Delete của B21, route DELETE của B25 và nút Edit của B27; bước 5 có ảnh B26-2, hai ảnh còn lại chờ B21, B25; 29/11 đổi sang giao diện tham khảo Udemy, chụp lại B26-2) |
-| B27 | 4 | Màn hình 3.2 | D | | | B13, B25, B26 | Chưa làm |
-| B28 | 4 | Màn hình 3.3 | E | | | B13, B32 | Chưa làm |
+| B21 | 3 | Thủ tục thêm, sửa, xóa COURSE | A (từ B, 30/11) | 2.1 | Anh, Claude; Khôi Nguyên soát | Cổng 2 | Chưa làm |
+| B22 | 3 | Trigger tính Score và Passed | A (từ C, 30/11) | 2.2.2 | Anh, Claude; Gia Bảo soát | Cổng 2 | Chưa làm |
+| B23 | 3 | Hai thủ tục truy vấn | A (từ D, 30/11) | 2.3 | Anh, Claude; Bảo Huy soát | Cổng 2 | Chưa làm |
+| B24 | 3 | Hai hàm | A (từ E, 30/11) | 2.4 | Anh, Claude; Huy Hoàng soát | Cổng 2, B22 | Chưa làm |
+| B25 | 3 | API khóa học | A (từ C, 30/11) | | Anh, Claude; Gia Bảo soát | B12, B21, B23 | Đang làm (`GET /api/courses/:id` xong 29/11; năm route còn lại và bốn lệnh curl của bước 3, 4 chờ B21, B23) |
+| B26 | 3, 4 | Màn hình 3.1 | A (từ B, 30/11) | | Anh, Claude; Khôi Nguyên soát | B13 (bước 1 đến 3), B25 (bước 4, 5) | Đang làm (bước 1, 2 xong 28/11, chế độ sửa kiểm 29/11 và kiểm lại trên dòng thật của `GET /api/courses/:id` sau khi đổi sang `forceRender`; bước 3 xong phần kiểm tra phía giao diện, còn đường lỗi 51002 của thủ tục chờ B21 và B25; bước 4 có nút Delete và hộp xác nhận, phần chạy thật (51032, 51034) chờ usp_Course_Delete của B21, route DELETE của B25 và nút Edit của B27; bước 5 có ảnh B26-2, hai ảnh còn lại chờ B21, B25; 29/11 đổi sang giao diện tham khảo Udemy, chụp lại B26-2) |
+| B27 | 4 | Màn hình 3.2 | A (từ D, 30/11) | | Anh, Claude; Bảo Huy soát | B13, B25, B26 | Chưa làm |
+| B28 | 4 | Màn hình 3.3 | A (từ E, 30/11) | | Anh, Claude; Huy Hoàng soát | B13, B32 | Chưa làm |
 | B29 | 4 | Soát theo phiếu chấm | A, C | | | B26 đến B28 | Chưa làm |
-| B30 | 2 đến 4 | Giải thích chéo và chuẩn bị phản biện | Cả nhóm | | Anh, Claude (phần của vai A) | Cổng 1 (bước 1), Cổng 3 (bước 2 trở đi) | Đang làm (30/11: vai A viết `cum-tai-khoan.md`, `cau-hoi-chung.md` của bước 1 và `muc-2-2-1.md` của bước 2; cụm Tài khoản chờ vai B soát; bốn trang cụm và bốn trang mục còn lại của các bạn) |
+| B30 | 2 đến 4 | Giải thích chéo và chuẩn bị phản biện | Cả nhóm | | Anh, Claude (phần của vai A) | Cổng 1 (bước 1), Cổng 3 (bước 2 trở đi) | Đang làm (30/11: vai A viết `cum-tai-khoan.md`, `cau-hoi-chung.md` của bước 1 và `muc-2-2-1.md` của bước 2; cụm Tài khoản chờ vai B soát; bốn trang cụm và bốn trang mục còn lại do các bạn viết khi soát) |
 | B31 | 4 | Diễn tập demo | Cả nhóm | | | B29, B30 | Chưa làm |
-| B32 | 3 | API thống kê và hàm | E | | | B12, B23, B24 | Chưa làm |
-| B33 | 4 | Đóng gói và báo cáo BTL2 | A | | Anh, Claude | B29, H1 | Chưa làm |
+| B32 | 3 | API thống kê và hàm | A (từ E, 30/11) | | Anh, Claude; Huy Hoàng soát | B12, B23, B24 | Chưa làm |
+| B33 | 4 | Đóng gói và báo cáo BTL2 | A | | Anh, Claude | B29, H1 (lệch kế hoạch 30/11: viết trước khung báo cáo, không chờ B29 và H1) | Đang làm (30/11: bước 3 có khung tiếng Anh ở `btl2/docs/bao-cao/`, viết đủ 4.1, 4.2, 4.4.1 và đoạn mở đầu Part 5; bảy mục ứng với task của vai B đến E là chỗ chờ, vai A viết khi task đó ghép xong (anh chốt 30/11: vai A viết toàn bộ báo cáo); bước 1 có bảng bằng chứng theo phiếu chấm trong README của thư mục đó; bước 2 chưa làm; chờ anh duyệt) |
 
 ## Sprint 0
 
@@ -320,7 +337,7 @@ Vai A. Đầu vào là file của B14 đến B19.
 
 ### B21. Thủ tục thêm, sửa, xóa COURSE (mục 2.1)
 
-Vai B. Đầu vào là mục 8.1 của đặc tả. Đầu ra là `06-proc-2-1.sql`, `tests/test-06-proc-2-1.sql`, `demo/demo-2-1.sql`.
+Vai A làm, vai B soát (từ 30/11). Đầu vào là mục 8.1 của đặc tả. Đầu ra là `06-proc-2-1.sql`, `tests/test-06-proc-2-1.sql`, `demo/demo-2-1.sql`.
 
 | Bước | Việc | Xong khi |
 | --- | --- | --- |
@@ -334,7 +351,7 @@ Vai B. Đầu vào là mục 8.1 của đặc tả. Đầu ra là `06-proc-2-1.s
 
 ### B22. Trigger tính Score và Passed (mục 2.2.2)
 
-Vai C. Đầu vào là mục 8.3 của đặc tả. Đầu ra là `vw_AttemptQuestionResult` trong `02-view-2-2-2.sql`, năm trigger trong `05-trigger-2-2-2.sql`, `tests/test-05-score.sql`, `demo/demo-2-2-2.sql`.
+Vai A làm, vai C soát (từ 30/11). Đầu vào là mục 8.3 của đặc tả. Đầu ra là `vw_AttemptQuestionResult` trong `02-view-2-2-2.sql`, năm trigger trong `05-trigger-2-2-2.sql`, `tests/test-05-score.sql`, `demo/demo-2-2-2.sql`.
 
 | Bước | Việc | Xong khi |
 | --- | --- | --- |
@@ -347,7 +364,7 @@ Vai C. Đầu vào là mục 8.3 của đặc tả. Đầu ra là `vw_AttemptQue
 
 ### B23. Hai thủ tục truy vấn (mục 2.3)
 
-Vai D. Đầu vào là mục 8.4 của đặc tả. Đầu ra là `07-proc-2-3.sql`, `tests/test-07-proc-2-3.sql`, `demo/demo-2-3.sql`.
+Vai A làm, vai D soát (từ 30/11). Đầu vào là mục 8.4 của đặc tả. Đầu ra là `07-proc-2-3.sql`, `tests/test-07-proc-2-3.sql`, `demo/demo-2-3.sql`.
 
 | Bước | Việc | Xong khi |
 | --- | --- | --- |
@@ -359,7 +376,7 @@ Vai D. Đầu vào là mục 8.4 của đặc tả. Đầu ra là `07-proc-2-3.s
 
 ### B24. Hai hàm (mục 2.4)
 
-Vai E. Đầu vào là mục 8.5 của đặc tả. Đầu ra là `08-func-2-4.sql`, `tests/test-08-func-2-4.sql`, `demo/demo-2-4.sql`.
+Vai A làm, vai E soát (từ 30/11). Đầu vào là mục 8.5 của đặc tả. Đầu ra là `08-func-2-4.sql`, `tests/test-08-func-2-4.sql`, `demo/demo-2-4.sql`.
 
 | Bước | Việc | Xong khi |
 | --- | --- | --- |
@@ -371,7 +388,7 @@ Vai E. Đầu vào là mục 8.5 của đặc tả. Đầu ra là `08-func-2-4.s
 
 ### B25. API khóa học
 
-Vai C. Đầu vào là mục 9.2, 9.6 của đặc tả và chữ ký ở mục 8.1, 8.4. Đầu ra là route `/api/courses` trong `btl2/app/server/src/`. Route nào xong thì B26 dùng được ngay, không chờ cả task.
+Vai A làm, vai C soát (từ 30/11). Đầu vào là mục 9.2, 9.6 của đặc tả và chữ ký ở mục 8.1, 8.4. Đầu ra là route `/api/courses` trong `btl2/app/server/src/`. Route nào xong thì B26 dùng được ngay, không chờ cả task.
 
 | Bước | Việc | Xong khi |
 | --- | --- | --- |
@@ -382,7 +399,7 @@ Vai C. Đầu vào là mục 9.2, 9.6 của đặc tả và chữ ký ở mục 
 
 ### B32. API thống kê và hàm
 
-Vai E. Đầu vào là mục 9.2, 9.6 của đặc tả và chữ ký ở mục 8.4, 8.5. Đầu ra là route thống kê và hai hàm trong `btl2/app/server/src/`.
+Vai A làm, vai E soát (từ 30/11). Đầu vào là mục 9.2, 9.6 của đặc tả và chữ ký ở mục 8.4, 8.5. Đầu ra là route thống kê và hai hàm trong `btl2/app/server/src/`.
 
 | Bước | Việc | Xong khi |
 | --- | --- | --- |
@@ -395,7 +412,7 @@ Vai E. Đầu vào là mục 9.2, 9.6 của đặc tả và chữ ký ở mục 
 
 ### B26. Màn hình 3.1: form khóa học
 
-Vai B. Đầu vào là mục 9.3 của đặc tả. Đầu ra là `btl2/app/web/src/pages/CourseFormModal.jsx` và ô "Acting as instructor" ở thanh trên cùng. Bước 1 đến 3 làm từ Sprint 3, chỉ cần B13 và route tra cứu của B12; bước 4, 5 cần B25.
+Vai A làm, vai B soát (từ 30/11). Đầu vào là mục 9.3 của đặc tả. Đầu ra là `btl2/app/web/src/pages/CourseFormModal.jsx` và ô "Acting as instructor" ở thanh trên cùng. Bước 1 đến 3 làm từ Sprint 3, chỉ cần B13 và route tra cứu của B12; bước 4, 5 cần B25.
 
 | Bước | Việc | Xong khi |
 | --- | --- | --- |
@@ -407,7 +424,7 @@ Vai B. Đầu vào là mục 9.3 của đặc tả. Đầu ra là `btl2/app/web/
 
 ### B27. Màn hình 3.2: danh sách khóa học
 
-Vai D. Đầu vào là mục 9.4 của đặc tả. Đầu ra là `btl2/app/web/src/pages/CourseListPage.jsx`.
+Vai A làm, vai D soát (từ 30/11). Đầu vào là mục 9.4 của đặc tả. Đầu ra là `btl2/app/web/src/pages/CourseListPage.jsx`.
 
 | Bước | Việc | Xong khi |
 | --- | --- | --- |
@@ -419,7 +436,7 @@ Vai D. Đầu vào là mục 9.4 của đặc tả. Đầu ra là `btl2/app/web/
 
 ### B28. Màn hình 3.3: thống kê và tiến độ học viên
 
-Vai E. Đầu vào là mục 9.5 của đặc tả. Đầu ra là `btl2/app/web/src/pages/StatisticsPage.jsx`.
+Vai A làm, vai E soát (từ 30/11). Đầu vào là mục 9.5 của đặc tả. Đầu ra là `btl2/app/web/src/pages/StatisticsPage.jsx`.
 
 | Bước | Việc | Xong khi |
 | --- | --- | --- |
@@ -446,7 +463,7 @@ Cả nhóm, bắt đầu từ Sprint 2 chứ không dồn vào tuần cuối. Đ
 | Bước | Việc | Xong khi |
 | --- | --- | --- |
 | 1 | Sau Cổng 1, mỗi vai soát rồi viết một trang cho cụm ràng buộc của mình (`cum-tai-khoan.md`, `cum-khoa-hoc.md`, `cum-quiz.md`, `cum-hoc-tap.md`, `cum-tuong-tac.md`): vế nào khai báo, vế nào trigger và vì sao (mục 6 của đặc tả), thao tác DML được kiểm, và kết quả soát. Cách soát và file được sửa ở mục Soát phần viết trước của `AGENTS.md` (thêm 29/11); vai B soát cụm Tài khoản của vai A. Vai A viết thêm trang câu hỏi chung `cau-hoi-chung.md`: vì sao SQL Server (D1), vì sao Score lưu thành cột (D3), vì sao không cài bằng trigger những vế khai báo được, cách đổi chủ khóa | Đủ sáu file; năm pull request soát đã ghép |
-| 2 | Sau Cổng 3, người đứng tên mỗi mục phần 2 viết một trang (`muc-2-1.md`, `muc-2-2-1.md`, `muc-2-2-2.md`, `muc-2-3.md`, `muc-2-4.md`; tên đặt 30/11): mục đích nghiệp vụ, đối tượng SQL và bảng liên quan, thao tác DML ảnh hưởng (với trigger), cách chạy demo, ba câu giảng viên có thể hỏi kèm câu trả lời | Đủ năm file |
+| 2 | Khi mục phần 2 của vai mình đã lên `main`, người soát mục đó (vai A với 2.2.1) soát theo mục Soát của `AGENTS.md` rồi viết một trang kèm kết quả soát (`muc-2-1.md`, `muc-2-2-1.md`, `muc-2-2-2.md`, `muc-2-3.md`, `muc-2-4.md`; tên đặt 30/11): mục đích nghiệp vụ, đối tượng SQL và bảng liên quan, thao tác DML ảnh hưởng (với trigger), cách chạy demo, ba câu giảng viên có thể hỏi kèm câu trả lời | Đủ năm file |
 | 3 | Hai buổi trình bày (sau Cổng 2 cho ràng buộc, trong Sprint 4 cho phần 2): mỗi người trình bày cụm và mục của vai mình dự phòng, vai chính sửa chỗ sai | Năm người đều đã trình bày cả hai buổi |
 | 4 | Mỗi người tự chạy được mọi file demo trên máy mình | Năm người xác nhận |
 
@@ -477,7 +494,7 @@ Vai A, cả nhóm gửi ảnh. Đầu vào là ảnh trong `btl2/docs/hinh/`, b�
 | --- | --- | --- | --- | --- |
 | D1 đến D11 | Mười một quyết định ở mục 2 của đặc tả | Thứ Hai 2/11 (B01) | Như đặc tả | Chốt 1/11, như đề xuất |
 | H1 | Hạn nộp, ngày demo, có phải nộp file hay báo cáo không, demo bao lâu và trên máy nào | Thứ Sáu 6/11 (gia hạn từ 2/11) | Hỏi giảng viên | Chưa có |
-| H2 | Ai giữ vai nào, ai dự phòng cho ai | Thứ Sáu 6/11 (gia hạn từ 2/11) | Vai A là anh; dự phòng theo cột Dự phòng | Chưa chốt |
+| H2 | Ai giữ vai nào, ai dự phòng cho ai | Thứ Sáu 6/11 (gia hạn từ 2/11) | Vai A là anh; dự phòng theo cột Dự phòng | Chốt 30/11: anh giao Claude chia, bảng ở mục Vai và phân công gợi ý. Cùng ngày anh đổi cách chia việc: vai A làm mọi task, vai B đến E soát |
 | H3 | Máy demo và máy dự phòng | Thứ Sáu 6/11 | Máy anh làm máy demo vì bản ghép nằm sẵn ở đó và SQL Server đã chạy thật; một máy Windows dựng từ `ban-ghep/` làm dự phòng. Đổi nếu H1 cho biết phải demo trên máy phòng lab | Chưa chốt |
 
 ## Nhật ký thực hiện
@@ -527,3 +544,7 @@ Vai A, cả nhóm gửi ảnh. Đầu vào là ảnh trong `btl2/docs/hinh/`, b�
 | 30/11 | B22 | Anh duyệt vá mục 8.3 của đặc tả trước khi vai C viết B22. Lúc phân tích dự án em thấy bảng DML của 8.3 sót hai đường, khi kiểm lại thấy thêm đường thứ ba. Chạy thử trên database thật trong một giao dịch rồi hủy, dùng dữ liệu dựng sẵn của `test-03-quizzes.sql`: `UPDATE QUIZ_ATTEMPT SET Passed = 1` ở lần làm quiz thường được nhận; chỉ đổi QuestionNo để chuyển đáp án đúng chưa ai chọn từ câu 5 sang câu 2 được R08 cho qua, và câu 5 của lần làm 9002 đổi từ sai thành đúng; chuyển câu 3 chưa có lựa chọn sang quiz 9002 được R24 cho qua (đặt RelatedLessonID về NULL trong cùng câu), tổng điểm hai quiz đổi từ 7 và 1 thành 6 và 2. Sau ROLLBACK không còn dòng hay view nào sót lại. Sửa đặc tả 8.3: trigger trên ANSWER_OPTION, QUIZ_QUESTION và QUIZ_ATTEMPT chạy ở mọi UPDATE, không lọc theo cột, và tính lại cho lần làm lấy từ cả inserted lẫn deleted; bảng DML thêm UPDATE cột khóa của ANSWER_OPTION và QUIZ_QUESTION, câu ghi tay Passed, AttemptID cũ của SELECTS; demo thêm bước ghi tay Passed. Kế hoạch: B22 bước 3 thêm bốn case, điểm dễ hỏng số 10 mở rộng. Từ điển không đổi vì mục 6 chỉ ghi công thức. Bản trước khi sửa nằm ở commit 5942e9b nên không chép vào archive. |
 | 30/11 | B12 | Theo yêu cầu của anh làm tiếp phần của vai A. Route `GET /api/lookups/learners/:id/enrollments` kiểm mã bằng `Number()` nên nhận `1e3` thành học viên 1000 (trả 200) và để `2147483648` xuống SQL Server (trả 500). Viết test trước (`test/lookups.test.js`, sáu mã sai), thấy đúng hai case FAIL như trên, rồi mới sửa: hàm `positiveId` mới ở `src/ids.js` (chữ số không có 0 đứng đầu, tối đa 2147483647), dùng cho route này và cho route `GET /api/courses/:id` thay hàm kiểm riêng của nó (thông báo giữ nguyên, năm test cũ vẫn qua). `npm test` 19 pass; gọi thật học viên 10 và khóa 8, khóa 99 vẫn đúng. Đặc tả 9.6 thêm luật cho route của B25, B32: mã trên đường dẫn luôn kiểm bằng `positiveId`; mã trong chuỗi truy vấn hay thân yêu cầu chỉ kiểm khi có mặt, thiếu thì truyền NULL để thủ tục tự báo lỗi (51012, 51034 với `(none)`) hoặc bỏ điều kiện lọc. Lệch kế hoạch: B12 đã duyệt ngày 28/11, và `courses.js` là file của B25 (vai C) nhưng vai C chưa bắt đầu. |
 | 30/11 | B30 | Viết ba trang của vai A trong `btl2/docs/giai-thich/`: `cum-tai-khoan.md` (bước 1: R01, R02, R17 khai báo, R07, R16 trigger, vì sao mỗi ràng buộc cần trigger ở hai phía, dữ liệu mẫu và demo của cụm; mục Kết quả soát để chờ vai B), `cau-hoi-chung.md` (bước 1: D1, D3, vế khai báo được, đổi chủ khóa) và `muc-2-2-1.md` (bước 2: mục đích, view và bốn trigger, năm nhóm thao tác DML, demo, ba câu hỏi kèm trả lời). Mỗi câu trả lời dẫn tên case test có thật; riêng lời giải thích DELETE MODULE không cần trigger đã chạy thử trong một giao dịch rồi hủy (lỗi 547 của `FK_LESSON_MODULE`), `demo-2-2-1.sql` và phần Accounts cluster của `demo-constraints.sql` chạy lại cho đúng kết quả ghi trong trang. R06 cũng nằm trong phạm vi soát của vai B (bảng Soát của `AGENTS.md`), nên `muc-2-2-1.md` có mục Kết quả soát để chờ như trang cụm. Bước 2 của B30 ghi thêm tên năm trang mục phần 2. Lệch kế hoạch: `muc-2-2-1.md` thuộc bước 2, vốn chờ Cổng 3, nhưng mục 2.2.1 đã xong nên viết trước. |
+| 30/11 | B01, H2 | Anh giao Claude tự chia vai cho bốn bạn. Vai B: Phạm Vũ Khôi Nguyên (nguyenpham143), vì bạn làm Part 2 và Part 3 của BTL1 nên nắm lược đồ sát nhất, hợp với vai nặng nhất và là dự phòng của vai A. Vai C: Kiều Gia Bảo (kgbao0905, ghép theo chữ đầu vì tài khoản không có tên hiển thị). Vai D: Lê Bảo Huy (huylehcmutk24-blip). Vai E: Nguyễn Hồng Huy Hoàng (hoangnguyen2807). Ba vai C, D, E chia theo thứ tự trong bảng thành viên của BTL1 vì ba bạn cùng làm Part 1 và Part 2. Ghi bảng phân vai dưới bảng vai, cột Người làm của B21 đến B28 và B32, dòng H2 (Chốt), bước 3 của B01; `AGENTS.md` trỏ agent của các bạn tới bảng phân vai. Chưa điền tên vào ba dòng chú thích đầu các file SQL ghi "name filled in after B01": file viết trước thì để người soát xác nhận, file của B21 đến B24 thì người làm tự điền. |
+| 30/11 | B33 | Lệch kế hoạch: anh yêu cầu chuẩn bị phần viết báo cáo ngay, nên làm bước 3 của B33 trước khi có H1 và trước B29. Tạo `btl2/docs/bao-cao/` với ba file. `4-physical-design.md` (Part 4, nối số sau Part 3 của BTL1 như bài mẫu): viết đủ 4.1 (kiểu dữ liệu, hai bảng trích, đếm ràng buộc, bảng 25 ràng buộc chia khai báo và trigger, một trigger mẫu), 4.2 (cách nạp, số dòng 25 bảng, tám khóa học) và 4.4.1 (mục 2.2.1); 4.3, 4.4.2, 4.5, 4.6 là dòng `> TODO` chờ B21 đến B24. `5-application.md` (Part 5): kiến trúc, bảng xử lý lỗi và đoạn hộp thoại 3.1 theo phần đang chạy thật; phần còn lại là chỗ chờ. `README.md`: tình trạng từng mục, sáu việc anh cần quyết (đánh số, Conclusion, bảng phân công, độ dài mã trích, đường lên Overleaf, đường các bạn gửi phần viết vì `AGENTS.md` chưa cho vai B đến E sửa thư mục này), dự thảo bảng phân công chép từ cột Người làm, bảng bằng chứng theo phiếu chấm (bước 1 của B33: 15 ảnh đang có phủ 1.1, 1.2, 2.2.1 và một phần 3.1; B05-1 phải chụp lại vì dòng test đã cũ) và việc mỗi bạn gửi. Mã trích chép nguyên từ file SQL và đã soát bằng script: mọi tên đối tượng có trong `btl2/sql/`, mọi dòng mã có trong file nguồn (riêng Listing 4.3 rút còn khóa 1, chỗ lược có chú thích), không câu nào quá 35 từ, không gạch đầu dòng. Không chạy lại được `dem` và `test` trong phiên này vì từ phiên này không nối được `localhost,1433`; số dòng lấy từ ảnh B05-1 (dựng 28/11, file dữ liệu không đổi từ 27/11). Chưa sửa `tools/xuat_latex.py`, chưa đụng Overleaf. Chờ anh duyệt |
+| 30/11 | B33 | Anh chốt: vai A viết toàn bộ báo cáo BTL2, vai B đến E không viết phần nào của báo cáo. Các bạn vẫn làm task, chụp ảnh kết quả vào `btl2/docs/hinh/` và viết trang `giai-thich/muc-2-x.md` của mình (B30 bước 2); vai A lấy mã, lý do và ảnh từ đó để viết bảy mục còn chờ khi từng task ghép vào `main`. `AGENTS.md` giữ nguyên. README của `btl2/docs/bao-cao/` và các dòng `> TODO` đã sửa theo; việc chờ anh quyết còn năm |
+| 30/11 | B01, H2 | Lệch kế hoạch: anh quyết đổi cách chia việc. Anh và Claude làm mọi task còn lại từ đầu đến cuối (B21 đến B28, B32, B33); vai B đến E không viết task nào, chỉ soát cụm ràng buộc, mục phần 2 và phần ứng dụng đi kèm của vai mình. Sửa theo: mục Tình hình (dòng phần 2, đoạn Việc kế tiếp), Cách dùng kế hoạch, Vai và phân công (đổi tên cột "Mục phần 2 đứng tên" thành "Mục phần 2", thêm đoạn nói ai soát gì), cột Vai gợi ý và Người làm của B21 đến B28 và B32 trong bảng Tiến độ, dòng đầu chín mục task, B30 bước 2 (người soát viết trang `muc-2-x.md` kèm kết quả soát), dòng H2. `AGENTS.md` sửa cùng lượt: vai A viết mọi file của task, thêm bảng và các bước soát mục phần 2. Bản trước ở `docs/archive/ke-hoach-btl2-2026-11-30-truoc-doi-cach-chia-viec.md` và `docs/archive/AGENTS-2026-11-30-truoc-doi-cach-chia-viec.md` |

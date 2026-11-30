@@ -41,3 +41,5 @@ Các file ở đây đã bị bản khác thay thế, chỉ giữ để tra lý 
 | `B13-1-courses-danh-muc-2026-11-29-truoc-giao-dien-udemy.png` | Ảnh trang Courses của B13 lúc giao diện còn là Ant Design mặc định, thanh trên màu tối | `docs/btl2/hinh/B13-1-courses-danh-muc.png` | 29/11/2026 |
 | `B26-2-loi-kiem-tra-2026-11-29-truoc-giao-dien-udemy.png` | Ảnh lỗi kiểm tra của hộp thoại 3.1 trước khi đổi sang giao diện tham khảo Udemy | `docs/btl2/hinh/B26-2-loi-kiem-tra.png` | 29/11/2026 |
 | `dac-ta-btl2-2026-11-29-truoc-giao-dien-udemy.md` | Đặc tả BTL2 trước khi thêm quyết định D12 và mục 9.7 về giao diện tham khảo Udemy | `docs/btl2/dac-ta-btl2.md` | 29/11/2026 |
+| `AGENTS-2026-11-30-truoc-doi-cach-chia-viec.md` | AGENTS.md khi vai B đến E còn tự viết B21 đến B28 và B32 trên nhánh riêng | `AGENTS.md` | 30/11/2026 |
+| `ke-hoach-btl2-2026-11-30-truoc-doi-cach-chia-viec.md` | Kế hoạch BTL2 khi cột Người làm của B21 đến B28 và B32 còn là bốn bạn | `btl2/docs/ke-hoach-btl2.md` | 30/11/2026 |
