@@ -408,19 +408,21 @@ Công thức theo mục 6 của từ điển. Score là tổng Points của các
 
 View `vw_AttemptQuestionResult(AttemptID, QuizID, QuestionNo, Points, IsCorrectlyAnswered)` tính từng câu của từng lần làm; các trigger Score chỉ cộng từ view này cho các lần làm bị ảnh hưởng.
 
-Passed phụ thuộc Score nên Score phải tính trước. Thứ tự đó do cấu trúc trigger bảo đảm: trigger trên SELECTS, ANSWER_OPTION, QUIZ_QUESTION chỉ ghi Score; câu UPDATE Score đó kích hoạt trigger lồng trg_QUIZ_ATTEMPT_ScorePassed. Trigger này làm hai bước theo đúng thứ tự B trước A: tính lại Score của các dòng bị chạm từ view (ra đúng giá trị vừa ghi), rồi tính Passed từ Score đó. Câu INSERT QUIZ_ATTEMPT và câu UPDATE ghi tay Score cũng đi qua trigger này, nên Score không bao giờ giữ giá trị nhập tay và Passed không bao giờ tính từ điểm giả. `RECURSIVE_TRIGGERS OFF` làm câu ghi Score, Passed bên trong trigger không kích hoạt lại chính nó. Trong SQL Server, `UPDATE(Score)` đúng khi cột có trong mệnh đề SET kể cả khi giá trị không đổi, nên Passed vẫn được tính lại khi chỉ tổng điểm của quiz thay đổi.
+Passed phụ thuộc Score nên Score phải tính trước. Thứ tự đó do cấu trúc trigger bảo đảm: trigger trên SELECTS, ANSWER_OPTION, QUIZ_QUESTION chỉ ghi Score; câu UPDATE Score đó kích hoạt trigger lồng trg_QUIZ_ATTEMPT_ScorePassed. Trigger này làm hai bước theo đúng thứ tự B trước A: tính lại Score của các dòng bị chạm từ view (ra đúng giá trị vừa ghi), rồi tính Passed từ Score đó. Câu INSERT QUIZ_ATTEMPT và mọi câu UPDATE QUIZ_ATTEMPT, kể cả câu ghi tay Score hay Passed, cũng đi qua trigger này, nên hai cột không bao giờ giữ giá trị nhập tay và Passed không bao giờ tính từ điểm giả. `RECURSIVE_TRIGGERS OFF` làm câu ghi Score, Passed bên trong trigger không kích hoạt lại chính nó. Trigger này chạy ở mọi câu UPDATE, không lọc theo cột, nên Passed vẫn được tính lại khi trigger khác ghi Score mà giá trị không đổi, ví dụ khi chỉ tổng điểm của quiz thay đổi.
+
+Ba trigger trên ANSWER_OPTION, QUIZ_QUESTION và QUIZ_ATTEMPT chạy ở mọi câu UPDATE chứ không lọc bằng `UPDATE()` theo cột, và mọi trigger tính lại cho các lần làm lấy từ cả inserted lẫn deleted (thêm 30/11/2026). Lý do là đổi khóa cũng làm đổi giá trị dẫn xuất, và chạy thử trong một giao dịch rồi hủy cho thấy R08, R24 và khóa ngoại đều cho ba câu sau đi qua. Câu thứ nhất chỉ đổi QuestionNo để chuyển một lựa chọn đúng chưa ai chọn sang câu hỏi khác, không chạm IsCorrect, nên tập đáp án đúng của cả hai câu đổi. Câu thứ hai chuyển một câu hỏi chưa có lựa chọn sang quiz khác, làm đổi tổng điểm của cả hai quiz. Câu thứ ba ghi tay Passed, cột sẽ giữ giá trị giả nếu trigger chỉ chạy khi Score, SubmittedAt hoặc QuizID đổi. Cách này giống quyết định ngày 28/11 cho R08: trg_ANSWER_OPTION_R08_OptionRules cũng kiểm mọi UPDATE.
 
 | Bảng | Thao tác | Ảnh hưởng | Trigger |
 | --- | --- | --- | --- |
-| SELECTS | INSERT, UPDATE, DELETE | Score của lần làm đó, kéo theo Passed | trg_SELECTS_Score |
-| ANSWER_OPTION | INSERT (thêm đáp án đúng làm câu từng đúng thành sai), UPDATE IsCorrect, DELETE | Score của mọi lần làm quiz đó | trg_ANSWER_OPTION_Score |
-| QUIZ_QUESTION | INSERT, DELETE (đổi tổng điểm), UPDATE Points | Score và tổng điểm, kéo theo Passed | trg_QUIZ_QUESTION_Score |
-| QUIZ_ATTEMPT | INSERT; UPDATE Score, SubmittedAt, QuizID | Score của chính dòng đó, tính lại từ view và ghi đè giá trị nhập tay, rồi Passed | trg_QUIZ_ATTEMPT_ScorePassed |
+| SELECTS | INSERT, UPDATE, DELETE | Score của lần làm ở cả dòng mới lẫn dòng cũ (UPDATE AttemptID chuyển lựa chọn giữa hai lần làm), kéo theo Passed | trg_SELECTS_Score |
+| ANSWER_OPTION | INSERT (thêm đáp án đúng làm câu từng đúng thành sai), UPDATE IsCorrect, UPDATE cột khóa (chuyển lựa chọn sang câu hỏi khác, kể cả lựa chọn đúng chưa ai chọn), DELETE | Score của mọi lần làm ở quiz cũ và quiz mới | trg_ANSWER_OPTION_Score |
+| QUIZ_QUESTION | INSERT, DELETE (đổi tổng điểm), UPDATE Points, UPDATE cột khóa (chuyển câu hỏi chưa có lựa chọn sang quiz khác) | Score và tổng điểm của quiz cũ và quiz mới, kéo theo Passed | trg_QUIZ_QUESTION_Score |
+| QUIZ_ATTEMPT | INSERT; mọi UPDATE, gồm câu ghi tay Score hay Passed, đổi SubmittedAt, đổi QuizID | Score của chính dòng đó, tính lại từ view và ghi đè giá trị nhập tay, rồi Passed tính từ Score đó | trg_QUIZ_ATTEMPT_ScorePassed |
 | QUIZ | UPDATE PassingScore, QuizType | Passed của mọi lần làm quiz đó | trg_QUIZ_Passed |
 
 DELETE trên QUIZ_ATTEMPT không cần xử lý vì dòng chứa giá trị dẫn xuất đã mất.
 
-Demo: chọn thêm một đáp án làm Score đổi; đổi IsCorrect của một lựa chọn làm Score mọi lần làm đổi theo; hạ PassingScore từ 70 xuống 60 làm lần làm 4 điểm thành Passed 1; nộp lần làm đang dở làm Passed từ NULL thành giá trị; ghi tay Score = 100 cho một lần làm thì Score trở về giá trị tính; một câu UPDATE chạm nhiều dòng SELECTS cho kết quả đúng.
+Demo: chọn thêm một đáp án làm Score đổi; đổi IsCorrect của một lựa chọn làm Score mọi lần làm đổi theo; hạ PassingScore từ 70 xuống 60 làm lần làm 4 điểm thành Passed 1; nộp lần làm đang dở làm Passed từ NULL thành giá trị; ghi tay Score = 100 cho một lần làm thì Score trở về giá trị tính; ghi tay Passed = 1 cho lần làm 4 điểm thì Passed trở về 0; một câu UPDATE chạm nhiều dòng SELECTS cho kết quả đúng.
 
 ### 8.4 Thủ tục truy vấn (mục 2.3)
 
