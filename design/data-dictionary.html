@@ -63,13 +63,13 @@ table td:first-child { font-variant-numeric: tabular-nums; }
 <header>
   <div class="eyebrow">BTL1 Hệ cơ sở dữ liệu · Nhóm 5 · Online Learning Platform</div>
   <h1>Từ điển dữ liệu U0 (Data Dictionary)</h1>
-  <div class="pill">v1.7, ngày 29/11/2026 (v1.0 frozen ngày 5/10/2026)</div>
+  <div class="pill">v1.8, ngày 1/12/2026 (v1.0 frozen ngày 5/10/2026)</div>
   <nav aria-label="Mục lục"><a href="#cac-diem-da-chot-o-g0">Các điểm đã chốt ở G0</a><a href="#1-quy-uoc-dat-ten">1. Quy ước đặt tên</a><a href="#2-thuc-the">2. Thực thể</a><a href="#3-thuoc-tinh">3. Thuộc tính</a><a href="#4-tap-gia-tri">4. Tập giá trị</a><a href="#5-quan-he">5. Quan hệ</a><a href="#6-thuoc-tinh-dan-xuat">6. Thuộc tính dẫn xuất</a><a href="#7-thanh-phan-bat-buoc-cua-eerd">7. Thành phần bắt buộc của EERD</a><a href="#8-ung-vien-rang-buoc-phat-sinh-khi-lap-tu-dien">8. Ứng viên ràng buộc phát sinh khi lập từ điển</a><a href="#9-rang-buoc-ngu-nghia-cua-muc-1-3">9. Ràng buộc ngữ nghĩa của mục 1.3</a><a href="#changelog">Changelog</a></nav>
   <div class="legend">Loại thuộc tính:
     <span class="kind k-key">key</span><span class="kind k-pkey">partial key</span><span class="kind k-mv">multivalued</span><span class="kind k-der">derived</span><span class="kind k-comp">composite</span><span class="kind k-simple">simple</span>
   </div>
 </header>
-<p><strong>Phiên bản v1.7, ngày 29/11/2026 (v1.0 frozen ngày 5/10/2026).</strong> Lập ngày 4/10/2026 từ thiết kế U0 mà nhóm đã duyệt; nhóm duyệt ở cổng G0 ngày 5/10/2026 và chấp nhận cả chín điểm trong bảng dưới. Bản v1.1 chỉ thêm mục 9 (ràng buộc ngữ nghĩa của 1.3 và cách cài ở BTL2), không đổi tên, thuộc tính hay quan hệ nào. Bản v1.2 bỏ luật đủ 18 tuổi và ghi rằng mục 9 chờ đồng bộ với bản 1.3 của nhóm phụ trách. Bản v1.3 chỉ sửa ghi chú của mục 9 theo các ràng buộc 8, 17, 18, 19 đã sửa trong báo cáo. Bản v1.4 phục vụ BTL2: Score và Passed của QUIZ_ATTEMPT lưu thành cột do trigger tính, và mục 9 thay bằng 25 ràng buộc R01 đến R25 của bản 1.3 đã nộp.</p>
+<p><strong>Phiên bản v1.8, ngày 1/12/2026 (v1.0 frozen ngày 5/10/2026).</strong> Lập ngày 4/10/2026 từ thiết kế U0 mà nhóm đã duyệt; nhóm duyệt ở cổng G0 ngày 5/10/2026 và chấp nhận cả chín điểm trong bảng dưới. Bản v1.1 chỉ thêm mục 9 (ràng buộc ngữ nghĩa của 1.3 và cách cài ở BTL2), không đổi tên, thuộc tính hay quan hệ nào. Bản v1.2 bỏ luật đủ 18 tuổi và ghi rằng mục 9 chờ đồng bộ với bản 1.3 của nhóm phụ trách. Bản v1.3 chỉ sửa ghi chú của mục 9 theo các ràng buộc 8, 17, 18, 19 đã sửa trong báo cáo. Bản v1.4 phục vụ BTL2: Score và Passed của QUIZ_ATTEMPT lưu thành cột do trigger tính, và mục 9 thay bằng 25 ràng buộc R01 đến R25 của bản 1.3 đã nộp.</p>
 <p>Từ G0, file này là nguồn duy nhất cho tên gọi, thuộc tính, quan hệ và ràng buộc tham gia. EERD, mục 1.2.2, mục 1.3 và lược đồ quan hệ đều phải khớp với nó. Muốn đổi bất cứ thứ gì thì sửa ở đây trước, tăng số phiên bản và ghi vào Changelog ở cuối file, rồi mới sửa hình và văn bản.</p>
 <p>File này ghi "cái gì". Lý do của từng quyết định thiết kế nằm ở <code>thiet-ke-U0.md</code> và <code>dictionary-1.2-huong-B.md</code>. Cột định nghĩa viết bằng tiếng Anh để chép thẳng vào báo cáo. Kiểm tra bằng lệnh <code>python3 tools/kiem_tra_nhat_quan.py tu-dien</code>, lệnh này đối chiếu file với <code>thiet-ke-U0.md</code>.</p>
 <h2 id="cac-diem-da-chot-o-g0">Các điểm đã chốt ở G0</h2>
@@ -862,7 +862,7 @@ table td:first-child { font-variant-numeric: tabular-nums; }
 <td>Date and time the course first became Live</td>
 <td>TIMESTAMP</td>
 <td>Yes</td>
-<td></td>
+<td>Có giá trị khi và chỉ khi Status là Live hoặc Unpublished, vì khóa đã Live không quay về Draft, In Review hay Needs Fixes (v1.8)</td>
 </tr>
 <tr>
 <td>LearningOutcome</td>
@@ -2241,7 +2241,7 @@ table td:first-child { font-variant-numeric: tabular-nums; }
 <td>C21</td>
 <td>Không đổi topic sau khi khóa đã Live</td>
 <td>COURSE, TOPIC</td>
-<td>Trigger trg_TAGGED_WITH_R05_LockedAfterLive chặn INSERT, UPDATE, DELETE trên TAGGED_WITH của khóa có PublishedAt khác NULL (đã từng Live)</td>
+<td>Trigger trg_TAGGED_WITH_R05_LockedAfterLive chặn INSERT, UPDATE, DELETE trên TAGGED_WITH của khóa có PublishedAt khác NULL (đã từng Live). CHECK CK_COURSE_LivePublishedAt buộc PublishedAt có giá trị khi và chỉ khi Status là Live hoặc Unpublished, để dấu "đã từng Live" không thể thiếu (v1.8)</td>
 </tr>
 <tr>
 <td>R06</td>
@@ -2439,6 +2439,11 @@ table td:first-child { font-variant-numeric: tabular-nums; }
 <td>v1.7</td>
 <td>29/11/2026</td>
 <td>Chỉ đổi đường dẫn sau khi tổ chức lại thư mục repo (quyết định của anh ngày 29/11): file này dời từ <code>docs/design/</code> lên <code>design/</code>, ba chỗ nhắc <code>docs/report/</code> nay ghi <code>btl1/report/</code>. Không đổi thực thể, thuộc tính, quan hệ hay ràng buộc nào.</td>
+</tr>
+<tr>
+<td>v1.8</td>
+<td>1/12/2026</td>
+<td>Phục vụ BTL2 (task B29, anh duyệt ngày 1/12). Ràng buộc 5 dựa vào PublishedAt khác NULL để biết khóa đã từng Live, nhưng không gì buộc PublishedAt có giá trị khi khóa Live, nên một câu UPDATE tay đưa khóa sang Live mà quên PublishedAt sẽ để topic sửa được. Thêm ghi chú cho COURSE.PublishedAt và cho cột Enforcement của R05: CHECK CK_COURSE_LivePublishedAt, PublishedAt có giá trị khi và chỉ khi Status là Live hoặc Unpublished (cùng dạng ứng viên C30). Không đổi tên, thuộc tính, quan hệ hay ràng buộc tham gia nào nên EERD, 1.2 và lược đồ BTL1 không phải sửa</td>
 </tr>
 </tbody>
 </table></div>

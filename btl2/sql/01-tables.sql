@@ -116,7 +116,10 @@ CREATE TABLE dbo.COURSE (
     CONSTRAINT CK_COURSE_Level CHECK (Level IN ('Beginner', 'Intermediate', 'Expert', 'All Levels')),
     CONSTRAINT CK_COURSE_Status CHECK (Status IN ('Draft', 'In Review', 'Needs Fixes', 'Live', 'Unpublished')),
     CONSTRAINT CK_COURSE_TitleNotBlank CHECK (LEN(TRIM(Title)) > 0),
-    CONSTRAINT CK_COURSE_PublishedAt CHECK (PublishedAt IS NULL OR PublishedAt >= CreatedAt)
+    CONSTRAINT CK_COURSE_PublishedAt CHECK (PublishedAt IS NULL OR PublishedAt >= CreatedAt),
+    CONSTRAINT CK_COURSE_LivePublishedAt CHECK (
+        (Status IN ('Live', 'Unpublished') AND PublishedAt IS NOT NULL)
+        OR (Status NOT IN ('Live', 'Unpublished') AND PublishedAt IS NULL))
 );
 GO
 
@@ -195,6 +198,7 @@ CREATE TABLE dbo.MODULE (
     CONSTRAINT PK_MODULE PRIMARY KEY (CourseID, ModuleNo),
     CONSTRAINT FK_MODULE_COURSE FOREIGN KEY (CourseID) REFERENCES dbo.COURSE (CourseID),
     CONSTRAINT UQ_MODULE_Order UNIQUE (CourseID, DisplayOrder),
+    CONSTRAINT CK_MODULE_ModuleNo CHECK (ModuleNo > 0),
     CONSTRAINT CK_MODULE_DisplayOrder CHECK (DisplayOrder > 0)
 );
 GO
@@ -256,6 +260,7 @@ CREATE TABLE dbo.QUIZ_QUESTION (
     CONSTRAINT FK_QUIZ_QUESTION_QUIZ FOREIGN KEY (QuizID) REFERENCES dbo.QUIZ (QuizID),
     CONSTRAINT FK_QUIZ_QUESTION_LESSON_Related FOREIGN KEY (RelatedLessonID) REFERENCES dbo.LESSON (LessonID),
     CONSTRAINT CK_QUIZ_QUESTION_QuestionType CHECK (QuestionType IN ('Multiple Choice', 'Multiple Selection')),
+    CONSTRAINT CK_QUIZ_QUESTION_QuestionNo CHECK (QuestionNo > 0),
     CONSTRAINT CK_QUIZ_QUESTION_Points CHECK (Points > 0)
 );
 GO
@@ -377,6 +382,7 @@ CREATE TABLE dbo.QUESTION_REPLY (
     CONSTRAINT FK_QUESTION_REPLY_COURSE_QUESTION FOREIGN KEY (QuestionID) REFERENCES dbo.COURSE_QUESTION (QuestionID),
     CONSTRAINT FK_QUESTION_REPLY_USER_ACCOUNT_Author FOREIGN KEY (AuthorID) REFERENCES dbo.USER_ACCOUNT (UserID),
     CONSTRAINT CK_QUESTION_REPLY_Status CHECK (Status IN ('Visible', 'Hidden')),
+    CONSTRAINT CK_QUESTION_REPLY_ReplyNo CHECK (ReplyNo > 0),
     INDEX UX_QUESTION_REPLY_R14_OneTop UNIQUE NONCLUSTERED (QuestionID) WHERE IsTopAnswer = 1
 );
 GO

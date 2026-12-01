@@ -159,8 +159,10 @@ Rubric 1.1 chấm "Ràng buộc", không chỉ ràng buộc ngữ nghĩa. Ngoài
 | CATEGORY | CK_CATEGORY_NotOwnParent | `ParentCategoryID IS NULL OR ParentCategoryID <> CategoryID` |
 | COURSE | CK_COURSE_TitleNotBlank | `LEN(TRIM(Title)) > 0` |
 | COURSE | CK_COURSE_PublishedAt | `PublishedAt IS NULL OR PublishedAt >= CreatedAt` |
+| COURSE | CK_COURSE_LivePublishedAt | `(Status IN ('Live', 'Unpublished') AND PublishedAt IS NOT NULL) OR (Status NOT IN ('Live', 'Unpublished') AND PublishedAt IS NULL)`: PublishedAt có giá trị khi và chỉ khi khóa đã Live, để ràng buộc 5 không lọt khi Status được đổi bằng tay (từ điển v1.8, thêm 1/12/2026 ở B29, anh duyệt) |
 | MODULE | UQ_MODULE_Order | `UNIQUE (CourseID, DisplayOrder)` |
 | MODULE, LESSON, QUIZ | CK_MODULE_DisplayOrder và tương tự | `DisplayOrder > 0` |
+| MODULE, QUIZ_QUESTION, QUESTION_REPLY | CK_MODULE_ModuleNo, CK_QUIZ_QUESTION_QuestionNo, CK_QUESTION_REPLY_ReplyNo | `ModuleNo > 0`, `QuestionNo > 0`, `ReplyNo > 0`: từ điển ghi ba khóa riêng phần này là số nguyên dương (thêm 1/12/2026 ở B29; OptionNo đã có CK_ANSWER_OPTION_R08_MaxFive) |
 | LESSON | CK_LESSON_Duration | `DurationMinutes >= 0` (từ điển cho phép 0) |
 | QUIZ_QUESTION | CK_QUIZ_QUESTION_Points | `Points > 0` |
 | ANSWER_OPTION | CK_ANSWER_OPTION_R08_MaxFive | `OptionNo BETWEEN 1 AND 5`. Cùng khóa chính (QuizID, QuestionNo, OptionNo), nó cài trọn vế "tối đa 5 lựa chọn" của ràng buộc 8 (mục 6) |
@@ -236,7 +238,7 @@ Vế "ít nhất một" của ràng buộc 4 và 8 kiểm được vì trigger S
 | 2 | Tối đa một đơn Pending mỗi tài khoản | Mục lọc duy nhất | UX_INSTRUCTOR_APPLICATION_R02_OnePending trên (ApplicantID) với `WHERE Status = 'Pending'` | INSERT, UPDATE | Khai báo |
 | 3 | Mỗi khóa đúng một chủ | Mục lọc cho "nhiều nhất một", trigger cho "ít nhất một" | UX_TEACHES_R03_OneOwner trên (CourseID) với `WHERE IsOwner = 1`; trg_TEACHES_R03_OwnerRequired; trg_COURSE_R03_OwnerBeforeSubmit | UPDATE, DELETE trên TEACHES khi COURSE còn tồn tại; UPDATE Status của COURSE sang khác Draft | Khóa học |
 | 4 | Có topic thì đúng một topic chính | Mục lọc cho "nhiều nhất một", trigger cho "ít nhất một" | UX_TAGGED_WITH_R04_OnePrimary trên (CourseID) với `WHERE IsPrimary = 1`; trg_TAGGED_WITH_R04_PrimaryRequired | INSERT, UPDATE, DELETE trên TAGGED_WITH; khóa còn ít nhất một topic thì phải có đúng một topic chính | Khóa học |
-| 5 | Không đổi topic sau khi khóa đã Live | Trigger | trg_TAGGED_WITH_R05_LockedAfterLive | INSERT, UPDATE, DELETE trên TAGGED_WITH của khóa có PublishedAt khác NULL (đã từng Live) | Khóa học |
+| 5 | Không đổi topic sau khi khóa đã Live | Trigger, kèm CHECK CK_COURSE_LivePublishedAt (mục 5.3) giữ cho dấu PublishedAt luôn đúng | trg_TAGGED_WITH_R05_LockedAfterLive | INSERT, UPDATE, DELETE trên TAGGED_WITH của khóa có PublishedAt khác NULL (đã từng Live) | Khóa học |
 | 6 | Điều kiện gửi duyệt | Trigger, là mục 2.2.1 | Mục 8.2 | Mục 8.2 | 2.2.1 |
 | 7 | Admin không duyệt khóa mình dạy | Trigger | trg_PUBLICATION_REVIEW_R07_ReviewerNotTeaching; trg_TEACHES_R07_NotReviewer | INSERT, UPDATE ReviewerID hoặc CourseID trên PUBLICATION_REVIEW; INSERT, UPDATE trên TEACHES khi giảng viên đó đã duyệt một lần gửi của khóa | Tài khoản |
 | 8 | Tối đa 5 lựa chọn; Multiple Choice đúng một đáp án đúng; Multiple Selection ít nhất hai | Khóa chính và CHECK cho "tối đa 5", trigger cho số đáp án đúng | Khai báo: PK_ANSWER_OPTION (QuizID, QuestionNo, OptionNo) và CK_ANSWER_OPTION_R08_MaxFive (mục 5.3). Trigger: trg_ANSWER_OPTION_R08_OptionRules; trg_QUIZ_QUESTION_R08_TypeChange | Khai báo: INSERT, UPDATE OptionNo. Trigger: INSERT, UPDATE IsCorrect hoặc cột khóa (chuyển lựa chọn sang câu hỏi khác), DELETE trên ANSWER_OPTION; UPDATE QuestionType. Trigger chỉ kiểm số đáp án đúng theo QuestionType, ở câu hỏi đã có ít nhất một lựa chọn, giữ tham gia bán phần của HAS_OPTION như ghi chú C09 của từ điển | Quiz |
@@ -329,9 +331,9 @@ CREATE OR ALTER PROCEDURE dbo.usp_Course_Delete @CourseID INT, @ActorInstructorI
 
 usp_Course_Insert tạo khóa ở Draft với CreatedAt là thời điểm hiện tại, và thêm dòng TEACHES (IsOwner 1, IsVisible 1) cho người tạo trong cùng giao dịch. usp_Course_Update ghi đè mọi cột được truyền; cột cho phép NULL nhận NULL thì xóa giá trị.
 
-Bảy kiểm tra chung của Insert và Update (51001 đến 51007) nằm trong một thủ tục phụ `usp_Course_CheckFields`, để hai thủ tục luôn áp cùng một luật (thêm 30/11/2026 ở B21). Thủ tục phụ cũng làm sạch giá trị trước khi lưu: Title và Language cắt khoảng trắng hai đầu, và 51002, 51008 tính trên bản đã cắt; Subtitle hay Description chỉ có khoảng trắng thì lưu NULL; Level và Status lưu theo đúng cách viết hoa của tập giá trị dù người gọi viết khác. Gọi Update với Status trùng giá trị hiện tại không phải là đổi trạng thái, nên giảng viên đồng dạy làm được và không sinh PUBLICATION_REVIEW. Khi một mã truyền vào là NULL, chỗ của nó trong thông báo in `(none)`, giống `{actor}`.
+Bảy kiểm tra chung của Insert và Update (51001 đến 51007) nằm trong một thủ tục phụ `usp_Course_CheckFields`, để hai thủ tục luôn áp cùng một luật (thêm 30/11/2026 ở B21). Thủ tục phụ cũng làm sạch giá trị trước khi lưu: Title và Language cắt khoảng trắng hai đầu, và 51002, 51008 tính trên bản đã cắt; Subtitle hay Description chỉ có khoảng trắng thì lưu NULL; Level và Status lưu theo đúng cách viết hoa của tập giá trị dù người gọi viết khác. Gọi Update với Status trùng giá trị hiện tại không phải là đổi trạng thái, nên giảng viên đồng dạy làm được và không sinh PUBLICATION_REVIEW. Tham số bắt buộc nào là NULL thì thủ tục báo riêng là thiếu tham số đó (ví dụ `Course category is required. Choose a subcategory.`) thay vì in `(none)` trong thông báo; Language rỗng và Language quá dài cũng tách thành hai câu (sửa 1/12/2026 ở B29, vì đề đòi thông báo nói rõ vấn đề).
 
-@ActorInstructorID là giảng viên đang thao tác. Ứng dụng không có đăng nhập vì đề không đòi; nó lấy giảng viên này từ ô "Acting as instructor" (mục 9.3) và gửi kèm mọi lệnh sửa, xóa. Luật quyền: giảng viên nào dạy khóa (có dòng TEACHES) thì sửa được nội dung; chỉ chủ khóa được đổi Status và được xóa. Bài mẫu 9 điểm cũng kiểm quyền sở hữu ở thủ tục sửa và xóa. Khi @ActorInstructorID là NULL, chỗ `{actor}` trong thông báo in `(none)`.
+@ActorInstructorID là giảng viên đang thao tác. Ứng dụng không có đăng nhập vì đề không đòi; nó lấy giảng viên này từ ô "Acting as instructor" (mục 9.3) và gửi kèm mọi lệnh sửa, xóa. Luật quyền: giảng viên nào dạy khóa (có dòng TEACHES) thì sửa được nội dung; chỉ chủ khóa được đổi Status và được xóa. Bài mẫu 9 điểm cũng kiểm quyền sở hữu ở thủ tục sửa và xóa. Khi @ActorInstructorID là NULL, Update báo `An acting instructor is required to edit course {id}.` (51012), còn Delete báo 51034 như với người không phải chủ (sửa 1/12/2026 ở B29).
 
 #### 8.1.2 Kiểm tra và thông báo
 
@@ -339,20 +341,20 @@ Kiểm theo thứ tự trong bảng, dừng ở lỗi đầu tiên. Trong thông
 
 | Số lỗi | Thủ tục | Điều kiện lỗi | Thông báo |
 | --- | --- | --- | --- |
-| 51020 | Update | CourseID không tồn tại | `Course {id} does not exist.` |
-| 51012 | Update | @ActorInstructorID NULL hoặc không có dòng TEACHES của khóa | `Instructor {actor} does not teach course {id}.` |
+| 51020 | Update | CourseID NULL; CourseID không tồn tại | `Course ID is required.`; `Course {id} does not exist.` |
+| 51012 | Update | @ActorInstructorID NULL; không có dòng TEACHES của khóa | `An acting instructor is required to edit course {id}.`; `Instructor {actor} does not teach course {id}.` |
 | 51021 | Update | Khóa đang In Review | `Course {id} is in review and cannot be edited until an administrator decides.` |
 | 51001 | Insert, Update | Title NULL hoặc chỉ có khoảng trắng | `Course title is required.` |
 | 51002 | Insert, Update | Title sau khi cắt khoảng trắng ngắn hơn 5 hoặc dài hơn 120 ký tự | `Course title must be 5 to 120 characters (got {n}).` |
 | 51003 | Insert, Update | Subtitle dài hơn 160 ký tự | `Course subtitle must be at most 160 characters (got {n}).` |
 | 51004 | Insert, Update | Level khác NULL và ngoài tập giá trị | `Level '{v}' is not valid. Use Beginner, Intermediate, Expert or All Levels.` |
-| 51005 | Insert, Update | Language rỗng hoặc dài hơn 40 ký tự | `Course language is required and must be at most 40 characters.` |
-| 51006 | Insert, Update | CategoryID NULL hoặc không tồn tại | `Category {id} does not exist.` |
+| 51005 | Insert, Update | Language NULL hoặc rỗng; dài hơn 40 ký tự | `Course language is required.`; `Course language must be at most 40 characters (got {n}).` |
+| 51006 | Insert, Update | CategoryID NULL; không tồn tại | `Course category is required. Choose a subcategory.`; `Category {id} does not exist.` |
 | 51007 | Insert, Update | Danh mục là cấp trên (ứng viên C29 của từ điển) | `Category '{name}' is a top-level category. Choose one of its subcategories.` |
-| 51010 | Insert | OwnerInstructorID không có trong INSTRUCTOR | `User {id} is not an instructor.` |
+| 51010 | Insert | OwnerInstructorID NULL; không có trong INSTRUCTOR | `Course owner is required.`; `User {id} is not an instructor.` |
 | 51011 | Insert | Tài khoản giảng viên không Active | `Instructor {id} cannot create courses while the account is {status}.` |
 | 51008 | Insert, Update | Chủ khóa đã có khóa khác cùng tiêu đề (không phân biệt hoa thường) | `Instructor {id} already owns a course titled '{title}'.` |
-| 51022 | Update | Status ngoài tập giá trị | `Status '{v}' is not valid.` |
+| 51022 | Update | Status NULL; ngoài tập giá trị | `Course status is required.`; `Status '{v}' is not valid. Use Draft, In Review, Needs Fixes, Live or Unpublished.` |
 | 51013 | Update | Status khác giá trị hiện tại mà người thao tác không phải chủ khóa | `Only the owner of course {id} can change its status.` |
 | 51023 | Update | Chuyển trạng thái không có trong bảng 8.1.3 | `Course {id} cannot move from {old} to {new}. Allowed: {list}.` |
 
@@ -376,7 +378,7 @@ Kiểm theo thứ tự trong bảng, dừng ở lỗi đầu tiên. Hai lý do n
 
 | Số lỗi | Điều kiện chặn | Thông báo | Dữ liệu mẫu chạm tới |
 | --- | --- | --- | --- |
-| 51030 | CourseID không tồn tại | `Course {id} does not exist.` | Khóa 99 |
+| 51030 | CourseID NULL; không tồn tại | `Course ID is required.`; `Course {id} does not exist.` | Khóa NULL; khóa 99 |
 | 51034 | @ActorInstructorID không phải chủ khóa | `Only the owner of course {id} can delete it.` | Giảng viên khác xóa khóa 8 |
 | 51032 | Có ENROLLMENT | `Course {id} has {n} enrollments. A course with learners cannot be deleted.` | Khóa 1 đến 5 |
 | 51033 | Có PUBLICATION_REVIEW | `Course {id} has {n} publication reviews in its history and cannot be deleted.` | Khóa 6, 7 |
@@ -452,7 +454,7 @@ ORDER BY
     c.CourseID;
 ```
 
-usp_Course_Statistics là nguồn của màn hình 3.3 và là nơi tính COURSE.AverageRating. Nó nối COURSE, CATEGORY, ENROLLMENT và COURSE_REVIEW (LEFT JOIN, chỉ đánh giá Visible; quan hệ 1:1 với ENROLLMENT nên không nhân dòng). WHERE: khóa Live hoặc Unpublished; EnrolledAt từ @FromDate đến hết ngày @ToDate; danh mục như usp_Course_Search. GROUP BY khóa. HAVING: số ghi danh ít nhất @MinEnrollments, và nếu @MinAvgRating khác NULL thì điểm trung bình ít nhất bằng nó. ORDER BY điểm trung bình giảm dần (NULL cuối), số ghi danh giảm dần, Title. Cột trả về: CourseID, Title, CategoryName, Status, EnrollmentCount, CompletedCount, CompletionRate (phần trăm, một chữ số thập phân), ReviewCount, AverageRating (một chữ số thập phân).
+usp_Course_Statistics là nguồn của màn hình 3.3 và là nơi tính COURSE.AverageRating. Nó nối COURSE, CATEGORY, ENROLLMENT và COURSE_REVIEW (LEFT JOIN, chỉ đánh giá Visible; quan hệ 1:1 với ENROLLMENT nên không nhân dòng). WHERE: khóa Live hoặc Unpublished; EnrolledAt từ @FromDate đến hết ngày @ToDate; danh mục như usp_Course_Search. GROUP BY khóa. HAVING: số ghi danh ít nhất @MinEnrollments, và nếu @MinAvgRating khác NULL thì điểm trung bình ít nhất bằng nó; điểm trung bình đem so là bản làm tròn một chữ số như cột AverageRating, để khóa hiện 4.8 qua được mức 4.8 (sửa 1/12/2026 ở B29). ORDER BY điểm trung bình giảm dần (NULL cuối), số ghi danh giảm dần, Title. Cột trả về: CourseID, Title, CategoryName, Status, EnrollmentCount, CompletedCount, CompletionRate (phần trăm, một chữ số thập phân), ReviewCount, AverageRating (một chữ số thập phân).
 
 Thêm 30/11/2026 ở B23. `@SortDir` khai báo VARCHAR(20) chứ không phải VARCHAR(4), vì tham số 4 ký tự sẽ cắt im lặng `DESCENDING` thành `DESC` và nhận giá trị sai. `@SortBy`, `@SortDir` nhận NULL thì dùng mặc định; `@MinEnrollments` nhận NULL thì là 1, nhận 0 thì cho kết quả như 1 vì ENROLLMENT nối bằng INNER JOIN. Từ khóa rỗng hoặc chỉ có khoảng trắng không lọc; ký tự `\` cũng được thoát cùng `%`, `_`, `[`. usp_Course_Search nối TEACHES và USER_ACCOUNT bằng LEFT JOIN, để một khóa Draft chưa có dòng chủ vẫn hiện với OwnerID rỗng. usp_Course_Statistics làm SQL Server in cảnh báo "Null value is eliminated by an aggregate": đó là các lần ghi danh chưa có đánh giá Visible mà COUNT và AVG phải bỏ qua, không phải lỗi.
 
@@ -461,7 +463,7 @@ Thêm 30/11/2026 ở B23. `@SortDir` khai báo VARCHAR(20) chứ không phải V
 | 52001 | Search | @SortBy ngoài năm giá trị | `SortBy must be one of Title, CreatedAt, PublishedAt, Level, Status.` |
 | 52002 | Search | @SortDir khác ASC, DESC | `SortDir must be ASC or DESC.` |
 | 52003 | Search | @Level ngoài tập giá trị | Như 51004 |
-| 52004 | Search | @Status ngoài tập giá trị | `Status '{v}' is not valid.` |
+| 52004 | Search | @Status ngoài tập giá trị | `Status '{v}' is not valid. Use Draft, In Review, Needs Fixes, Live or Unpublished.` |
 | 52005 | Cả hai | @CategoryID không tồn tại | `Category {id} does not exist.` |
 | 52011 | Statistics | @FromDate sau @ToDate | `FromDate {from} is after ToDate {to}.` |
 | 52012 | Statistics | @MinEnrollments âm | `MinEnrollments cannot be negative.` |
@@ -551,7 +553,7 @@ Thêm 1/12/2026 ở B28. Mọi ngày dựng bằng `format('YYYY-MM-DD')` của 
 | Không kết nối được database | 503 | `Cannot connect to the database. Check that SQL Server is running.` |
 | Lỗi khác | 500 | `Unexpected database error.`, chi tiết chỉ ghi ở log máy chủ |
 
-Mã trên đường dẫn (`:id` của khóa, học viên, lần ghi danh) luôn được kiểm bằng `positiveId` trong `app/server/src/ids.js` trước khi chạm database: chỉ nhận chữ số không có số 0 đứng đầu, tối đa 2147483647, sai thì trả 400 BAD_REQUEST. Mã trong chuỗi truy vấn hay thân yêu cầu (`categoryId`, `actorId`, `actorInstructorId`, `ownerInstructorId`) chỉ được kiểm như vậy khi có mặt; thiếu thì máy chủ truyền NULL xuống thủ tục, để thủ tục tự báo lỗi nghiệp vụ (ví dụ 51012, 51034 với `(none)` ở mục 8.1.1) hoặc bỏ điều kiện lọc. Không dùng `Number()` vì nó nhận `1e3` thành 1000 và để số vượt tầm INT xuống SQL Server thành lỗi 500 (thêm 30/11/2026). Thân phản hồi lỗi luôn là `{ code, message }`. `code` là số lỗi SQL Server khi lỗi đến từ SQL Server, ngược lại là một trong BAD_REQUEST, NOT_FOUND, DB_UNAVAILABLE, INTERNAL (thêm 27/11/2026 ở B12).
+Mã trên đường dẫn (`:id` của khóa, học viên, lần ghi danh) luôn được kiểm bằng `positiveId` trong `app/server/src/ids.js` trước khi chạm database: chỉ nhận chữ số không có số 0 đứng đầu, tối đa 2147483647, sai thì trả 400 BAD_REQUEST. Mã trong chuỗi truy vấn hay thân yêu cầu (`categoryId`, `actorId`, `actorInstructorId`, `ownerInstructorId`) chỉ được kiểm như vậy khi có mặt; thiếu thì máy chủ truyền NULL xuống thủ tục, để thủ tục tự báo lỗi nghiệp vụ (ví dụ 51012 hay 51034 khi thiếu người thao tác, mục 8.1.1) hoặc bỏ điều kiện lọc. Không dùng `Number()` vì nó nhận `1e3` thành 1000 và để số vượt tầm INT xuống SQL Server thành lỗi 500 (thêm 30/11/2026). Thân phản hồi lỗi luôn là `{ code, message }`. `code` là số lỗi SQL Server khi lỗi đến từ SQL Server, ngược lại là một trong BAD_REQUEST, NOT_FOUND, DB_UNAVAILABLE, INTERNAL (thêm 27/11/2026 ở B12).
 
 
 ### 9.7 Giao diện tham khảo Udemy

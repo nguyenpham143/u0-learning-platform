@@ -103,18 +103,18 @@ EXEC test.ExpectError
     @Case = N'2.1 Insert blocked: the language is empty',
     @Sql = N'DECLARE @id INT;
 EXEC dbo.usp_Course_Insert N''Valid title'', NULL, NULL, NULL, N'''', 5, 6, @id OUTPUT;',
-    @ErrorNumber = 51005;
+    @ErrorNumber = 51005, @MessageContains = N'Course language is required.';
 EXEC test.ExpectError
     @Case = N'2.1 Insert blocked: the language has 41 characters',
     @Sql = N'DECLARE @l NVARCHAR(4000) = REPLICATE(N''x'', 41);
 DECLARE @id INT;
 EXEC dbo.usp_Course_Insert N''Valid title'', NULL, NULL, NULL, @l, 5, 6, @id OUTPUT;',
-    @ErrorNumber = 51005;
+    @ErrorNumber = 51005, @MessageContains = N'Course language must be at most 40 characters (got 41).';
 EXEC test.ExpectError
     @Case = N'2.1 Insert blocked: the category is NULL',
     @Sql = N'DECLARE @id INT;
 EXEC dbo.usp_Course_Insert N''Valid title'', NULL, NULL, NULL, N''English'', NULL, 6, @id OUTPUT;',
-    @ErrorNumber = 51006, @MessageContains = N'Category (none) does not exist.';
+    @ErrorNumber = 51006, @MessageContains = N'Course category is required. Choose a subcategory.';
 EXEC test.ExpectError
     @Case = N'2.1 Insert blocked: category 999 does not exist',
     @Sql = N'DECLARE @id INT;
@@ -134,7 +134,7 @@ EXEC test.ExpectError
     @Case = N'2.1 Insert blocked: no owner is given',
     @Sql = N'DECLARE @id INT;
 EXEC dbo.usp_Course_Insert N''Valid title'', NULL, NULL, NULL, N''English'', 5, NULL, @id OUTPUT;',
-    @ErrorNumber = 51010, @MessageContains = N'User (none) is not an instructor.';
+    @ErrorNumber = 51010, @MessageContains = N'Course owner is required.';
 EXEC test.ExpectError
     @Case = N'2.1 Insert blocked: the account of instructor 6 is Suspended',
     @Sql = N'UPDATE dbo.USER_ACCOUNT SET Status = ''Suspended'' WHERE UserID = 6;
@@ -187,6 +187,10 @@ EXEC test.ExpectError
     @Sql = N'EXEC dbo.usp_Course_Update 99, 6, N''Valid title'', NULL, NULL, NULL, N''English'', 5, ''Draft'';',
     @ErrorNumber = 51020, @MessageContains = N'Course 99 does not exist.';
 EXEC test.ExpectError
+    @Case = N'2.1 Update blocked: no course is given',
+    @Sql = N'EXEC dbo.usp_Course_Update NULL, 6, N''Valid title'', NULL, NULL, NULL, N''English'', 5, ''Draft'';',
+    @ErrorNumber = 51020, @MessageContains = N'Course ID is required.';
+EXEC test.ExpectError
     @Case = N'2.1 Update blocked: a missing course is reported before a missing actor',
     @Sql = N'EXEC dbo.usp_Course_Update 99, NULL, N''Valid title'', NULL, NULL, NULL, N''English'', 5, ''Draft'';',
     @ErrorNumber = 51020;
@@ -197,7 +201,7 @@ EXEC test.ExpectError
 EXEC test.ExpectError
     @Case = N'2.1 Update blocked: no actor is given',
     @Sql = N'EXEC dbo.usp_Course_Update 1, NULL, N''SQL Server for Beginners'', NULL, NULL, NULL, N''English'', 5, ''Live'';',
-    @ErrorNumber = 51012, @MessageContains = N'Instructor (none) does not teach course 1.';
+    @ErrorNumber = 51012, @MessageContains = N'An acting instructor is required to edit course 1.';
 EXEC test.ExpectError
     @Case = N'2.1 Update blocked: course 6 is In Review',
     @Sql = N'EXEC dbo.usp_Course_Update 6, 8, N''Machine Learning Basics'', NULL, NULL, NULL, N''English'', 4, ''In Review'';',
@@ -243,7 +247,11 @@ EXEC test.ExpectError
 EXEC test.ExpectError
     @Case = N'2.1 Update blocked: the status is outside the value set',
     @Sql = N'EXEC dbo.usp_Course_Update 9001, 6, N''Valid title'', NULL, NULL, NULL, N''English'', 5, ''Archived'';',
-    @ErrorNumber = 51022, @MessageContains = N'Status ''Archived'' is not valid.';
+    @ErrorNumber = 51022, @MessageContains = N'Status ''Archived'' is not valid. Use Draft, In Review, Needs Fixes, Live or Unpublished.';
+EXEC test.ExpectError
+    @Case = N'2.1 Update blocked: no status is given',
+    @Sql = N'EXEC dbo.usp_Course_Update 9001, 6, N''Valid title'', NULL, NULL, NULL, N''English'', 5, NULL;',
+    @ErrorNumber = 51022, @MessageContains = N'Course status is required.';
 EXEC test.ExpectError
     @Case = N'2.1 Update blocked: co-teacher 8 changes the status of course 9001',
     @Sql = N'EXEC dbo.usp_Course_Update 9001, 8, N''Test course with content'', NULL, NULL, NULL, N''English'', 5, ''In Review'';',
@@ -329,6 +337,10 @@ EXEC test.ExpectError
     @Sql = N'EXEC dbo.usp_Course_Delete 99, 6;',
     @ErrorNumber = 51030, @MessageContains = N'Course 99 does not exist.';
 EXEC test.ExpectError
+    @Case = N'2.1 Delete blocked: no course is given',
+    @Sql = N'EXEC dbo.usp_Course_Delete NULL, 6;',
+    @ErrorNumber = 51030, @MessageContains = N'Course ID is required.';
+EXEC test.ExpectError
     @Case = N'2.1 Delete blocked: instructor 7 is not the owner of course 8',
     @Sql = N'EXEC dbo.usp_Course_Delete 8, 7;',
     @ErrorNumber = 51034, @MessageContains = N'Only the owner of course 8 can delete it.';
@@ -359,7 +371,7 @@ EXEC test.ExpectError
 EXEC test.ExpectError
     @Case = N'2.1 Delete blocked: a course that is not Draft, has no learner and no review (inserted directly, spec 8.1.4)',
     @Sql = N'SET IDENTITY_INSERT dbo.COURSE ON;
-INSERT INTO dbo.COURSE (CourseID, Title, Language, Status, CreatedAt, CategoryID) VALUES (9010, N''Unpublished by hand'', N''English'', ''Unpublished'', ''2026-10-02 08:00:00'', 5);
+INSERT INTO dbo.COURSE (CourseID, Title, Language, Status, CreatedAt, PublishedAt, CategoryID) VALUES (9010, N''Unpublished by hand'', N''English'', ''Unpublished'', ''2026-10-02 08:00:00'', ''2026-10-03 08:00:00'', 5);
 SET IDENTITY_INSERT dbo.COURSE OFF;
 INSERT INTO dbo.TEACHES (InstructorID, CourseID, AssignedAt, IsOwner, IsVisible) VALUES (6, 9010, ''2026-10-02 08:00:00'', 1, 1);
 EXEC dbo.usp_Course_Delete 9010, 6;',

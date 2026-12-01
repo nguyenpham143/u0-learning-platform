@@ -37,7 +37,7 @@ EXEC test.ExpectError
 EXEC test.ExpectError
     @Case = N'2.3 Search blocked: the status is outside the value set',
     @Sql = N'EXEC dbo.usp_Course_Search @Status = ''Archived'';',
-    @ErrorNumber = 52004, @MessageContains = N'Status ''Archived'' is not valid.';
+    @ErrorNumber = 52004, @MessageContains = N'Status ''Archived'' is not valid. Use Draft, In Review, Needs Fixes, Live or Unpublished.';
 EXEC test.ExpectError
     @Case = N'2.3 Search blocked: category 999 does not exist',
     @Sql = N'EXEC dbo.usp_Course_Search @CategoryID = 999;',
@@ -258,6 +258,13 @@ EXEC test.ExpectOk
 INSERT INTO #s EXEC dbo.usp_Course_Statistics @MinEnrollments = 5, @MinAvgRating = 4.0;
 DECLARE @got NVARCHAR(1000) = COALESCE((SELECT STRING_AGG(CONCAT(CourseID, N'':'', EnrollmentCount, N''/'', CompletedCount, N''/'', CompletionRate, N''/'', ReviewCount, N''/'', COALESCE(CAST(AverageRating AS NVARCHAR(5)), N''NULL'')), N'' '') WITHIN GROUP (ORDER BY Pos) FROM #s), N'''');
 IF @got <> N''1:6/1/16.7/4/4.5'' THROW 59999, @got, 1;';
+EXEC test.ExpectOk
+    @Case = N'2.3 Statistics: HAVING compares the average as shown, so MinAvgRating 4.8 keeps course 3 (4.75 shown as 4.8)',
+    @Sql = N'CREATE TABLE #s (Pos INT IDENTITY(1,1), CourseID INT, Title NVARCHAR(120), CategoryName NVARCHAR(100), Status VARCHAR(20),
+    EnrollmentCount INT, CompletedCount INT, CompletionRate DECIMAL(5,1), ReviewCount INT, AverageRating DECIMAL(2,1));
+INSERT INTO #s EXEC dbo.usp_Course_Statistics @MinAvgRating = 4.8;
+DECLARE @got NVARCHAR(1000) = COALESCE((SELECT STRING_AGG(CONCAT(CourseID, N'':'', EnrollmentCount, N''/'', CompletedCount, N''/'', CompletionRate, N''/'', ReviewCount, N''/'', COALESCE(CAST(AverageRating AS NVARCHAR(5)), N''NULL'')), N'' '') WITHIN GROUP (ORDER BY Pos) FROM #s), N'''');
+IF @got <> N''3:3/0/0.0/2/4.8'' THROW 59999, @got, 1;';
 EXEC test.ExpectOk
     @Case = N'2.3 Statistics: MinEnrollments 0 gives the same rows as 1, because a course without enrollments has no row to count',
     @Sql = N'CREATE TABLE #s (Pos INT IDENTITY(1,1), CourseID INT, Title NVARCHAR(120), CategoryName NVARCHAR(100), Status VARCHAR(20),

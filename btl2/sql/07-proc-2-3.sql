@@ -45,7 +45,7 @@ BEGIN
     END
     IF @Status IS NOT NULL AND @Status NOT IN ('Draft', 'In Review', 'Needs Fixes', 'Live', 'Unpublished')
     BEGIN
-        SET @Msg = CONCAT(N'Status ''', @Status, N''' is not valid.');
+        SET @Msg = CONCAT(N'Status ''', @Status, N''' is not valid. Use Draft, In Review, Needs Fixes, Live or Unpublished.');
         THROW 52004, @Msg, 1;
     END
     IF @CategoryID IS NOT NULL AND NOT EXISTS (SELECT 1 FROM dbo.CATEGORY WHERE CategoryID = @CategoryID)
@@ -91,7 +91,8 @@ GO
 -- subcategories. GROUP BY gives one row per course, with the number of enrollments, how many of
 -- them are Completed, the completion rate in percent, the number of visible reviews and their
 -- average rating. HAVING keeps the courses with at least @MinEnrollments enrollments and, when
--- @MinAvgRating is given, an average rating of at least that value. ORDER BY puts the best average
+-- @MinAvgRating is given, an average rating of at least that value, compared with one decimal as the
+-- column shows it (4.75 shows 4.8 and passes 4.8). ORDER BY puts the best average
 -- first and a course without any visible review last.
 -- COURSE_REVIEW is joined with LEFT JOIN and is 1:1 with ENROLLMENT, so a review never repeats an
 -- enrollment row and COUNT(*) stays the number of enrollments. ENROLLMENT is joined with an inner
@@ -142,7 +143,7 @@ BEGIN
       AND (@CategoryID IS NULL OR c.CategoryID = @CategoryID OR cat.ParentCategoryID = @CategoryID)
     GROUP BY c.CourseID, c.Title, cat.Name, c.Status
     HAVING COUNT(*) >= @MinEnrollments
-       AND (@MinAvgRating IS NULL OR AVG(r.Rating) >= @MinAvgRating)
+       AND (@MinAvgRating IS NULL OR CAST(AVG(r.Rating) AS DECIMAL(2,1)) >= @MinAvgRating)
     ORDER BY CASE WHEN AVG(r.Rating) IS NULL THEN 1 ELSE 0 END,
              AVG(r.Rating) DESC, COUNT(*) DESC, c.Title;
 END;

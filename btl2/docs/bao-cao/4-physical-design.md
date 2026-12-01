@@ -42,7 +42,10 @@ CREATE TABLE dbo.COURSE (
     CONSTRAINT CK_COURSE_Level CHECK (Level IN ('Beginner', 'Intermediate', 'Expert', 'All Levels')),
     CONSTRAINT CK_COURSE_Status CHECK (Status IN ('Draft', 'In Review', 'Needs Fixes', 'Live', 'Unpublished')),
     CONSTRAINT CK_COURSE_TitleNotBlank CHECK (LEN(TRIM(Title)) > 0),
-    CONSTRAINT CK_COURSE_PublishedAt CHECK (PublishedAt IS NULL OR PublishedAt >= CreatedAt)
+    CONSTRAINT CK_COURSE_PublishedAt CHECK (PublishedAt IS NULL OR PublishedAt >= CreatedAt),
+    CONSTRAINT CK_COURSE_LivePublishedAt CHECK (
+        (Status IN ('Live', 'Unpublished') AND PublishedAt IS NOT NULL)
+        OR (Status NOT IN ('Live', 'Unpublished') AND PublishedAt IS NULL))
 );
 
 CREATE TABLE dbo.TEACHES (
@@ -60,7 +63,7 @@ CREATE TABLE dbo.TEACHES (
 
 ### 4.1.2 Data constraints
 
-The 25 tables declare 25 primary keys, 34 foreign keys, 36 CHECK constraints, 8 UNIQUE constraints and 4 filtered unique indexes. Every value set of Section 1.2.2 is a CHECK constraint on its column. Further CHECK constraints keep dates in order, numbers positive and the email format valid.
+The 25 tables declare 25 primary keys, 34 foreign keys, 40 CHECK constraints, 8 UNIQUE constraints and 4 filtered unique indexes. Every value set of Section 1.2.2 is a CHECK constraint on its column. Further CHECK constraints keep dates in order, numbers positive and the email format valid.
 
 Foreign keys take no action on delete, so a row that other rows still reference cannot be deleted. Four tables depend only on COURSE and cascade instead. They are COURSE_LEARNING_OUTCOME, COURSE_REQUIREMENT, TAGGED_WITH and TEACHES.
 
@@ -76,7 +79,7 @@ Table 4.2: How each semantic constraint of Section 1.3 is enforced
 | 2 | Pending application limit | `UX_INSTRUCTOR_APPLICATION_R02_OnePending`, a filtered unique index | None |
 | 3 | Course ownership | `UX_TEACHES_R03_OneOwner` for at most one owner | `trg_TEACHES_R03_OwnerRequired` and `trg_COURSE_R03_OwnerBeforeSubmit` for at least one owner |
 | 4 | Topic assignment | `UX_TAGGED_WITH_R04_OnePrimary` for at most one primary topic | `trg_TAGGED_WITH_R04_PrimaryRequired` for at least one |
-| 5 | Topic preservation | None | `trg_TAGGED_WITH_R05_LockedAfterLive` |
+| 5 | Topic preservation | `CK_COURSE_LivePublishedAt`, which keeps PublishedAt set exactly when the course is Live or Unpublished | `trg_TAGGED_WITH_R05_LockedAfterLive` |
 | 6 | Publication requirements | None | The four triggers of Section 4.4.1 |
 | 7 | Publication review independence | None | `trg_PUBLICATION_REVIEW_R07_ReviewerNotTeaching`, `trg_TEACHES_R07_NotReviewer` |
 | 8 | Question option validity | `PK_ANSWER_OPTION` and `CK_ANSWER_OPTION_R08_MaxFive` for at most five options | `trg_ANSWER_OPTION_R08_OptionRules` and `trg_QUIZ_QUESTION_R08_TypeChange` for the number of correct options |
@@ -198,7 +201,7 @@ Table 4.4: The eight sample courses
 
 ## 4.3 Data manipulation procedures
 
-Three stored procedures insert, update and delete rows of COURSE, and the application writes to this table only through them. Each procedure checks its input in a fixed order and stops at the first problem. It raises that problem with THROW, using a separate error number and a message that states the offending value.
+Three stored procedures insert, update and delete rows of COURSE, and the application writes to this table only through them. Each procedure checks its input in a fixed order and stops at the first problem. It raises that problem with THROW, using a separate error number and a message that names the missing parameter or states the offending value.
 
 Text parameters are declared NVARCHAR(4000) although the columns are shorter. A parameter of 120 characters would silently cut a longer title, and the length check would never see it.
 
@@ -208,20 +211,20 @@ Table 4.5: Checks of `usp_Course_Insert` and `usp_Course_Update`
 
 | Error | Procedure | Condition | Message |
 | --- | --- | --- | --- |
-| 51020 | Update | The course does not exist | `Course {id} does not exist.` |
-| 51012 | Update | The acting instructor does not teach the course | `Instructor {id} does not teach course {id}.` |
+| 51020 | Update | No course is given; the course does not exist | `Course ID is required.`; `Course {id} does not exist.` |
+| 51012 | Update | No acting instructor is given; the acting instructor does not teach the course | `An acting instructor is required to edit course {id}.`; `Instructor {id} does not teach course {id}.` |
 | 51021 | Update | The course is In Review | `Course {id} is in review and cannot be edited until an administrator decides.` |
 | 51001 | Both | The title is missing or blank | `Course title is required.` |
 | 51002 | Both | The title has fewer than 5 or more than 120 characters | `Course title must be 5 to 120 characters (got {n}).` |
 | 51003 | Both | The subtitle has more than 160 characters | `Course subtitle must be at most 160 characters (got {n}).` |
 | 51004 | Both | The level is outside its value set | `Level '{v}' is not valid. Use Beginner, Intermediate, Expert or All Levels.` |
-| 51005 | Both | The language is blank or longer than 40 characters | `Course language is required and must be at most 40 characters.` |
-| 51006 | Both | The category does not exist | `Category {id} does not exist.` |
+| 51005 | Both | The language is blank; the language is longer than 40 characters | `Course language is required.`; `Course language must be at most 40 characters (got {n}).` |
+| 51006 | Both | No category is given; the category does not exist | `Course category is required. Choose a subcategory.`; `Category {id} does not exist.` |
 | 51007 | Both | The category is a top-level category | `Category '{name}' is a top-level category. Choose one of its subcategories.` |
-| 51010 | Insert | The owner is not an instructor | `User {id} is not an instructor.` |
+| 51010 | Insert | No owner is given; the owner is not an instructor | `Course owner is required.`; `User {id} is not an instructor.` |
 | 51011 | Insert | The account of the owner is not Active | `Instructor {id} cannot create courses while the account is {status}.` |
 | 51008 | Both | The owner already has a course with this title | `Instructor {id} already owns a course titled '{title}'.` |
-| 51022 | Update | The status is outside its value set | `Status '{v}' is not valid.` |
+| 51022 | Update | No status is given; the status is outside its value set | `Course status is required.`; `Status '{v}' is not valid. Use Draft, In Review, Needs Fixes, Live or Unpublished.` |
 | 51013 | Update | A co-instructor tries to change the status | `Only the owner of course {id} can change its status.` |
 | 51023 | Update | The status change is not an allowed move | `Course {id} cannot move from {old} to {new}. Allowed: {list}.` |
 
@@ -233,7 +236,7 @@ Table 4.6: Checks of `usp_Course_Delete`
 
 | Error | Condition | Message |
 | --- | --- | --- |
-| 51030 | The course does not exist | `Course {id} does not exist.` |
+| 51030 | No course is given; the course does not exist | `Course ID is required.`; `Course {id} does not exist.` |
 | 51034 | The acting instructor is not the owner | `Only the owner of course {id} can delete it.` |
 | 51032 | The course has enrollments | `Course {id} has {n} enrollments. A course with learners cannot be deleted.` |
 | 51033 | The course has publication reviews | `Course {id} has {n} publication reviews in its history and cannot be deleted.` |
@@ -249,10 +252,14 @@ BEGIN
     SET XACT_ABORT ON;
     DECLARE @Msg NVARCHAR(2048), @Status VARCHAR(20), @Count INT;
 
+    IF @CourseID IS NULL
+    BEGIN
+        ;THROW 51030, N'Course ID is required.', 1;
+    END
     SELECT @Status = Status FROM dbo.COURSE WHERE CourseID = @CourseID;
     IF @Status IS NULL
     BEGIN
-        SET @Msg = CONCAT(N'Course ', COALESCE(CAST(@CourseID AS NVARCHAR(12)), N'(none)'), N' does not exist.');
+        SET @Msg = CONCAT(N'Course ', @CourseID, N' does not exist.');
         THROW 51030, @Msg, 1;
     END
     IF @ActorInstructorID IS NULL
@@ -553,7 +560,7 @@ BEGIN
 END;
 ```
 
-`usp_Course_Statistics` returns one row for each Live or Unpublished course that has enrollments. It joins COURSE, CATEGORY and ENROLLMENT, and adds the visible reviews with a LEFT JOIN. WHERE keeps the enrollments made between `@FromDate` and the end of `@ToDate`, and the courses of `@CategoryID`. GROUP BY computes the number of enrollments, the completed ones, the completion rate, the number of reviews and the average rating. HAVING keeps the courses that reach `@MinEnrollments` and, when it is given, `@MinAvgRating`. ORDER BY puts the best average first.
+`usp_Course_Statistics` returns one row for each Live or Unpublished course that has enrollments. It joins COURSE, CATEGORY and ENROLLMENT, and adds the visible reviews with a LEFT JOIN. WHERE keeps the enrollments made between `@FromDate` and the end of `@ToDate`, and the courses of `@CategoryID`. GROUP BY computes the number of enrollments, the completed ones, the completion rate, the number of reviews and the average rating. HAVING keeps the courses that reach `@MinEnrollments` and, when it is given, `@MinAvgRating`. The average is compared with one decimal, as the column shows it, so a course shown at 4.8 passes a minimum of 4.8. ORDER BY puts the best average first.
 
 Listing 4.11: The query of `usp_Course_Statistics` in `07-proc-2-3.sql`
 
@@ -580,7 +587,7 @@ BEGIN
       AND (@CategoryID IS NULL OR c.CategoryID = @CategoryID OR cat.ParentCategoryID = @CategoryID)
     GROUP BY c.CourseID, c.Title, cat.Name, c.Status
     HAVING COUNT(*) >= @MinEnrollments
-       AND (@MinAvgRating IS NULL OR AVG(r.Rating) >= @MinAvgRating)
+       AND (@MinAvgRating IS NULL OR CAST(AVG(r.Rating) AS DECIMAL(2,1)) >= @MinAvgRating)
     ORDER BY CASE WHEN AVG(r.Rating) IS NULL THEN 1 ELSE 0 END,
              AVG(r.Rating) DESC, COUNT(*) DESC, c.Title;
 END;
@@ -595,7 +602,7 @@ Table 4.11: Parameter checks of the two query procedures
 | 52001 | Search | `@SortBy` is not one of the five columns | `SortBy must be one of Title, CreatedAt, PublishedAt, Level, Status.` |
 | 52002 | Search | `@SortDir` is not ASC or DESC | `SortDir must be ASC or DESC.` |
 | 52003 | Search | `@Level` is outside its value set | `Level '{v}' is not valid. Use Beginner, Intermediate, Expert or All Levels.` |
-| 52004 | Search | `@Status` is outside its value set | `Status '{v}' is not valid.` |
+| 52004 | Search | `@Status` is outside its value set | `Status '{v}' is not valid. Use Draft, In Review, Needs Fixes, Live or Unpublished.` |
 | 52005 | Both | `@CategoryID` does not exist | `Category {id} does not exist.` |
 | 52011 | Statistics | `@FromDate` is after `@ToDate` | `FromDate {from} is after ToDate {to}.` |
 | 52012 | Statistics | `@MinEnrollments` is negative | `MinEnrollments cannot be negative.` |

@@ -363,8 +363,25 @@ EXEC test.ExpectOk
     @Sql = N'UPDATE dbo.COURSE SET Title = N''Renamed test course'' WHERE CourseID = 9001;';
 EXEC test.ExpectError
     @Case = N'5.3 CK_COURSE_PublishedAt blocked: published before it was created',
-    @Sql = N'UPDATE dbo.COURSE SET PublishedAt = ''2026-09-30 08:00:00'' WHERE CourseID = 9001;',
-    @ErrorNumber = 547, @MessageContains = N'CK_COURSE_PublishedAt';
+    @Sql = N'UPDATE dbo.COURSE SET Status = ''Unpublished'', PublishedAt = ''2026-09-30 08:00:00'' WHERE CourseID = 9001;',
+    @ErrorNumber = 547, @MessageContains = N'"CK_COURSE_PublishedAt"';
+-- Added 1/12/2026 in B29 (dictionary v1.8): PublishedAt is set exactly when the course is Live or
+-- Unpublished, so constraint 5, which reads PublishedAt as "has been Live", cannot be skipped.
+EXEC test.ExpectError
+    @Case = N'5.3 CK_COURSE_LivePublishedAt blocked: a Draft course gets a PublishedAt',
+    @Sql = N'UPDATE dbo.COURSE SET PublishedAt = ''2026-10-02 08:00:00'' WHERE CourseID = 9001;',
+    @ErrorNumber = 547, @MessageContains = N'CK_COURSE_LivePublishedAt';
+EXEC test.ExpectError
+    @Case = N'5.3 CK_COURSE_LivePublishedAt blocked: a course goes Live by hand without PublishedAt',
+    @Sql = N'UPDATE dbo.COURSE SET Status = ''Live'' WHERE CourseID = 9001;',
+    @ErrorNumber = 547, @MessageContains = N'CK_COURSE_LivePublishedAt';
+EXEC test.ExpectError
+    @Case = N'5.3 CK_COURSE_LivePublishedAt blocked: an Unpublished course is inserted without PublishedAt',
+    @Sql = N'INSERT INTO dbo.COURSE (Title, Language, Status, CreatedAt, CategoryID) VALUES (N''Unpublished without date'', N''English'', ''Unpublished'', ''2026-10-01 08:00:00'', 9002);',
+    @ErrorNumber = 547, @MessageContains = N'CK_COURSE_LivePublishedAt';
+EXEC test.ExpectOk
+    @Case = N'5.3 COURSE passes: an Unpublished course is inserted with its PublishedAt',
+    @Sql = N'INSERT INTO dbo.COURSE (Title, Language, Status, CreatedAt, PublishedAt, CategoryID) VALUES (N''Unpublished with date'', N''English'', ''Unpublished'', ''2026-10-01 08:00:00'', ''2026-10-02 08:00:00'', 9002);';
 GO
 
 EXEC test.ExpectError
@@ -403,6 +420,19 @@ EXEC test.ExpectError
     @Case = N'5.3 CK_ANSWER_OPTION_R08_MaxFive blocked: option number 0',
     @Sql = N'INSERT INTO dbo.ANSWER_OPTION (QuizID, QuestionNo, OptionNo, OptionText, IsCorrect) VALUES (9001, 1, 0, N''Option zero'', 0);',
     @ErrorNumber = 547, @MessageContains = N'CK_ANSWER_OPTION_R08_MaxFive';
+-- Added 1/12/2026 in B29: the dictionary calls the partial keys ModuleNo, QuestionNo and ReplyNo positive.
+EXEC test.ExpectError
+    @Case = N'5.3 CK_MODULE_ModuleNo blocked: module number 0',
+    @Sql = N'INSERT INTO dbo.MODULE (CourseID, ModuleNo, Title, DisplayOrder) VALUES (9001, 0, N''Module zero'', 3);',
+    @ErrorNumber = 547, @MessageContains = N'CK_MODULE_ModuleNo';
+EXEC test.ExpectError
+    @Case = N'5.3 CK_QUIZ_QUESTION_QuestionNo blocked: question number 0',
+    @Sql = N'INSERT INTO dbo.QUIZ_QUESTION (QuizID, QuestionNo, Prompt, QuestionType, Points) VALUES (9001, 0, N''Question zero'', ''Multiple Choice'', 1);',
+    @ErrorNumber = 547, @MessageContains = N'CK_QUIZ_QUESTION_QuestionNo';
+EXEC test.ExpectError
+    @Case = N'5.3 CK_QUESTION_REPLY_ReplyNo blocked: reply number 0',
+    @Sql = N'INSERT INTO dbo.QUESTION_REPLY (QuestionID, ReplyNo, Body, CreatedAt, IsTopAnswer, Status, AuthorID) VALUES (9001, 0, N''Reply zero'', ''2026-10-06 16:00:00'', 0, ''Visible'', 11);',
+    @ErrorNumber = 547, @MessageContains = N'CK_QUESTION_REPLY_ReplyNo';
 GO
 
 -- Enrollment 9001 was enrolled at 2026-10-05 10:00 and is Active.

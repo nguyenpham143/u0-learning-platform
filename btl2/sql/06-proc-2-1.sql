@@ -61,16 +61,25 @@ BEGIN
         END
         SET @Level = @CanonicalLevel;
     END
-    IF @Language IS NULL OR LEN(@Language) = 0 OR LEN(@Language) > 40
+    IF @Language IS NULL OR LEN(@Language) = 0
     BEGIN
-        ;THROW 51005, N'Course language is required and must be at most 40 characters.', 1;
+        ;THROW 51005, N'Course language is required.', 1;
+    END
+    IF LEN(@Language) > 40
+    BEGIN
+        SET @Msg = CONCAT(N'Course language must be at most 40 characters (got ', LEN(@Language), N').');
+        THROW 51005, @Msg, 1;
     END
 
     SELECT @CategoryFound = 1, @CategoryName = Name, @ParentCategoryID = ParentCategoryID
     FROM dbo.CATEGORY WHERE CategoryID = @CategoryID;
+    IF @CategoryID IS NULL
+    BEGIN
+        ;THROW 51006, N'Course category is required. Choose a subcategory.', 1;
+    END
     IF @CategoryFound = 0
     BEGIN
-        SET @Msg = CONCAT(N'Category ', COALESCE(CAST(@CategoryID AS NVARCHAR(12)), N'(none)'), N' does not exist.');
+        SET @Msg = CONCAT(N'Category ', @CategoryID, N' does not exist.');
         THROW 51006, @Msg, 1;
     END
     IF @ParentCategoryID IS NULL
@@ -100,9 +109,13 @@ BEGIN
     FROM dbo.INSTRUCTOR AS i
     JOIN dbo.USER_ACCOUNT AS u ON u.UserID = i.UserID
     WHERE i.UserID = @OwnerInstructorID;
+    IF @OwnerInstructorID IS NULL
+    BEGIN
+        ;THROW 51010, N'Course owner is required.', 1;
+    END
     IF @AccountStatus IS NULL
     BEGIN
-        SET @Msg = CONCAT(N'User ', COALESCE(CAST(@OwnerInstructorID AS NVARCHAR(12)), N'(none)'), N' is not an instructor.');
+        SET @Msg = CONCAT(N'User ', @OwnerInstructorID, N' is not an instructor.');
         THROW 51010, @Msg, 1;
     END
     IF @AccountStatus <> 'Active'
@@ -158,17 +171,24 @@ BEGIN
     DECLARE @Msg NVARCHAR(2048), @OldStatus VARCHAR(20), @NewStatus VARCHAR(20), @OwnerID INT,
             @Allowed NVARCHAR(60), @Now DATETIME2(0) = SYSDATETIME();
 
+    IF @CourseID IS NULL
+    BEGIN
+        ;THROW 51020, N'Course ID is required.', 1;
+    END
     SELECT @OldStatus = Status FROM dbo.COURSE WHERE CourseID = @CourseID;
     IF @OldStatus IS NULL
     BEGIN
-        SET @Msg = CONCAT(N'Course ', COALESCE(CAST(@CourseID AS NVARCHAR(12)), N'(none)'), N' does not exist.');
+        SET @Msg = CONCAT(N'Course ', @CourseID, N' does not exist.');
         THROW 51020, @Msg, 1;
     END
     IF @ActorInstructorID IS NULL
-       OR NOT EXISTS (SELECT 1 FROM dbo.TEACHES WHERE CourseID = @CourseID AND InstructorID = @ActorInstructorID)
     BEGIN
-        SET @Msg = CONCAT(N'Instructor ', COALESCE(CAST(@ActorInstructorID AS NVARCHAR(12)), N'(none)'),
-                          N' does not teach course ', @CourseID, N'.');
+        SET @Msg = CONCAT(N'An acting instructor is required to edit course ', @CourseID, N'.');
+        THROW 51012, @Msg, 1;
+    END
+    IF NOT EXISTS (SELECT 1 FROM dbo.TEACHES WHERE CourseID = @CourseID AND InstructorID = @ActorInstructorID)
+    BEGIN
+        SET @Msg = CONCAT(N'Instructor ', @ActorInstructorID, N' does not teach course ', @CourseID, N'.');
         THROW 51012, @Msg, 1;
     END
     IF @OldStatus = 'In Review'
@@ -192,9 +212,13 @@ BEGIN
     SELECT @NewStatus = v.Value
     FROM (VALUES ('Draft'), ('In Review'), ('Needs Fixes'), ('Live'), ('Unpublished')) AS v(Value)
     WHERE v.Value = @Status;
+    IF @Status IS NULL
+    BEGIN
+        ;THROW 51022, N'Course status is required.', 1;
+    END
     IF @NewStatus IS NULL
     BEGIN
-        SET @Msg = CONCAT(N'Status ''', COALESCE(@Status, '(none)'), N''' is not valid.');
+        SET @Msg = CONCAT(N'Status ''', @Status, N''' is not valid. Use Draft, In Review, Needs Fixes, Live or Unpublished.');
         THROW 51022, @Msg, 1;
     END
     IF @NewStatus <> @OldStatus AND (@OwnerID IS NULL OR @ActorInstructorID <> @OwnerID)
@@ -260,10 +284,14 @@ BEGIN
     SET XACT_ABORT ON;
     DECLARE @Msg NVARCHAR(2048), @Status VARCHAR(20), @Count INT;
 
+    IF @CourseID IS NULL
+    BEGIN
+        ;THROW 51030, N'Course ID is required.', 1;
+    END
     SELECT @Status = Status FROM dbo.COURSE WHERE CourseID = @CourseID;
     IF @Status IS NULL
     BEGIN
-        SET @Msg = CONCAT(N'Course ', COALESCE(CAST(@CourseID AS NVARCHAR(12)), N'(none)'), N' does not exist.');
+        SET @Msg = CONCAT(N'Course ', @CourseID, N' does not exist.');
         THROW 51030, @Msg, 1;
     END
     IF @ActorInstructorID IS NULL
