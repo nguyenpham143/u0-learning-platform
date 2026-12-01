@@ -1,5 +1,5 @@
 % Part 1 (1.1 đến 1.2.2), Part 2 (hình EERD) và danh mục nguồn
-% Sinh tự động bởi tools/xuat_latex.py từ docs/report/1-1-reference-systems.md, 1-2-proposed-system.md và references.md. Sửa file markdown rồi chạy lại script.
+% Sinh tự động bởi tools/xuat_latex.py từ btl1/report/1-1-reference-systems.md, 1-2-proposed-system.md và references.md. Sửa file markdown rồi chạy lại script.
 % emergencystretch cho TeX giãn dòng thêm khi một tên dài như COURSE_QUESTION rơi vào cuối dòng.
 % uchyph=0 cấm ngắt từ bắt đầu bằng chữ hoa, để tên thuộc tính như ReviewedAt không bị tách hai dòng.
 \setlength{\emergencystretch}{4em}
@@ -155,6 +155,16 @@ Finally, a COURSE\_\allowbreak{}REVIEW stores the rating that a learner gives a 
 % Part 3 (phần của bạn khác)
 % ======================================================================
 \IfFileExists{BTL/part3-mapping.tex}{\clearpage\input{BTL/part3-mapping}}{}
+
+% ======================================================================
+% Part 4 (BTL2, từ btl2/docs/bao-cao/4-physical-design.md)
+% ======================================================================
+\IfFileExists{BTL/part4-physical-design.tex}{\clearpage\input{BTL/part4-physical-design}}{}
+
+% ======================================================================
+% Part 5 (BTL2, từ btl2/docs/bao-cao/5-application.md)
+% ======================================================================
+\IfFileExists{BTL/part5-application.tex}{\clearpage\input{BTL/part5-application}}{}
 
 % ======================================================================
 % References

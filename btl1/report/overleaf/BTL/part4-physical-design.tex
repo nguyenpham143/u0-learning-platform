@@ -1,0 +1,1110 @@
+% Part 4. Physical database design
+% Sinh tự động bởi tools/xuat_latex.py từ btl2/docs/bao-cao/4-physical-design.md. Sửa file markdown rồi chạy lại script.
+% emergencystretch cho TeX giãn dòng thêm khi một tên dài như COURSE_QUESTION rơi vào cuối dòng.
+% uchyph=0 cấm ngắt từ bắt đầu bằng chữ hoa, để tên thuộc tính như ReviewedAt không bị tách hai dòng.
+\setlength{\emergencystretch}{4em}
+\uchyph=0
+
+\section*{Part 4. Physical database design}
+\phantomsection\addcontentsline{toc}{section}{Part 4. Physical database design}
+\setcounter{section}{4}\setcounter{subsection}{0}
+
+The relational schema of Part 3 is implemented on Microsoft SQL Server 2022, Developer edition, in a database named \texttt{U0Learning}. The scripts are in \texttt{btl2/sql/}. They run in the order of their file names, so tables come first, then views and triggers, then procedures and functions, and the sample data comes last.
+
+\subsection{Database creation and data constraints}
+
+\subsubsection{Creating tables}
+
+The script \texttt{01-tables.sql} creates the 25 tables of Part 3. Table names, column names and NULL rules are the same as in the relational schema. Only the data types change, as Table 4.1 shows.
+
+\par\medskip\noindent\textbf{Table 4.1:} Data types used on SQL Server\par\nobreak\smallskip
+
+\par\begingroup\small\setlength{\tabcolsep}{4pt}\setlength{\parskip}{0pt}\renewcommand{\arraystretch}{1.2}\centering
+\ifdefined\arrayrulecolor\arrayrulecolor{black}\fi
+\medskip
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.186\linewidth}|>{\raggedright\arraybackslash}p{0.253\linewidth}|>{\raggedright\arraybackslash}p{0.261\linewidth}|>{\raggedright\arraybackslash}p{0.222\linewidth}|}\hline
+\textbf{Type in Part 3} & \textbf{SQL Server type} & \textbf{Columns} & \textbf{Reason} \\ \hline\end{tabular}\par
+\nobreak\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.186\linewidth}|>{\raggedright\arraybackslash}p{0.253\linewidth}|>{\raggedright\arraybackslash}p{0.261\linewidth}|>{\raggedright\arraybackslash}p{0.222\linewidth}|}\hline
+INT, surrogate key & \texttt{INT IDENTITY(1,1)} & The 12 surrogate keys, such as CourseID & The server assigns the next key \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.186\linewidth}|>{\raggedright\arraybackslash}p{0.253\linewidth}|>{\raggedright\arraybackslash}p{0.261\linewidth}|>{\raggedright\arraybackslash}p{0.222\linewidth}|}\hline
+VARCHAR, text typed by people & \texttt{NVARCHAR(n)} & Titles, names, languages, option texts & Vietnamese names need Unicode \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.186\linewidth}|>{\raggedright\arraybackslash}p{0.253\linewidth}|>{\raggedright\arraybackslash}p{0.261\linewidth}|>{\raggedright\arraybackslash}p{0.222\linewidth}|}\hline
+VARCHAR, fixed codes & \texttt{VARCHAR(n)} & Email, every Status, Level, ContentType, QuizType & These values use ASCII only \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.186\linewidth}|>{\raggedright\arraybackslash}p{0.253\linewidth}|>{\raggedright\arraybackslash}p{0.261\linewidth}|>{\raggedright\arraybackslash}p{0.222\linewidth}|}\hline
+TEXT & \texttt{NVARCHAR(MAX)} & Description, Biography, Notes, Feedback, Body, Comment & TEXT is deprecated \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.186\linewidth}|>{\raggedright\arraybackslash}p{0.253\linewidth}|>{\raggedright\arraybackslash}p{0.261\linewidth}|>{\raggedright\arraybackslash}p{0.222\linewidth}|}\hline
+TIMESTAMP & \texttt{DATETIME2(0)} & Every column whose name ends with At & TIMESTAMP is a row version on SQL Server \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.186\linewidth}|>{\raggedright\arraybackslash}p{0.253\linewidth}|>{\raggedright\arraybackslash}p{0.261\linewidth}|>{\raggedright\arraybackslash}p{0.222\linewidth}|}\hline
+BOOLEAN & \texttt{BIT} & Every column whose name starts with Is & SQL Server has no BOOLEAN type \\ \hline\end{tabular}\par
+\medskip\endgroup
+
+The schema differs from Part 3 in two tables. QUIZ\_\allowbreak{}ATTEMPT stores Score and Passed as columns, because Section 4.4.2 computes these two derived attributes with triggers. QUIZ\_\allowbreak{}ATTEMPT also has a unique key on (AttemptID, QuizID). The foreign key of SELECTS references this pair instead of AttemptID alone, which enforces constraint 23.
+
+Listing 4.1 shows two of the 25 tables. COURSE is the table that Sections 4.3 and 5.1 manage. TEACHES shows a cascading foreign key and a filtered unique index. The other tables follow the same pattern and are omitted to keep the report short.
+
+\par\medskip\noindent\textbf{Listing 4.1:} The tables COURSE and TEACHES in \texttt{01-tables.sql}\par\nobreak\smallskip
+
+{\makeatletter\@beginparpenalty=10000 \makeatother\scriptsize
+\begin{verbatim}
+CREATE TABLE dbo.COURSE (
+    CourseID        INT IDENTITY(1,1) NOT NULL,
+    Title           NVARCHAR(120) NOT NULL,
+    Subtitle        NVARCHAR(160) NULL,
+    Description     NVARCHAR(MAX) NULL,
+    Level           VARCHAR(20)   NULL,
+    Language        NVARCHAR(40)  NOT NULL,
+    Status          VARCHAR(20)   NOT NULL,
+    CreatedAt       DATETIME2(0)  NOT NULL,
+    PublishedAt     DATETIME2(0)  NULL,
+    CategoryID      INT           NOT NULL,
+    CONSTRAINT PK_COURSE PRIMARY KEY (CourseID),
+    CONSTRAINT FK_COURSE_CATEGORY FOREIGN KEY (CategoryID) REFERENCES dbo.CATEGORY (CategoryID),
+    CONSTRAINT CK_COURSE_Level CHECK (Level IN ('Beginner', 'Intermediate', 'Expert', 'All
+        Levels')),
+    CONSTRAINT CK_COURSE_Status CHECK (Status IN ('Draft', 'In Review', 'Needs Fixes', 'Live',
+        'Unpublished')),
+    CONSTRAINT CK_COURSE_TitleNotBlank CHECK (LEN(TRIM(Title)) > 0),
+    CONSTRAINT CK_COURSE_PublishedAt CHECK (PublishedAt IS NULL OR PublishedAt >= CreatedAt),
+    CONSTRAINT CK_COURSE_LivePublishedAt CHECK (
+        (Status IN ('Live', 'Unpublished') AND PublishedAt IS NOT NULL)
+        OR (Status NOT IN ('Live', 'Unpublished') AND PublishedAt IS NULL))
+);
+
+CREATE TABLE dbo.TEACHES (
+    InstructorID    INT           NOT NULL,
+    CourseID        INT           NOT NULL,
+    AssignedAt      DATETIME2(0)  NOT NULL,
+    IsOwner         BIT           NOT NULL,
+    IsVisible       BIT           NOT NULL,
+    CONSTRAINT PK_TEACHES PRIMARY KEY (InstructorID, CourseID),
+    CONSTRAINT FK_TEACHES_INSTRUCTOR FOREIGN KEY (InstructorID) REFERENCES dbo.INSTRUCTOR
+        (UserID),
+    CONSTRAINT FK_TEACHES_COURSE FOREIGN KEY (CourseID) REFERENCES dbo.COURSE (CourseID) ON
+        DELETE CASCADE,
+    INDEX UX_TEACHES_R03_OneOwner UNIQUE NONCLUSTERED (CourseID) WHERE IsOwner = 1
+);
+\end{verbatim}}
+\par\medskip
+
+\subsubsection{Data constraints}
+
+The 25 tables declare 25 primary keys, 34 foreign keys, 40 CHECK constraints, 8 UNIQUE constraints and 4 filtered unique indexes. Every value set of Section 1.2.2 is a CHECK constraint on its column. Further CHECK constraints keep dates in order, numbers positive and the email format valid.
+
+Foreign keys take no action on delete, so a row that other rows still reference cannot be deleted. Four tables depend only on COURSE and cascade instead. They are COURSE\_\allowbreak{}LEARNING\_\allowbreak{}OUTCOME, COURSE\_\allowbreak{}REQUIREMENT, TAGGED\_\allowbreak{}WITH and TEACHES.
+
+\subsubsection{Semantic constraints}
+
+All 25 semantic constraints of Section 1.3 are enforced in the database. A constraint is declared in the table definition whenever a CHECK constraint, a UNIQUE constraint, a filtered unique index or a foreign key can express it. A trigger is used only for the part that no declaration can express. Table 4.2 gives the result. Eight constraints are fully declared, five are split between a declaration and triggers, and twelve need triggers only.
+
+\par\medskip\noindent\textbf{Table 4.2:} How each semantic constraint of Section 1.3 is enforced\par\nobreak\smallskip
+
+\par\begingroup\small\setlength{\tabcolsep}{4pt}\setlength{\parskip}{0pt}\renewcommand{\arraystretch}{1.2}\centering
+\ifdefined\arrayrulecolor\arrayrulecolor{black}\fi
+\medskip
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.217\linewidth}|>{\raggedright\arraybackslash}p{0.304\linewidth}|>{\raggedright\arraybackslash}p{0.351\linewidth}|}\hline
+\textbf{No.} & \textbf{Constraint} & \textbf{Declared in the table definition} & \textbf{Triggers} \\ \hline\end{tabular}\par
+\nobreak\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.217\linewidth}|>{\raggedright\arraybackslash}p{0.304\linewidth}|>{\raggedright\arraybackslash}p{0.351\linewidth}|}\hline
+1 & Application review independence & \texttt{CK\_\allowbreak{}INSTRUCTOR\_\allowbreak{}APPLICATION\_\allowbreak{}R01\_\allowbreak{}NotSelfDecided} & None \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.217\linewidth}|>{\raggedright\arraybackslash}p{0.304\linewidth}|>{\raggedright\arraybackslash}p{0.351\linewidth}|}\hline
+2 & Pending application limit & \texttt{UX\_\allowbreak{}INSTRUCTOR\_\allowbreak{}APPLICATION\_\allowbreak{}R02\_\allowbreak{}OnePending}, a filtered unique index & None \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.217\linewidth}|>{\raggedright\arraybackslash}p{0.304\linewidth}|>{\raggedright\arraybackslash}p{0.351\linewidth}|}\hline
+3 & Course ownership & \texttt{UX\_\allowbreak{}TEACHES\_\allowbreak{}R03\_\allowbreak{}OneOwner} for at most one owner & \texttt{trg\_\allowbreak{}TEACHES\_\allowbreak{}R03\_\allowbreak{}OwnerRequired} and \texttt{trg\_\allowbreak{}COURSE\_\allowbreak{}R03\_\allowbreak{}OwnerBeforeSubmit} for at least one owner \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.217\linewidth}|>{\raggedright\arraybackslash}p{0.304\linewidth}|>{\raggedright\arraybackslash}p{0.351\linewidth}|}\hline
+4 & Topic assignment & \texttt{UX\_\allowbreak{}TAGGED\_\allowbreak{}WITH\_\allowbreak{}R04\_\allowbreak{}OnePrimary} for at most one primary topic & \texttt{trg\_\allowbreak{}TAGGED\_\allowbreak{}WITH\_\allowbreak{}R04\_\allowbreak{}PrimaryRequired} for at least one \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.217\linewidth}|>{\raggedright\arraybackslash}p{0.304\linewidth}|>{\raggedright\arraybackslash}p{0.351\linewidth}|}\hline
+5 & Topic preservation & \texttt{CK\_\allowbreak{}COURSE\_\allowbreak{}LivePublishedAt}, which keeps PublishedAt set exactly when the course is Live or Unpublished & \texttt{trg\_\allowbreak{}TAGGED\_\allowbreak{}WITH\_\allowbreak{}R05\_\allowbreak{}LockedAfterLive} \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.217\linewidth}|>{\raggedright\arraybackslash}p{0.304\linewidth}|>{\raggedright\arraybackslash}p{0.351\linewidth}|}\hline
+6 & Publication requirements & None & The four triggers of Section 4.4.1 \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.217\linewidth}|>{\raggedright\arraybackslash}p{0.304\linewidth}|>{\raggedright\arraybackslash}p{0.351\linewidth}|}\hline
+7 & Publication review independence & None & \texttt{trg\_\allowbreak{}PUBLICATION\_\allowbreak{}REVIEW\_\allowbreak{}R07\_\allowbreak{}ReviewerNotTeaching}, \texttt{trg\_\allowbreak{}TEACHES\_\allowbreak{}R07\_\allowbreak{}NotReviewer} \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.217\linewidth}|>{\raggedright\arraybackslash}p{0.304\linewidth}|>{\raggedright\arraybackslash}p{0.351\linewidth}|}\hline
+8 & Question option validity & \texttt{PK\_\allowbreak{}ANSWER\_\allowbreak{}OPTION} and \texttt{CK\_\allowbreak{}ANSWER\_\allowbreak{}OPTION\_\allowbreak{}R08\_\allowbreak{}MaxFive} for at most five options & \texttt{trg\_\allowbreak{}ANSWER\_\allowbreak{}OPTION\_\allowbreak{}R08\_\allowbreak{}OptionRules} and \texttt{trg\_\allowbreak{}QUIZ\_\allowbreak{}QUESTION\_\allowbreak{}R08\_\allowbreak{}TypeChange} for the number of correct options \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.217\linewidth}|>{\raggedright\arraybackslash}p{0.304\linewidth}|>{\raggedright\arraybackslash}p{0.351\linewidth}|}\hline
+9 & Multiple choice selection limit & None & \texttt{trg\_\allowbreak{}SELECTS\_\allowbreak{}R09\_\allowbreak{}SingleChoice}, \texttt{trg\_\allowbreak{}QUIZ\_\allowbreak{}QUESTION\_\allowbreak{}R09\_\allowbreak{}TypeChange} \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.217\linewidth}|>{\raggedright\arraybackslash}p{0.304\linewidth}|>{\raggedright\arraybackslash}p{0.351\linewidth}|}\hline
+10 & Enrollment uniqueness & \texttt{UQ\_\allowbreak{}ENROLLMENT\_\allowbreak{}R10\_\allowbreak{}LearnerCourse} & None \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.217\linewidth}|>{\raggedright\arraybackslash}p{0.304\linewidth}|>{\raggedright\arraybackslash}p{0.351\linewidth}|}\hline
+11 & Course review eligibility & None & \texttt{trg\_\allowbreak{}COURSE\_\allowbreak{}REVIEW\_\allowbreak{}R11\_\allowbreak{}Started}, \texttt{trg\_\allowbreak{}LESSON\_\allowbreak{}PROGRESS\_\allowbreak{}R11\_\allowbreak{}KeepStarted} \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.217\linewidth}|>{\raggedright\arraybackslash}p{0.304\linewidth}|>{\raggedright\arraybackslash}p{0.351\linewidth}|}\hline
+12 & Rating validity & \texttt{CK\_\allowbreak{}COURSE\_\allowbreak{}REVIEW\_\allowbreak{}R12\_\allowbreak{}Rating} & None \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.217\linewidth}|>{\raggedright\arraybackslash}p{0.304\linewidth}|>{\raggedright\arraybackslash}p{0.351\linewidth}|}\hline
+13 & Reply author eligibility & None & \texttt{trg\_\allowbreak{}QUESTION\_\allowbreak{}REPLY\_\allowbreak{}R13\_\allowbreak{}AuthorEligible} \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.217\linewidth}|>{\raggedright\arraybackslash}p{0.304\linewidth}|>{\raggedright\arraybackslash}p{0.351\linewidth}|}\hline
+14 & Top answer selection & \texttt{UX\_\allowbreak{}QUESTION\_\allowbreak{}REPLY\_\allowbreak{}R14\_\allowbreak{}OneTop} for at most one top answer & \texttt{trg\_\allowbreak{}QUESTION\_\allowbreak{}REPLY\_\allowbreak{}R14\_\allowbreak{}MarkedByInstructor} for who may choose it \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.217\linewidth}|>{\raggedright\arraybackslash}p{0.304\linewidth}|>{\raggedright\arraybackslash}p{0.351\linewidth}|}\hline
+15 & Content ordering & \texttt{UQ\_\allowbreak{}LESSON\_\allowbreak{}R15\_\allowbreak{}Order} and \texttt{UQ\_\allowbreak{}QUIZ\_\allowbreak{}R15\_\allowbreak{}Order} inside each table & \texttt{trg\_\allowbreak{}LESSON\_\allowbreak{}R15\_\allowbreak{}OrderVsQuiz} and \texttt{trg\_\allowbreak{}QUIZ\_\allowbreak{}R15\_\allowbreak{}OrderVsLesson} between the two tables \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.217\linewidth}|>{\raggedright\arraybackslash}p{0.304\linewidth}|>{\raggedright\arraybackslash}p{0.351\linewidth}|}\hline
+16 & Instructor qualification & None & \texttt{trg\_\allowbreak{}INSTRUCTOR\_\allowbreak{}R16\_\allowbreak{}Approved}, \texttt{trg\_\allowbreak{}INSTRUCTOR\_\allowbreak{}APPLICATION\_\allowbreak{}R16\_\allowbreak{}KeepApproved} \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.217\linewidth}|>{\raggedright\arraybackslash}p{0.304\linewidth}|>{\raggedright\arraybackslash}p{0.351\linewidth}|}\hline
+17 & Application decision consistency & \texttt{CK\_\allowbreak{}INSTRUCTOR\_\allowbreak{}APPLICATION\_\allowbreak{}R17\_\allowbreak{}Decision} & None \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.217\linewidth}|>{\raggedright\arraybackslash}p{0.304\linewidth}|>{\raggedright\arraybackslash}p{0.351\linewidth}|}\hline
+18 & Publication review assignment & \texttt{CK\_\allowbreak{}PUBLICATION\_\allowbreak{}REVIEW\_\allowbreak{}R18\_\allowbreak{}Processed} & None \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.217\linewidth}|>{\raggedright\arraybackslash}p{0.304\linewidth}|>{\raggedright\arraybackslash}p{0.351\linewidth}|}\hline
+19 & Practice test attribute consistency & \texttt{CK\_\allowbreak{}QUIZ\_\allowbreak{}R19\_\allowbreak{}PracticeTestFields} & None \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.217\linewidth}|>{\raggedright\arraybackslash}p{0.304\linewidth}|>{\raggedright\arraybackslash}p{0.351\linewidth}|}\hline
+20 & Publication approval consistency & None & \texttt{trg\_\allowbreak{}COURSE\_\allowbreak{}R20\_\allowbreak{}LiveNeedsApproval}, \texttt{trg\_\allowbreak{}PUBLICATION\_\allowbreak{}REVIEW\_\allowbreak{}R20\_\allowbreak{}KeepApproval} \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.217\linewidth}|>{\raggedright\arraybackslash}p{0.304\linewidth}|>{\raggedright\arraybackslash}p{0.351\linewidth}|}\hline
+21 & Lesson progress consistency & None & \texttt{trg\_\allowbreak{}LESSON\_\allowbreak{}PROGRESS\_\allowbreak{}R21\_\allowbreak{}SameCourse} \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.217\linewidth}|>{\raggedright\arraybackslash}p{0.304\linewidth}|>{\raggedright\arraybackslash}p{0.351\linewidth}|}\hline
+22 & Quiz attempt consistency & None & \texttt{trg\_\allowbreak{}QUIZ\_\allowbreak{}ATTEMPT\_\allowbreak{}R22\_\allowbreak{}SameCourse} \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.217\linewidth}|>{\raggedright\arraybackslash}p{0.304\linewidth}|>{\raggedright\arraybackslash}p{0.351\linewidth}|}\hline
+23 & Answer selection consistency & \texttt{UQ\_\allowbreak{}QUIZ\_\allowbreak{}ATTEMPT\_\allowbreak{}R23\_\allowbreak{}AttemptQuiz} and the composite foreign key \texttt{FK\_\allowbreak{}SELECTS\_\allowbreak{}QUIZ\_\allowbreak{}ATTEMPT\_\allowbreak{}R23} & None \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.217\linewidth}|>{\raggedright\arraybackslash}p{0.304\linewidth}|>{\raggedright\arraybackslash}p{0.351\linewidth}|}\hline
+24 & Related lesson consistency & None & \texttt{trg\_\allowbreak{}QUIZ\_\allowbreak{}QUESTION\_\allowbreak{}R24\_\allowbreak{}RelatedLesson} \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.217\linewidth}|>{\raggedright\arraybackslash}p{0.304\linewidth}|>{\raggedright\arraybackslash}p{0.351\linewidth}|}\hline
+25 & Course question consistency & None & \texttt{trg\_\allowbreak{}COURSE\_\allowbreak{}QUESTION\_\allowbreak{}R25\_\allowbreak{}SameCourse} \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.217\linewidth}|>{\raggedright\arraybackslash}p{0.304\linewidth}|>{\raggedright\arraybackslash}p{0.351\linewidth}|}\hline
+21 to 25 & A lesson, quiz or enrollment keeps its course & None & \texttt{trg\_\allowbreak{}LESSON\_\allowbreak{}KeepCourse}, \texttt{trg\_\allowbreak{}QUIZ\_\allowbreak{}KeepCourse}, \texttt{trg\_\allowbreak{}ENROLLMENT\_\allowbreak{}KeepCourse} \\ \hline\end{tabular}\par
+\medskip\endgroup
+
+The last row closes the other side of constraints 21 to 25. Those constraints compare two paths to one course, so moving a lesson, a quiz or an enrollment to another course would break them without touching the checked table.
+
+The filtered unique indexes enforce the ``at most one'' half of constraints 2, 3, 4 and 14 without a trigger. For example, \texttt{UX\_\allowbreak{}TEACHES\_\allowbreak{}R03\_\allowbreak{}OneOwner} in Listing 4.1 is unique on CourseID only among the rows where IsOwner is 1.
+
+Every trigger follows the same pattern. It is an AFTER trigger that runs once for the whole statement. It reads the \texttt{inserted} and \texttt{deleted} tables as sets and uses no cursor. It raises an error with THROW and never issues ROLLBACK itself. The error number is 50000 plus the constraint number, and the message names the first row that breaks the rule. The three triggers of the last row share error 50099. Listing 4.2 shows one of the 31 triggers that enforce constraints.
+
+\par\medskip\noindent\textbf{Listing 4.2:} A trigger of constraint 3 in \texttt{03-triggers-courses.sql}\par\nobreak\smallskip
+
+{\makeatletter\@beginparpenalty=10000 \makeatother\scriptsize
+\begin{verbatim}
+CREATE OR ALTER TRIGGER dbo.trg_TEACHES_R03_OwnerRequired
+ON dbo.TEACHES AFTER UPDATE, DELETE AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @CourseID INT;
+    SELECT TOP (1) @CourseID = d.CourseID
+    FROM deleted AS d
+    WHERE EXISTS (SELECT 1 FROM dbo.COURSE AS c WHERE c.CourseID = d.CourseID)
+      AND NOT EXISTS (SELECT 1 FROM dbo.TEACHES AS t WHERE t.CourseID = d.CourseID AND
+          t.IsOwner = 1)
+    ORDER BY d.CourseID;
+    IF @CourseID IS NOT NULL
+    BEGIN
+        DECLARE @Msg NVARCHAR(2048) = CONCAT(N'R03: Course ', @CourseID,
+            N' would have no owner. To change the owner, set the new owner and clear the old
+                one in a single UPDATE.');
+        THROW 50003, @Msg, 1;
+    END
+END;
+\end{verbatim}}
+\par\medskip
+
+\subsubsection{Execution results}
+
+Figure 4.1 shows the result of building the database from the scripts. The counts are read from the system catalog of \texttt{U0Learning}. Figure 4.2 shows part of the constraint demonstration, in which each statement that breaks a rule is blocked with its own error number and message.
+
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering
+\includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{Pics/B05-1-dung-dem-bang.png}
+\par\smallskip\textbf{Figure 4.1:} Building the database and counting its tables, constraints and rows
+\end{minipage}\par\medskip
+
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering
+\includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{Pics/B15-2-demo-r03-r04-r05-r20.png}
+\par\smallskip\textbf{Figure 4.2:} Demonstration of constraints 3, 4, 5 and 20
+\end{minipage}\par\medskip
+
+The group also wrote test files for the table definitions and for every trigger script. Each of the 25 constraints has at least one test case that must be blocked and one that must pass.
+
+\subsection{Sample data}
+
+\subsubsection{Commands for inserting values into tables}
+
+The six scripts \texttt{09-data-1-accounts.sql} to \texttt{09-data-6-interaction.sql} insert the sample data with INSERT statements. They run while every constraint and trigger is enabled. A script that loads without error therefore shows that the triggers accept valid business data.
+
+The data follows the real life cycle of a course. Listing 4.3 shows course 1. It is inserted as a Draft, receives its owner and content, is sent for review, is approved by an administrator, and only then is set to Live. Inserting the course as Live in one step would break constraint 20.
+
+\par\medskip\noindent\textbf{Listing 4.3:} Part of \texttt{09-data-2-courses.sql}, abridged to course 1; comments mark the omitted statements\par\nobreak\smallskip
+
+{\makeatletter\@beginparpenalty=10000 \makeatother\scriptsize
+\begin{verbatim}
+SET IDENTITY_INSERT dbo.COURSE ON;
+INSERT INTO dbo.COURSE (CourseID, Title, Subtitle, Description, Level, Language, Status,
+    CreatedAt, PublishedAt, CategoryID) VALUES
+    (1, N'SQL Server for Beginners', N'Write your first queries on a real database',
+        N'Install SQL Server, create tables and answer business questions with SELECT, JOIN and
+            GROUP BY.',
+        'Beginner', N'English', 'Draft', '2026-09-05 08:00:00', NULL, 5);
+    -- courses 2 to 8 omitted
+SET IDENTITY_INSERT dbo.COURSE OFF;
+
+-- omitted: the owner in TEACHES, the topics, learning outcomes, modules and lessons of the
+    course
+
+INSERT INTO dbo.PUBLICATION_REVIEW (PublicationReviewID, SubmittedAt, CourseID) VALUES (1,
+    '2026-09-06 09:00:00', 1);
+UPDATE dbo.COURSE SET Status = 'In Review' WHERE CourseID = 1;
+UPDATE dbo.PUBLICATION_REVIEW SET Decision = 'Approved', Feedback = N'Clear and complete.',
+    ReviewedAt = '2026-09-07 09:00:00', ReviewerID = 2 WHERE PublicationReviewID = 1;
+UPDATE dbo.COURSE SET Status = 'Live', PublishedAt = '2026-09-07 10:00:00' WHERE CourseID = 1;
+\end{verbatim}}
+\par\medskip
+
+All dates are fixed values between September and October 2026, so every rebuild gives the same data. Surrogate keys are inserted explicitly, so tests and demonstrations can refer to known rows.
+
+\subsubsection{Execution results}
+
+Every table has at least five rows, and the 25 tables hold 496 rows in total. Table 4.3 gives the number of rows of each table, which Figure 4.1 also shows.
+
+\par\medskip\noindent\textbf{Table 4.3:} Number of rows in each table\par\nobreak\smallskip
+
+\par\begingroup\small\setlength{\tabcolsep}{4pt}\setlength{\parskip}{0pt}\renewcommand{\arraystretch}{1.2}\centering
+\ifdefined\arrayrulecolor\arrayrulecolor{black}\fi
+\medskip
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.363\linewidth}|>{\raggedright\arraybackslash}p{0.598\linewidth}|}\hline
+\textbf{Script} & \textbf{Tables and number of rows} \\ \hline\end{tabular}\par
+\nobreak\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.363\linewidth}|>{\raggedright\arraybackslash}p{0.598\linewidth}|}\hline
+\texttt{09-data-1-accounts.\allowbreak{}sql} & USER\_\allowbreak{}ACCOUNT 18, ADMINISTRATOR 5, INSTRUCTOR 5, LEARNER 10, INSTRUCTOR\_\allowbreak{}APPLICATION 9 \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.363\linewidth}|>{\raggedright\arraybackslash}p{0.598\linewidth}|}\hline
+\texttt{09-data-2-courses.\allowbreak{}sql} & CATEGORY 7, TOPIC 10, COURSE 8, COURSE\_\allowbreak{}LEARNING\_\allowbreak{}OUTCOME 31, COURSE\_\allowbreak{}REQUIREMENT 8, TAGGED\_\allowbreak{}WITH 15, TEACHES 10, PUBLICATION\_\allowbreak{}REVIEW 10, MODULE 16, LESSON 43 \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.363\linewidth}|>{\raggedright\arraybackslash}p{0.598\linewidth}|}\hline
+\texttt{09-data-3-quizzes.\allowbreak{}sql} & QUIZ 10, QUIZ\_\allowbreak{}QUESTION 23, ANSWER\_\allowbreak{}OPTION 93 \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.363\linewidth}|>{\raggedright\arraybackslash}p{0.598\linewidth}|}\hline
+\texttt{09-data-4-learning.\allowbreak{}sql} & ENROLLMENT 17, LESSON\_\allowbreak{}PROGRESS 65, COURSE\_\allowbreak{}REVIEW 12 \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.363\linewidth}|>{\raggedright\arraybackslash}p{0.598\linewidth}|}\hline
+\texttt{09-data-5-attempts.\allowbreak{}sql} & QUIZ\_\allowbreak{}ATTEMPT 14, SELECTS 41 \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.363\linewidth}|>{\raggedright\arraybackslash}p{0.598\linewidth}|}\hline
+\texttt{09-data-6-interaction.\allowbreak{}sql} & COURSE\_\allowbreak{}QUESTION 6, QUESTION\_\allowbreak{}REPLY 10 \\ \hline\end{tabular}\par
+\medskip\endgroup
+
+The eight courses cover all five values of Status, so each rule of the publication process has data to act on. Table 4.4 lists them.
+
+\par\medskip\noindent\textbf{Table 4.4:} The eight sample courses\par\nobreak\smallskip
+
+\par\begingroup\scriptsize\setlength{\tabcolsep}{4pt}\setlength{\parskip}{0pt}\renewcommand{\arraystretch}{1.2}\centering
+\ifdefined\arrayrulecolor\arrayrulecolor{black}\fi
+\medskip
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.098\linewidth}|>{\raggedright\arraybackslash}p{0.186\linewidth}|>{\raggedright\arraybackslash}p{0.122\linewidth}|>{\raggedright\arraybackslash}p{0.079\linewidth}|>{\raggedright\arraybackslash}p{0.075\linewidth}|>{\raggedright\arraybackslash}p{0.090\linewidth}|>{\raggedright\arraybackslash}p{0.122\linewidth}|}\hline
+\textbf{CourseID} & \textbf{Title} & \textbf{Status} & \textbf{Lessons} & \textbf{Video minutes} & \textbf{Learning outcomes} & \textbf{Enrollments} \\ \hline\end{tabular}\par
+\nobreak\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.098\linewidth}|>{\raggedright\arraybackslash}p{0.186\linewidth}|>{\raggedright\arraybackslash}p{0.122\linewidth}|>{\raggedright\arraybackslash}p{0.079\linewidth}|>{\raggedright\arraybackslash}p{0.075\linewidth}|>{\raggedright\arraybackslash}p{0.090\linewidth}|>{\raggedright\arraybackslash}p{0.122\linewidth}|}\hline
+1 & SQL Server for Beginners & Live & 7 & 50 & 5 & 6 \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.098\linewidth}|>{\raggedright\arraybackslash}p{0.186\linewidth}|>{\raggedright\arraybackslash}p{0.122\linewidth}|>{\raggedright\arraybackslash}p{0.079\linewidth}|>{\raggedright\arraybackslash}p{0.075\linewidth}|>{\raggedright\arraybackslash}p{0.090\linewidth}|>{\raggedright\arraybackslash}p{0.122\linewidth}|}\hline
+2 & Python Data Analysis & Live & 6 & 42 & 4 & 5 \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.098\linewidth}|>{\raggedright\arraybackslash}p{0.186\linewidth}|>{\raggedright\arraybackslash}p{0.122\linewidth}|>{\raggedright\arraybackslash}p{0.079\linewidth}|>{\raggedright\arraybackslash}p{0.075\linewidth}|>{\raggedright\arraybackslash}p{0.090\linewidth}|>{\raggedright\arraybackslash}p{0.122\linewidth}|}\hline
+3 & React Web Apps & Live & 6 & 34 & 4 & 3 \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.098\linewidth}|>{\raggedright\arraybackslash}p{0.186\linewidth}|>{\raggedright\arraybackslash}p{0.122\linewidth}|>{\raggedright\arraybackslash}p{0.079\linewidth}|>{\raggedright\arraybackslash}p{0.075\linewidth}|>{\raggedright\arraybackslash}p{0.090\linewidth}|>{\raggedright\arraybackslash}p{0.122\linewidth}|}\hline
+4 & Agile with Scrum & Live & 5 & 16 & 4 & 1 \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.098\linewidth}|>{\raggedright\arraybackslash}p{0.186\linewidth}|>{\raggedright\arraybackslash}p{0.122\linewidth}|>{\raggedright\arraybackslash}p{0.079\linewidth}|>{\raggedright\arraybackslash}p{0.075\linewidth}|>{\raggedright\arraybackslash}p{0.090\linewidth}|>{\raggedright\arraybackslash}p{0.122\linewidth}|}\hline
+5 & Node.js REST APIs & Unpublished & 6 & 34 & 4 & 2 \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.098\linewidth}|>{\raggedright\arraybackslash}p{0.186\linewidth}|>{\raggedright\arraybackslash}p{0.122\linewidth}|>{\raggedright\arraybackslash}p{0.079\linewidth}|>{\raggedright\arraybackslash}p{0.075\linewidth}|>{\raggedright\arraybackslash}p{0.090\linewidth}|>{\raggedright\arraybackslash}p{0.122\linewidth}|}\hline
+6 & Machine Learning Basics & In Review & 5 & 27 & 4 & 0 \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.098\linewidth}|>{\raggedright\arraybackslash}p{0.186\linewidth}|>{\raggedright\arraybackslash}p{0.122\linewidth}|>{\raggedright\arraybackslash}p{0.079\linewidth}|>{\raggedright\arraybackslash}p{0.075\linewidth}|>{\raggedright\arraybackslash}p{0.090\linewidth}|>{\raggedright\arraybackslash}p{0.122\linewidth}|}\hline
+7 & Mobile Apps with Flutter & Needs Fixes & 5 & 21 & 4 & 0 \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.098\linewidth}|>{\raggedright\arraybackslash}p{0.186\linewidth}|>{\raggedright\arraybackslash}p{0.122\linewidth}|>{\raggedright\arraybackslash}p{0.079\linewidth}|>{\raggedright\arraybackslash}p{0.075\linewidth}|>{\raggedright\arraybackslash}p{0.090\linewidth}|>{\raggedright\arraybackslash}p{0.122\linewidth}|}\hline
+8 & Intro to Project Management & Draft & 3 & 10 & 2 & 0 \\ \hline\end{tabular}\par
+\medskip\endgroup
+
+\subsection{Data manipulation procedures}
+
+Three stored procedures insert, update and delete rows of COURSE, and the application writes to this table only through them. Each procedure checks its input in a fixed order and stops at the first problem. It raises that problem with THROW, using a separate error number and a message that names the missing parameter or states the offending value.
+
+Text parameters are declared NVARCHAR(4000) although the columns are shorter. A parameter of 120 characters would silently cut a longer title, and the length check would never see it.
+
+\texttt{usp\_\allowbreak{}Course\_\allowbreak{}Insert} creates a course in Draft. In the same transaction it adds the creating instructor to TEACHES as the owner, so a course never exists without an owner (constraint 3). \texttt{usp\_\allowbreak{}Course\_\allowbreak{}Update} overwrites the columns it receives. Any instructor who teaches the course may edit its content, but only the owner may change its status. The checks that both procedures share are kept in one helper procedure, \texttt{usp\_\allowbreak{}Course\_\allowbreak{}CheckFields}, so they always apply the same rules. Table 4.5 lists the checks of both procedures in the order they run.
+
+\par\medskip\noindent\textbf{Table 4.5:} Checks of \texttt{usp\_\allowbreak{}Course\_\allowbreak{}Insert} and \texttt{usp\_\allowbreak{}Course\_\allowbreak{}Update}\par\nobreak\smallskip
+
+\par\begingroup\small\setlength{\tabcolsep}{4pt}\setlength{\parskip}{0pt}\renewcommand{\arraystretch}{1.2}\centering
+\ifdefined\arrayrulecolor\arrayrulecolor{black}\fi
+\medskip
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.079\linewidth}|>{\raggedright\arraybackslash}p{0.137\linewidth}|>{\raggedright\arraybackslash}p{0.344\linewidth}|>{\raggedright\arraybackslash}p{0.363\linewidth}|}\hline
+\textbf{Error} & \textbf{Procedure} & \textbf{Condition} & \textbf{Message} \\ \hline\end{tabular}\par
+\nobreak\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.079\linewidth}|>{\raggedright\arraybackslash}p{0.137\linewidth}|>{\raggedright\arraybackslash}p{0.344\linewidth}|>{\raggedright\arraybackslash}p{0.363\linewidth}|}\hline
+51020 & Update & No course is given; the course does not exist & \texttt{Course ID is required.\allowbreak{}}; \texttt{Course \{id\} does not exist.\allowbreak{}} \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.079\linewidth}|>{\raggedright\arraybackslash}p{0.137\linewidth}|>{\raggedright\arraybackslash}p{0.344\linewidth}|>{\raggedright\arraybackslash}p{0.363\linewidth}|}\hline
+51012 & Update & No acting instructor is given; the acting instructor does not teach the course & \texttt{An acting instructor is required to edit course \{id\}.\allowbreak{}}; \texttt{Instructor \{id\} does not teach course \{id\}.\allowbreak{}} \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.079\linewidth}|>{\raggedright\arraybackslash}p{0.137\linewidth}|>{\raggedright\arraybackslash}p{0.344\linewidth}|>{\raggedright\arraybackslash}p{0.363\linewidth}|}\hline
+51021 & Update & The course is In Review & \texttt{Course \{id\} is in review and cannot be edited until an administrator decides.\allowbreak{}} \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.079\linewidth}|>{\raggedright\arraybackslash}p{0.137\linewidth}|>{\raggedright\arraybackslash}p{0.344\linewidth}|>{\raggedright\arraybackslash}p{0.363\linewidth}|}\hline
+51001 & Both & The title is missing or blank & \texttt{Course title is required.\allowbreak{}} \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.079\linewidth}|>{\raggedright\arraybackslash}p{0.137\linewidth}|>{\raggedright\arraybackslash}p{0.344\linewidth}|>{\raggedright\arraybackslash}p{0.363\linewidth}|}\hline
+51002 & Both & The title has fewer than 5 or more than 120 characters & \texttt{Course title must be 5 to 120 characters (got \{n\}).\allowbreak{}} \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.079\linewidth}|>{\raggedright\arraybackslash}p{0.137\linewidth}|>{\raggedright\arraybackslash}p{0.344\linewidth}|>{\raggedright\arraybackslash}p{0.363\linewidth}|}\hline
+51003 & Both & The subtitle has more than 160 characters & \texttt{Course subtitle must be at most 160 characters (got \{n\}).\allowbreak{}} \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.079\linewidth}|>{\raggedright\arraybackslash}p{0.137\linewidth}|>{\raggedright\arraybackslash}p{0.344\linewidth}|>{\raggedright\arraybackslash}p{0.363\linewidth}|}\hline
+51004 & Both & The level is outside its value set & \texttt{Level '\{v\}' is not valid.\allowbreak{} Use Beginner, Intermediate, Expert or All Levels.\allowbreak{}} \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.079\linewidth}|>{\raggedright\arraybackslash}p{0.137\linewidth}|>{\raggedright\arraybackslash}p{0.344\linewidth}|>{\raggedright\arraybackslash}p{0.363\linewidth}|}\hline
+51005 & Both & The language is blank; the language is longer than 40 characters & \texttt{Course language is required.\allowbreak{}}; \texttt{Course language must be at most 40 characters (got \{n\}).\allowbreak{}} \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.079\linewidth}|>{\raggedright\arraybackslash}p{0.137\linewidth}|>{\raggedright\arraybackslash}p{0.344\linewidth}|>{\raggedright\arraybackslash}p{0.363\linewidth}|}\hline
+51006 & Both & No category is given; the category does not exist & \texttt{Course category is required.\allowbreak{} Choose a subcategory.\allowbreak{}}; \texttt{Category \{id\} does not exist.\allowbreak{}} \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.079\linewidth}|>{\raggedright\arraybackslash}p{0.137\linewidth}|>{\raggedright\arraybackslash}p{0.344\linewidth}|>{\raggedright\arraybackslash}p{0.363\linewidth}|}\hline
+51007 & Both & The category is a top-level category & \texttt{Category '\{name\}' is a top-level category.\allowbreak{} Choose one of its subcategories.\allowbreak{}} \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.079\linewidth}|>{\raggedright\arraybackslash}p{0.137\linewidth}|>{\raggedright\arraybackslash}p{0.344\linewidth}|>{\raggedright\arraybackslash}p{0.363\linewidth}|}\hline
+51010 & Insert & No owner is given; the owner is not an instructor & \texttt{Course owner is required.\allowbreak{}}; \texttt{User \{id\} is not an instructor.\allowbreak{}} \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.079\linewidth}|>{\raggedright\arraybackslash}p{0.137\linewidth}|>{\raggedright\arraybackslash}p{0.344\linewidth}|>{\raggedright\arraybackslash}p{0.363\linewidth}|}\hline
+51011 & Insert & The account of the owner is not Active & \texttt{Instructor \{id\} cannot create courses while the account is \{status\}.\allowbreak{}} \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.079\linewidth}|>{\raggedright\arraybackslash}p{0.137\linewidth}|>{\raggedright\arraybackslash}p{0.344\linewidth}|>{\raggedright\arraybackslash}p{0.363\linewidth}|}\hline
+51008 & Both & The owner already has a course with this title & \texttt{Instructor \{id\} already owns a course titled '\{title\}'.\allowbreak{}} \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.079\linewidth}|>{\raggedright\arraybackslash}p{0.137\linewidth}|>{\raggedright\arraybackslash}p{0.344\linewidth}|>{\raggedright\arraybackslash}p{0.363\linewidth}|}\hline
+51022 & Update & No status is given; the status is outside its value set & \texttt{Course status is required.\allowbreak{}}; \texttt{Status '\{v\}' is not valid.\allowbreak{} Use Draft, In Review, Needs Fixes, Live or Unpublished.\allowbreak{}} \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.079\linewidth}|>{\raggedright\arraybackslash}p{0.137\linewidth}|>{\raggedright\arraybackslash}p{0.344\linewidth}|>{\raggedright\arraybackslash}p{0.363\linewidth}|}\hline
+51013 & Update & A co-instructor tries to change the status & \texttt{Only the owner of course \{id\} can change its status.\allowbreak{}} \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.079\linewidth}|>{\raggedright\arraybackslash}p{0.137\linewidth}|>{\raggedright\arraybackslash}p{0.344\linewidth}|>{\raggedright\arraybackslash}p{0.363\linewidth}|}\hline
+51023 & Update & The status change is not an allowed move & \texttt{Course \{id\} cannot move from \{old\} to \{new\}.\allowbreak{} Allowed: \{list\}.\allowbreak{}} \\ \hline\end{tabular}\par
+\medskip\endgroup
+
+The allowed moves follow the publication process. A Draft or Needs Fixes course may go to In Review, a Live course may go to Unpublished, and an Unpublished course may go back to Live. Sending a course for review also adds an open PUBLICATION\_\allowbreak{}REVIEW row. The triggers of constraints 6 and 20 then check the course, and their errors reach the caller with their own numbers.
+
+\texttt{usp\_\allowbreak{}Course\_\allowbreak{}Delete} exists so that an instructor can clear a draft that was abandoned or created by mistake. Only the owner may delete, and only a Draft course that has no learner and no publication review. A course with enrollments carries the learning history, reviews and questions of other people. A course with publication reviews carries the record of what the administrators decided. Neither may be deleted, and an instructor who wants a Live course out of the catalogue unpublishes it instead. Table 4.6 lists the checks, and Listing 4.4 shows the procedure.
+
+\par\medskip\noindent\textbf{Table 4.6:} Checks of \texttt{usp\_\allowbreak{}Course\_\allowbreak{}Delete}\par\nobreak\smallskip
+
+\par\begingroup\small\setlength{\tabcolsep}{4pt}\setlength{\parskip}{0pt}\renewcommand{\arraystretch}{1.2}\centering
+\ifdefined\arrayrulecolor\arrayrulecolor{black}\fi
+\medskip
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.079\linewidth}|>{\raggedright\arraybackslash}p{0.345\linewidth}|>{\raggedright\arraybackslash}p{0.517\linewidth}|}\hline
+\textbf{Error} & \textbf{Condition} & \textbf{Message} \\ \hline\end{tabular}\par
+\nobreak\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.079\linewidth}|>{\raggedright\arraybackslash}p{0.345\linewidth}|>{\raggedright\arraybackslash}p{0.517\linewidth}|}\hline
+51030 & No course is given; the course does not exist & \texttt{Course ID is required.\allowbreak{}}; \texttt{Course \{id\} does not exist.\allowbreak{}} \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.079\linewidth}|>{\raggedright\arraybackslash}p{0.345\linewidth}|>{\raggedright\arraybackslash}p{0.517\linewidth}|}\hline
+51034 & The acting instructor is not the owner & \texttt{Only the owner of course \{id\} can delete it.\allowbreak{}} \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.079\linewidth}|>{\raggedright\arraybackslash}p{0.345\linewidth}|>{\raggedright\arraybackslash}p{0.517\linewidth}|}\hline
+51032 & The course has enrollments & \texttt{Course \{id\} has \{n\} enrollments.\allowbreak{} A course with learners cannot be deleted.\allowbreak{}} \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.079\linewidth}|>{\raggedright\arraybackslash}p{0.345\linewidth}|>{\raggedright\arraybackslash}p{0.517\linewidth}|}\hline
+51033 & The course has publication reviews & \texttt{Course \{id\} has \{n\} publication reviews in its history and cannot be deleted.\allowbreak{}} \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.079\linewidth}|>{\raggedright\arraybackslash}p{0.345\linewidth}|>{\raggedright\arraybackslash}p{0.517\linewidth}|}\hline
+51031 & The course is not Draft & \texttt{Course \{id\} is \{status\}.\allowbreak{} Only Draft courses can be deleted; unpublish a Live course instead.\allowbreak{}} \\ \hline\end{tabular}\par
+\medskip\endgroup
+
+\par\medskip\noindent\textbf{Listing 4.4:} The procedure \texttt{usp\_\allowbreak{}Course\_\allowbreak{}Delete} in \texttt{06-proc-2-1.sql}\par\nobreak\smallskip
+
+{\makeatletter\@beginparpenalty=10000 \makeatother\scriptsize
+\begin{verbatim}
+CREATE OR ALTER PROCEDURE dbo.usp_Course_Delete @CourseID INT, @ActorInstructorID INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+    DECLARE @Msg NVARCHAR(2048), @Status VARCHAR(20), @Count INT;
+
+    IF @CourseID IS NULL
+    BEGIN
+        ;THROW 51030, N'Course ID is required.', 1;
+    END
+    SELECT @Status = Status FROM dbo.COURSE WHERE CourseID = @CourseID;
+    IF @Status IS NULL
+    BEGIN
+        SET @Msg = CONCAT(N'Course ', @CourseID, N' does not exist.');
+        THROW 51030, @Msg, 1;
+    END
+    IF @ActorInstructorID IS NULL
+       OR NOT EXISTS (SELECT 1 FROM dbo.TEACHES
+                      WHERE CourseID = @CourseID AND InstructorID = @ActorInstructorID AND
+                          IsOwner = 1)
+    BEGIN
+        SET @Msg = CONCAT(N'Only the owner of course ', @CourseID, N' can delete it.');
+        THROW 51034, @Msg, 1;
+    END
+    SELECT @Count = COUNT(*) FROM dbo.ENROLLMENT WHERE CourseID = @CourseID;
+    IF @Count > 0
+    BEGIN
+        SET @Msg = CONCAT(N'Course ', @CourseID, N' has ', @Count, N' enrollments. A course
+            with learners cannot be deleted.');
+        THROW 51032, @Msg, 1;
+    END
+    SELECT @Count = COUNT(*) FROM dbo.PUBLICATION_REVIEW WHERE CourseID = @CourseID;
+    IF @Count > 0
+    BEGIN
+        SET @Msg = CONCAT(N'Course ', @CourseID, N' has ', @Count, N' publication reviews in
+            its history and cannot be deleted.');
+        THROW 51033, @Msg, 1;
+    END
+    IF @Status <> 'Draft'
+    BEGIN
+        SET @Msg = CONCAT(N'Course ', @CourseID, N' is ', @Status, N'. Only Draft courses can
+            be deleted; unpublish a Live course instead.');
+        THROW 51031, @Msg, 1;
+    END
+
+    BEGIN TRY
+        BEGIN TRANSACTION;
+        DELETE o FROM dbo.ANSWER_OPTION AS o JOIN dbo.QUIZ AS q ON q.QuizID = o.QuizID WHERE
+            q.CourseID = @CourseID;
+        DELETE n FROM dbo.QUIZ_QUESTION AS n JOIN dbo.QUIZ AS q ON q.QuizID = n.QuizID WHERE
+            q.CourseID = @CourseID;
+        DELETE FROM dbo.QUIZ WHERE CourseID = @CourseID;
+        DELETE FROM dbo.LESSON WHERE CourseID = @CourseID;
+        DELETE FROM dbo.MODULE WHERE CourseID = @CourseID;
+        DELETE FROM dbo.COURSE WHERE CourseID = @CourseID;
+        COMMIT TRANSACTION;
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+        THROW;
+    END CATCH
+END;
+\end{verbatim}}
+\par\medskip
+
+The script \texttt{demo-2-1.sql} calls the three procedures on the sample data, as in Listing 4.5. Figures 4.3 and 4.4 show the output. Each blocked call returns its own error number and message, and step 5 shows the error of the trigger for constraint 6 passing through the procedure.
+
+\par\medskip\noindent\textbf{Listing 4.5:} Calls from \texttt{demo-2-1.sql}\par\nobreak\smallskip
+
+{\makeatletter\@beginparpenalty=10000 \makeatother\scriptsize
+\begin{verbatim}
+EXEC dbo.usp_Course_Insert @Title = N'  Database Design in Practice  ', @Subtitle = N'From
+    requirements to tables',
+    @Level = 'Intermediate', @Language = N'English', @CategoryID = 5, @OwnerInstructorID = 6,
+        @NewCourseID = @id OUTPUT;
+EXEC dbo.usp_Course_Update 5, 7, N'Node.js REST APIs', N'Design and build an API with Express',
+    NULL, 'Intermediate', N'English', 3, 'Live';
+EXEC dbo.usp_Course_Delete 8, 9;
+\end{verbatim}}
+\par\medskip
+
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering
+\includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{Pics/B21-2-demo-2-1-buoc-1-5.png}
+\par\smallskip\textbf{Figure 4.3:} Demonstration of the procedures, steps 1 to 5
+\end{minipage}\par\medskip
+
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering
+\includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{Pics/B21-3-demo-2-1-buoc-6-9.png}
+\par\smallskip\textbf{Figure 4.4:} Demonstration of the procedures, steps 6 to 9
+\end{minipage}\par\medskip
+
+\subsection{Triggers}
+
+\subsubsection{Trigger for a business constraint: publication requirements}
+
+Constraint 6 needs triggers because it counts rows in other tables. A course that is submitted for publication review must have at least 5 lessons, at least 15 minutes of video lessons and at least 4 learning outcomes. A CHECK constraint sees only one row of one table, so it cannot count lessons or outcomes.
+
+The group enforces the rule during the whole time a course is In Review or Live, not only at the moment of submission. Otherwise an instructor could submit a complete course and delete lessons right afterwards. Table 4.7 lists every DML statement that can break the rule and the trigger that checks it.
+
+\par\medskip\noindent\textbf{Table 4.7:} Statements that can violate constraint 6\par\nobreak\smallskip
+
+\par\begingroup\footnotesize\setlength{\tabcolsep}{4pt}\setlength{\parskip}{0pt}\renewcommand{\arraystretch}{1.2}\centering
+\ifdefined\arrayrulecolor\arrayrulecolor{black}\fi
+\medskip
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.204\linewidth}|>{\raggedright\arraybackslash}p{0.233\linewidth}|>{\raggedright\arraybackslash}p{0.161\linewidth}|>{\raggedright\arraybackslash}p{0.325\linewidth}|}\hline
+\textbf{Table} & \textbf{Statement} & \textbf{Why it can violate the constraint} & \textbf{Trigger} \\ \hline\end{tabular}\par
+\nobreak\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.204\linewidth}|>{\raggedright\arraybackslash}p{0.233\linewidth}|>{\raggedright\arraybackslash}p{0.161\linewidth}|>{\raggedright\arraybackslash}p{0.325\linewidth}|}\hline
+COURSE & UPDATE of Status to In Review or Live, or INSERT with that Status & A course that is not ready reaches a status that requires it & \texttt{trg\_\allowbreak{}COURSE\_\allowbreak{}R06\_\allowbreak{}PublicationRequirements} \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.204\linewidth}|>{\raggedright\arraybackslash}p{0.233\linewidth}|>{\raggedright\arraybackslash}p{0.161\linewidth}|>{\raggedright\arraybackslash}p{0.325\linewidth}|}\hline
+PUBLICATION\_\allowbreak{}REVIEW & INSERT, or UPDATE of CourseID & A course that is not ready is submitted & \texttt{trg\_\allowbreak{}PUBLICATION\_\allowbreak{}REVIEW\_\allowbreak{}R06\_\allowbreak{}PublicationRequirements} \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.204\linewidth}|>{\raggedright\arraybackslash}p{0.233\linewidth}|>{\raggedright\arraybackslash}p{0.161\linewidth}|>{\raggedright\arraybackslash}p{0.325\linewidth}|}\hline
+LESSON & DELETE & A course In Review or Live drops below 5 lessons or 15 video minutes & \texttt{trg\_\allowbreak{}LESSON\_\allowbreak{}R06\_\allowbreak{}PublicationRequirements} \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.204\linewidth}|>{\raggedright\arraybackslash}p{0.233\linewidth}|>{\raggedright\arraybackslash}p{0.161\linewidth}|>{\raggedright\arraybackslash}p{0.325\linewidth}|}\hline
+LESSON & UPDATE of DurationMinutes, ContentType, CourseID or ModuleNo & Video minutes decrease, a video becomes an article, or a lesson moves away & \texttt{trg\_\allowbreak{}LESSON\_\allowbreak{}R06\_\allowbreak{}PublicationRequirements} \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.204\linewidth}|>{\raggedright\arraybackslash}p{0.233\linewidth}|>{\raggedright\arraybackslash}p{0.161\linewidth}|>{\raggedright\arraybackslash}p{0.325\linewidth}|}\hline
+COURSE\_\allowbreak{}LEARNING\_\allowbreak{}OUTCOME & DELETE or UPDATE & A course In Review or Live drops below 4 outcomes & \texttt{trg\_\allowbreak{}COURSE\_\allowbreak{}LEARNING\_\allowbreak{}OUTCOME\_\allowbreak{}R06\_\allowbreak{}PublicationRequirements} \\ \hline\end{tabular}\par
+\medskip\endgroup
+
+Three statements need no trigger. An INSERT on LESSON or COURSE\_\allowbreak{}LEARNING\_\allowbreak{}OUTCOME only increases the numbers. A DELETE on MODULE is blocked by a foreign key while the module still has lessons. An UPDATE of other COURSE columns does not change the three numbers.
+
+The view in Listing 4.6 computes the three numbers once, and all four triggers read it. Listing 4.7 shows the trigger on COURSE. The other three triggers have the same body and differ only in the rows they start from.
+
+\par\medskip\noindent\textbf{Listing 4.6:} The view \texttt{vw\_\allowbreak{}CoursePublicationCheck} in \texttt{02-view-2-2-1.sql}\par\nobreak\smallskip
+
+{\makeatletter\@beginparpenalty=10000 \makeatother\scriptsize
+\begin{verbatim}
+CREATE OR ALTER VIEW dbo.vw_CoursePublicationCheck AS
+SELECT
+    c.CourseID,
+    COALESCE(l.LessonCount, 0)  AS LessonCount,
+    COALESCE(l.VideoMinutes, 0) AS VideoMinutes,
+    COALESCE(o.OutcomeCount, 0) AS OutcomeCount,
+    CAST(CASE WHEN COALESCE(l.LessonCount, 0) >= 5
+               AND COALESCE(l.VideoMinutes, 0) >= 15
+               AND COALESCE(o.OutcomeCount, 0) >= 4
+              THEN 1 ELSE 0 END AS BIT) AS MeetsRequirements
+FROM dbo.COURSE AS c
+LEFT JOIN (
+    SELECT CourseID,
+           COUNT(*) AS LessonCount,
+           SUM(CASE WHEN ContentType = 'Video' THEN DurationMinutes ELSE 0 END) AS VideoMinutes
+    FROM dbo.LESSON
+    GROUP BY CourseID
+) AS l ON l.CourseID = c.CourseID
+LEFT JOIN (
+    SELECT CourseID, COUNT(*) AS OutcomeCount
+    FROM dbo.COURSE_LEARNING_OUTCOME
+    GROUP BY CourseID
+) AS o ON o.CourseID = c.CourseID;
+\end{verbatim}}
+\par\medskip
+
+\par\medskip\noindent\textbf{Listing 4.7:} The trigger on COURSE in \texttt{04-trigger-2-2-1.sql}\par\nobreak\smallskip
+
+{\makeatletter\@beginparpenalty=10000 \makeatother\scriptsize
+\begin{verbatim}
+CREATE OR ALTER TRIGGER dbo.trg_COURSE_R06_PublicationRequirements
+ON dbo.COURSE AFTER INSERT, UPDATE AS
+BEGIN
+    SET NOCOUNT ON;
+    IF NOT UPDATE(Status) RETURN;
+    DECLARE @CourseID INT, @Title NVARCHAR(120), @Lessons INT, @Minutes INT, @Outcomes INT;
+    SELECT TOP (1) @CourseID = i.CourseID, @Title = i.Title,
+           @Lessons = v.LessonCount, @Minutes = v.VideoMinutes, @Outcomes = v.OutcomeCount
+    FROM inserted AS i
+    JOIN dbo.vw_CoursePublicationCheck AS v ON v.CourseID = i.CourseID
+    WHERE i.Status IN ('In Review', 'Live') AND v.MeetsRequirements = 0
+    ORDER BY i.CourseID;
+    IF @CourseID IS NOT NULL
+    BEGIN
+        DECLARE @Msg NVARCHAR(2048) = CONCAT(N'R06: Course ', @CourseID, N' ''', @Title,
+            N''' does not meet the publication requirements: ', @Lessons, N' lessons (minimum
+                5), ',
+            @Minutes, N' video minutes (minimum 15), ', @Outcomes, N' learning outcomes
+                (minimum 4).');
+        THROW 50006, @Msg, 1;
+    END
+END;
+\end{verbatim}}
+\par\medskip
+
+The script \texttt{demo-2-2-1.sql} tests the triggers on the sample data in five steps. Each step runs in a transaction that is rolled back, so the demonstration can be repeated. Table 4.8 gives the steps and Figure 4.5 shows the output.
+
+\par\medskip\noindent\textbf{Table 4.8:} Test scenario for the triggers of constraint 6\par\nobreak\smallskip
+
+\par\begingroup\small\setlength{\tabcolsep}{4pt}\setlength{\parskip}{0pt}\renewcommand{\arraystretch}{1.2}\centering
+\ifdefined\arrayrulecolor\arrayrulecolor{black}\fi
+\medskip
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.065\linewidth}|>{\raggedright\arraybackslash}p{0.466\linewidth}|>{\raggedright\arraybackslash}p{0.411\linewidth}|}\hline
+\textbf{Step} & \textbf{Statement} & \textbf{Result} \\ \hline\end{tabular}\par
+\nobreak\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.065\linewidth}|>{\raggedright\arraybackslash}p{0.466\linewidth}|>{\raggedright\arraybackslash}p{0.411\linewidth}|}\hline
+1 & Course 8 (Draft, 3 lessons, 10 video minutes, 2 outcomes) is submitted & Blocked with error 50006, and the message gives the three numbers \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.065\linewidth}|>{\raggedright\arraybackslash}p{0.466\linewidth}|>{\raggedright\arraybackslash}p{0.411\linewidth}|}\hline
+2 & Course 8 gets two lessons and two outcomes, then is submitted again & Allowed, and the course becomes In Review \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.065\linewidth}|>{\raggedright\arraybackslash}p{0.466\linewidth}|>{\raggedright\arraybackslash}p{0.411\linewidth}|}\hline
+3 & Course 7 (Needs Fixes, now complete) is submitted again & Allowed, and the course becomes In Review \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.065\linewidth}|>{\raggedright\arraybackslash}p{0.466\linewidth}|>{\raggedright\arraybackslash}p{0.411\linewidth}|}\hline
+4 & Lesson 24, an article of the Live course 4, is deleted & Blocked, because 4 lessons would remain \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.065\linewidth}|>{\raggedright\arraybackslash}p{0.466\linewidth}|>{\raggedright\arraybackslash}p{0.411\linewidth}|}\hline
+5 & Lesson 23, a 5 minute video of the Live course 4, becomes an article & Blocked, because 11 video minutes would remain \\ \hline\end{tabular}\par
+\medskip\endgroup
+
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering
+\includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{Pics/B19-2-demo-2-2-1.png}
+\par\smallskip\textbf{Figure 4.5:} Output of the demonstration for constraint 6
+\end{minipage}\par\medskip
+
+\subsubsection{Trigger for a derived attribute: Score and Passed}
+
+QUIZ\_\allowbreak{}ATTEMPT has two derived attributes that are stored as columns and computed by triggers. Score is the total Points of the questions that the attempt answered correctly. A question is answered correctly when the selected options are exactly its correct options. Passed applies only to a submitted attempt on a practice test. It is 1 when Score reaches the PassingScore percentage of the total points of the quiz, and 0 otherwise. It is NULL for a plain quiz, for an attempt that is not submitted and for a quiz without questions.
+
+Passed depends on Score, so Score must be computed first. The structure of the triggers guarantees this order. The triggers on SELECTS, ANSWER\_\allowbreak{}OPTION and QUIZ\_\allowbreak{}QUESTION write only Score. That UPDATE fires the nested trigger \texttt{trg\_\allowbreak{}QUIZ\_\allowbreak{}ATTEMPT\_\allowbreak{}ScorePassed}, which computes Score again from the view and only then computes Passed from the stored Score. Every INSERT and UPDATE on QUIZ\_\allowbreak{}ATTEMPT passes through the same trigger. A Score or Passed written by hand is therefore replaced at once, and Passed is never computed from a false score.
+
+Table 4.9 lists the DML statements that change the two values and the trigger that handles each one. A DELETE on QUIZ\_\allowbreak{}ATTEMPT needs no trigger, because the row that held the values is gone.
+
+\par\medskip\noindent\textbf{Table 4.9:} Statements that change Score or Passed\par\nobreak\smallskip
+
+\par\begingroup\small\setlength{\tabcolsep}{4pt}\setlength{\parskip}{0pt}\renewcommand{\arraystretch}{1.2}\centering
+\ifdefined\arrayrulecolor\arrayrulecolor{black}\fi
+\medskip
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.163\linewidth}|>{\raggedright\arraybackslash}p{0.279\linewidth}|>{\raggedright\arraybackslash}p{0.278\linewidth}|>{\raggedright\arraybackslash}p{0.202\linewidth}|}\hline
+\textbf{Table} & \textbf{Statement} & \textbf{What changes} & \textbf{Trigger} \\ \hline\end{tabular}\par
+\nobreak\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.163\linewidth}|>{\raggedright\arraybackslash}p{0.279\linewidth}|>{\raggedright\arraybackslash}p{0.278\linewidth}|>{\raggedright\arraybackslash}p{0.202\linewidth}|}\hline
+SELECTS & INSERT, UPDATE, DELETE & Score of the attempt of the new row and of the old row & \texttt{trg\_\allowbreak{}SELECTS\_\allowbreak{}Score} \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.163\linewidth}|>{\raggedright\arraybackslash}p{0.279\linewidth}|>{\raggedright\arraybackslash}p{0.278\linewidth}|>{\raggedright\arraybackslash}p{0.202\linewidth}|}\hline
+ANSWER\_\allowbreak{}OPTION & INSERT, DELETE, UPDATE of IsCorrect or of a key column & Score of every attempt of the old quiz and of the new quiz & \texttt{trg\_\allowbreak{}ANSWER\_\allowbreak{}OPTION\_\allowbreak{}Score} \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.163\linewidth}|>{\raggedright\arraybackslash}p{0.279\linewidth}|>{\raggedright\arraybackslash}p{0.278\linewidth}|>{\raggedright\arraybackslash}p{0.202\linewidth}|}\hline
+QUIZ\_\allowbreak{}QUESTION & INSERT, DELETE, UPDATE of Points or of a key column & Score and the total points of the old quiz and of the new quiz & \texttt{trg\_\allowbreak{}QUIZ\_\allowbreak{}QUESTION\_\allowbreak{}Score} \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.163\linewidth}|>{\raggedright\arraybackslash}p{0.279\linewidth}|>{\raggedright\arraybackslash}p{0.278\linewidth}|>{\raggedright\arraybackslash}p{0.202\linewidth}|}\hline
+QUIZ\_\allowbreak{}ATTEMPT & INSERT, and every UPDATE & Score of the row itself, then Passed & \texttt{trg\_\allowbreak{}QUIZ\_\allowbreak{}ATTEMPT\_\allowbreak{}ScorePassed} \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.163\linewidth}|>{\raggedright\arraybackslash}p{0.279\linewidth}|>{\raggedright\arraybackslash}p{0.278\linewidth}|>{\raggedright\arraybackslash}p{0.202\linewidth}|}\hline
+QUIZ & UPDATE of PassingScore or QuizType & Passed of every attempt of the quiz & \texttt{trg\_\allowbreak{}QUIZ\_\allowbreak{}Passed} \\ \hline\end{tabular}\par
+\medskip\endgroup
+
+The triggers on ANSWER\_\allowbreak{}OPTION, QUIZ\_\allowbreak{}QUESTION and QUIZ\_\allowbreak{}ATTEMPT run on every UPDATE and read both \texttt{inserted} and \texttt{deleted}. A change of a key column also changes the derived values. For example, an option moved to another question changes the correct options of both questions.
+
+The view in Listing 4.8 decides for each attempt and question whether the answer is correct, so this rule is written in one place. Listing 4.9 shows the trigger on QUIZ\_\allowbreak{}ATTEMPT with its two steps and the trigger on SELECTS. The triggers on ANSWER\_\allowbreak{}OPTION and QUIZ\_\allowbreak{}QUESTION have the same body as the one on SELECTS, but select the attempts by QuizID.
+
+\par\medskip\noindent\textbf{Listing 4.8:} The view \texttt{vw\_\allowbreak{}AttemptQuestionResult} in \texttt{02-view-2-2-2.sql}\par\nobreak\smallskip
+
+{\makeatletter\@beginparpenalty=10000 \makeatother\scriptsize
+\begin{verbatim}
+CREATE OR ALTER VIEW dbo.vw_AttemptQuestionResult AS
+SELECT
+    a.AttemptID,
+    a.QuizID,
+    n.QuestionNo,
+    n.Points,
+    CAST(CASE WHEN EXISTS (SELECT 1 FROM dbo.SELECTS AS s
+                           WHERE s.AttemptID = a.AttemptID AND s.QuizID = n.QuizID AND
+                               s.QuestionNo = n.QuestionNo)
+               AND NOT EXISTS (SELECT 1 FROM dbo.ANSWER_OPTION AS o
+                               WHERE o.QuizID = n.QuizID AND o.QuestionNo = n.QuestionNo AND
+                                   o.IsCorrect = 1
+                                 AND NOT EXISTS (SELECT 1 FROM dbo.SELECTS AS s
+                                                 WHERE s.AttemptID = a.AttemptID AND s.QuizID =
+                                                     o.QuizID
+                                                   AND s.QuestionNo = o.QuestionNo AND
+                                                       s.OptionNo = o.OptionNo))
+               AND NOT EXISTS (SELECT 1 FROM dbo.SELECTS AS s
+                               JOIN dbo.ANSWER_OPTION AS o
+                                 ON o.QuizID = s.QuizID AND o.QuestionNo = s.QuestionNo AND
+                                     o.OptionNo = s.OptionNo
+                               WHERE s.AttemptID = a.AttemptID AND s.QuizID = n.QuizID AND
+                                   s.QuestionNo = n.QuestionNo
+                                 AND o.IsCorrect = 0)
+              THEN 1 ELSE 0 END AS BIT) AS IsCorrectlyAnswered
+FROM dbo.QUIZ_ATTEMPT AS a
+JOIN dbo.QUIZ_QUESTION AS n ON n.QuizID = a.QuizID;
+\end{verbatim}}
+\par\medskip
+
+\par\medskip\noindent\textbf{Listing 4.9:} Two of the five triggers in \texttt{05-trigger-2-2-2.sql}\par\nobreak\smallskip
+
+{\makeatletter\@beginparpenalty=10000 \makeatother\scriptsize
+\begin{verbatim}
+CREATE OR ALTER TRIGGER dbo.trg_QUIZ_ATTEMPT_ScorePassed
+ON dbo.QUIZ_ATTEMPT AFTER INSERT, UPDATE AS
+BEGIN
+    SET NOCOUNT ON;
+    IF NOT EXISTS (SELECT 1 FROM inserted) RETURN;
+
+    UPDATE a
+    SET Score = (SELECT COALESCE(SUM(v.Points), 0)
+                 FROM dbo.vw_AttemptQuestionResult AS v
+                 WHERE v.AttemptID = a.AttemptID AND v.IsCorrectlyAnswered = 1)
+    FROM dbo.QUIZ_ATTEMPT AS a
+    WHERE a.AttemptID IN (SELECT AttemptID FROM inserted);
+
+    UPDATE a
+    SET Passed = CASE
+                     WHEN q.QuizType = 'Practice Test' AND a.SubmittedAt IS NOT NULL AND
+                         t.TotalPoints > 0
+                         THEN CASE WHEN 100 * a.Score >= q.PassingScore * t.TotalPoints THEN 1
+                             ELSE 0 END
+                     ELSE NULL
+                 END
+    FROM dbo.QUIZ_ATTEMPT AS a
+    JOIN dbo.QUIZ AS q ON q.QuizID = a.QuizID
+    CROSS APPLY (SELECT COALESCE(SUM(n.Points), 0) AS TotalPoints
+                 FROM dbo.QUIZ_QUESTION AS n WHERE n.QuizID = a.QuizID) AS t
+    WHERE a.AttemptID IN (SELECT AttemptID FROM inserted);
+END;
+
+CREATE OR ALTER TRIGGER dbo.trg_SELECTS_Score
+ON dbo.SELECTS AFTER INSERT, UPDATE, DELETE AS
+BEGIN
+    SET NOCOUNT ON;
+    UPDATE a
+    SET Score = (SELECT COALESCE(SUM(v.Points), 0)
+                 FROM dbo.vw_AttemptQuestionResult AS v
+                 WHERE v.AttemptID = a.AttemptID AND v.IsCorrectlyAnswered = 1)
+    FROM dbo.QUIZ_ATTEMPT AS a
+    WHERE a.AttemptID IN (SELECT AttemptID FROM inserted UNION SELECT AttemptID FROM deleted);
+END;
+\end{verbatim}}
+\par\medskip
+
+The script \texttt{demo-2-2-2.sql} tests the triggers on quiz 3 of the sample data. This practice test has a PassingScore of 70 and four questions worth 1, 1, 2 and 2 points. Its three attempts start with 6 points (passed), 4 points (failed) and 2 points (not submitted). Each step changes one thing and shows Score and Passed of the three attempts, then rolls back. Table 4.10 gives the steps, and Figures 4.6 and 4.7 show the output.
+
+\par\medskip\noindent\textbf{Table 4.10:} Test scenario for the Score and Passed triggers\par\nobreak\smallskip
+
+\par\begingroup\small\setlength{\tabcolsep}{4pt}\setlength{\parskip}{0pt}\renewcommand{\arraystretch}{1.2}\centering
+\ifdefined\arrayrulecolor\arrayrulecolor{black}\fi
+\medskip
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.065\linewidth}|>{\raggedright\arraybackslash}p{0.472\linewidth}|>{\raggedright\arraybackslash}p{0.405\linewidth}|}\hline
+\textbf{Step} & \textbf{Statement} & \textbf{Result} \\ \hline\end{tabular}\par
+\nobreak\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.065\linewidth}|>{\raggedright\arraybackslash}p{0.472\linewidth}|>{\raggedright\arraybackslash}p{0.405\linewidth}|}\hline
+1 & Attempt 2 selects the missing correct option of question 3 & Its Score goes from 4 to 6 and Passed from 0 to 1 \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.065\linewidth}|>{\raggedright\arraybackslash}p{0.472\linewidth}|>{\raggedright\arraybackslash}p{0.405\linewidth}|}\hline
+2 & Option 3 of question 3 becomes correct too & Attempt 1 drops from 6 to 4 and no longer passes \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.065\linewidth}|>{\raggedright\arraybackslash}p{0.472\linewidth}|>{\raggedright\arraybackslash}p{0.405\linewidth}|}\hline
+3 & PassingScore goes from 70 to 60 & Attempt 2 with 4 of 6 points now passes \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.065\linewidth}|>{\raggedright\arraybackslash}p{0.472\linewidth}|>{\raggedright\arraybackslash}p{0.405\linewidth}|}\hline
+4 & Attempt 3 is submitted & Its Passed goes from NULL to 0 \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.065\linewidth}|>{\raggedright\arraybackslash}p{0.472\linewidth}|>{\raggedright\arraybackslash}p{0.405\linewidth}|}\hline
+5 & Score = 100 is written by hand on attempt 2 & Score returns to 4 and Passed stays 0 \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.065\linewidth}|>{\raggedright\arraybackslash}p{0.472\linewidth}|>{\raggedright\arraybackslash}p{0.405\linewidth}|}\hline
+6 & Passed = 1 is written by hand on attempt 2 & Passed returns to 0 \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.065\linewidth}|>{\raggedright\arraybackslash}p{0.472\linewidth}|>{\raggedright\arraybackslash}p{0.405\linewidth}|}\hline
+7 & One UPDATE changes the answer to question 1 in all three attempts & Each attempt loses 1 point \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.065\linewidth}|>{\raggedright\arraybackslash}p{0.472\linewidth}|>{\raggedright\arraybackslash}p{0.405\linewidth}|}\hline
+8 & Question 4 is worth 4 points instead of 2 & The total is 8, and the attempts have 8, 6 and 2 points \\ \hline\end{tabular}\par
+\medskip\endgroup
+
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering
+\includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{Pics/B22-2-demo-2-2-2-buoc-1-4.png}
+\par\smallskip\textbf{Figure 4.6:} Demonstration of the Score and Passed triggers, steps 1 to 4
+\end{minipage}\par\medskip
+
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering
+\includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{Pics/B22-3-demo-2-2-2-buoc-5-8.png}
+\par\smallskip\textbf{Figure 4.7:} Demonstration of the Score and Passed triggers, steps 5 to 8
+\end{minipage}\par\medskip
+
+\subsection{Query procedures}
+
+Two stored procedures contain only queries. Each parameter is a value used in the WHERE or HAVING clause or selects the ORDER BY, and a parameter left NULL switches its condition off. The two procedures differ in kind: one returns a filtered list, and the other returns grouped statistics.
+
+\texttt{usp\_\allowbreak{}Course\_\allowbreak{}Search} returns the course list of the application and reads COURSE, the table of Section 4.3. It joins COURSE with CATEGORY twice, for the category and its parent, and with TEACHES and USER\_\allowbreak{}ACCOUNT for the owner. Its WHERE clause has four optional conditions. The keyword is searched in the title and subtitle, and the category matches the course category or its parent. The level and the status are compared directly. The wildcard characters of the keyword are escaped, so LIKE searches them as plain text. ORDER BY follows \texttt{@SortBy} and \texttt{@SortDir} through one CASE expression for each pair, without dynamic SQL.
+
+\par\medskip\noindent\textbf{Listing 4.10:} The query of \texttt{usp\_\allowbreak{}Course\_\allowbreak{}Search} in \texttt{07-proc-2-3.sql}\par\nobreak\smallskip
+
+{\makeatletter\@beginparpenalty=10000 \makeatother\scriptsize
+\begin{verbatim}
+CREATE OR ALTER PROCEDURE dbo.usp_Course_Search
+    @Keyword NVARCHAR(100) = NULL, @CategoryID INT = NULL, @Level VARCHAR(50) = NULL,
+    @Status VARCHAR(50) = NULL, @SortBy VARCHAR(20) = 'CreatedAt', @SortDir VARCHAR(20) = 'DESC'
+AS
+BEGIN
+    -- parameter checks and the escaping of @Keyword into @Pattern are omitted here
+    SELECT c.CourseID, c.Title, c.Subtitle, c.Level, c.Language, c.Status, c.CategoryID,
+           cat.Name AS CategoryName, parent.Name AS ParentCategoryName,
+           t.InstructorID AS OwnerID, u.LastName + N' ' + u.FirstName AS OwnerName,
+           c.CreatedAt, c.PublishedAt
+    FROM dbo.COURSE AS c
+    JOIN dbo.CATEGORY AS cat ON cat.CategoryID = c.CategoryID
+    LEFT JOIN dbo.CATEGORY AS parent ON parent.CategoryID = cat.ParentCategoryID
+    LEFT JOIN dbo.TEACHES AS t ON t.CourseID = c.CourseID AND t.IsOwner = 1
+    LEFT JOIN dbo.USER_ACCOUNT AS u ON u.UserID = t.InstructorID
+    WHERE (@Pattern IS NULL OR c.Title LIKE @Pattern ESCAPE N'\' OR c.Subtitle LIKE @Pattern
+        ESCAPE N'\')
+      AND (@CategoryID IS NULL OR c.CategoryID = @CategoryID OR cat.ParentCategoryID =
+          @CategoryID)
+      AND (@Level IS NULL OR c.Level = @Level)
+      AND (@Status IS NULL OR c.Status = @Status)
+    ORDER BY
+        CASE WHEN @SortBy = 'Title'       AND @SortDir = 'ASC'  THEN c.Title       END ASC,
+        CASE WHEN @SortBy = 'Title'       AND @SortDir = 'DESC' THEN c.Title       END DESC,
+        CASE WHEN @SortBy = 'CreatedAt'   AND @SortDir = 'ASC'  THEN c.CreatedAt   END ASC,
+        CASE WHEN @SortBy = 'CreatedAt'   AND @SortDir = 'DESC' THEN c.CreatedAt   END DESC,
+        CASE WHEN @SortBy = 'PublishedAt' AND @SortDir = 'ASC'  THEN c.PublishedAt END ASC,
+        CASE WHEN @SortBy = 'PublishedAt' AND @SortDir = 'DESC' THEN c.PublishedAt END DESC,
+        CASE WHEN @SortBy = 'Level'       AND @SortDir = 'ASC'  THEN c.Level       END ASC,
+        CASE WHEN @SortBy = 'Level'       AND @SortDir = 'DESC' THEN c.Level       END DESC,
+        CASE WHEN @SortBy = 'Status'      AND @SortDir = 'ASC'  THEN c.Status      END ASC,
+        CASE WHEN @SortBy = 'Status'      AND @SortDir = 'DESC' THEN c.Status      END DESC,
+        c.CourseID;
+END;
+\end{verbatim}}
+\par\medskip
+
+\texttt{usp\_\allowbreak{}Course\_\allowbreak{}Statistics} returns one row for each Live or Unpublished course that has enrollments. It joins COURSE, CATEGORY and ENROLLMENT, and adds the visible reviews with a LEFT JOIN. WHERE keeps the enrollments made between \texttt{@FromDate} and the end of \texttt{@ToDate}, and the courses of \texttt{@CategoryID}. GROUP BY computes the number of enrollments, the completed ones, the completion rate, the number of reviews and the average rating. HAVING keeps the courses that reach \texttt{@MinEnrollments} and, when it is given, \texttt{@MinAvgRating}. The average is compared with one decimal, as the column shows it, so a course shown at 4.8 passes a minimum of 4.8. ORDER BY puts the best average first.
+
+\par\medskip\noindent\textbf{Listing 4.11:} The query of \texttt{usp\_\allowbreak{}Course\_\allowbreak{}Statistics} in \texttt{07-proc-2-3.sql}\par\nobreak\smallskip
+
+{\makeatletter\@beginparpenalty=10000 \makeatother\scriptsize
+\begin{verbatim}
+CREATE OR ALTER PROCEDURE dbo.usp_Course_Statistics
+    @CategoryID INT = NULL, @FromDate DATE = NULL, @ToDate DATE = NULL,
+    @MinEnrollments INT = 1, @MinAvgRating DECIMAL(2,1) = NULL
+AS
+BEGIN
+    -- parameter checks are omitted here
+    SELECT c.CourseID, c.Title, cat.Name AS CategoryName, c.Status,
+           COUNT(*) AS EnrollmentCount,
+           SUM(CASE WHEN e.Status = 'Completed' THEN 1 ELSE 0 END) AS CompletedCount,
+           CAST(100.0 * SUM(CASE WHEN e.Status = 'Completed' THEN 1 ELSE 0 END) / COUNT(*) AS
+               DECIMAL(5,1)) AS CompletionRate,
+           COUNT(r.ReviewID) AS ReviewCount,
+           CAST(AVG(r.Rating) AS DECIMAL(2,1)) AS AverageRating
+    FROM dbo.COURSE AS c
+    JOIN dbo.CATEGORY AS cat ON cat.CategoryID = c.CategoryID
+    JOIN dbo.ENROLLMENT AS e ON e.CourseID = c.CourseID
+    LEFT JOIN dbo.COURSE_REVIEW AS r ON r.EnrollmentID = e.EnrollmentID AND r.Status = 'Visible'
+    WHERE c.Status IN ('Live', 'Unpublished')
+      AND (@FromDate IS NULL OR e.EnrolledAt >= @FromDate)
+      AND (@ToDate IS NULL OR e.EnrolledAt < DATEADD(DAY, 1, CAST(@ToDate AS DATETIME2(0))))
+      AND (@CategoryID IS NULL OR c.CategoryID = @CategoryID OR cat.ParentCategoryID =
+          @CategoryID)
+    GROUP BY c.CourseID, c.Title, cat.Name, c.Status
+    HAVING COUNT(*) >= @MinEnrollments
+       AND (@MinAvgRating IS NULL OR CAST(AVG(r.Rating) AS DECIMAL(2,1)) >= @MinAvgRating)
+    ORDER BY CASE WHEN AVG(r.Rating) IS NULL THEN 1 ELSE 0 END,
+             AVG(r.Rating) DESC, COUNT(*) DESC, c.Title;
+END;
+\end{verbatim}}
+\par\medskip
+
+Both procedures check their parameters before the query runs, as Table 4.11 shows.
+
+\par\medskip\noindent\textbf{Table 4.11:} Parameter checks of the two query procedures\par\nobreak\smallskip
+
+\par\begingroup\small\setlength{\tabcolsep}{4pt}\setlength{\parskip}{0pt}\renewcommand{\arraystretch}{1.2}\centering
+\ifdefined\arrayrulecolor\arrayrulecolor{black}\fi
+\medskip
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.079\linewidth}|>{\raggedright\arraybackslash}p{0.152\linewidth}|>{\raggedright\arraybackslash}p{0.298\linewidth}|>{\raggedright\arraybackslash}p{0.394\linewidth}|}\hline
+\textbf{Error} & \textbf{Procedure} & \textbf{Condition} & \textbf{Message} \\ \hline\end{tabular}\par
+\nobreak\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.079\linewidth}|>{\raggedright\arraybackslash}p{0.152\linewidth}|>{\raggedright\arraybackslash}p{0.298\linewidth}|>{\raggedright\arraybackslash}p{0.394\linewidth}|}\hline
+52001 & Search & \texttt{@SortBy} is not one of the five columns & \texttt{SortBy must be one of Title, CreatedAt, PublishedAt, Level, Status.\allowbreak{}} \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.079\linewidth}|>{\raggedright\arraybackslash}p{0.152\linewidth}|>{\raggedright\arraybackslash}p{0.298\linewidth}|>{\raggedright\arraybackslash}p{0.394\linewidth}|}\hline
+52002 & Search & \texttt{@SortDir} is not ASC or DESC & \texttt{SortDir must be ASC or DESC.\allowbreak{}} \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.079\linewidth}|>{\raggedright\arraybackslash}p{0.152\linewidth}|>{\raggedright\arraybackslash}p{0.298\linewidth}|>{\raggedright\arraybackslash}p{0.394\linewidth}|}\hline
+52003 & Search & \texttt{@Level} is outside its value set & \texttt{Level '\{v\}' is not valid.\allowbreak{} Use Beginner, Intermediate, Expert or All Levels.\allowbreak{}} \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.079\linewidth}|>{\raggedright\arraybackslash}p{0.152\linewidth}|>{\raggedright\arraybackslash}p{0.298\linewidth}|>{\raggedright\arraybackslash}p{0.394\linewidth}|}\hline
+52004 & Search & \texttt{@Status} is outside its value set & \texttt{Status '\{v\}' is not valid.\allowbreak{} Use Draft, In Review, Needs Fixes, Live or Unpublished.\allowbreak{}} \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.079\linewidth}|>{\raggedright\arraybackslash}p{0.152\linewidth}|>{\raggedright\arraybackslash}p{0.298\linewidth}|>{\raggedright\arraybackslash}p{0.394\linewidth}|}\hline
+52005 & Both & \texttt{@CategoryID} does not exist & \texttt{Category \{id\} does not exist.\allowbreak{}} \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.079\linewidth}|>{\raggedright\arraybackslash}p{0.152\linewidth}|>{\raggedright\arraybackslash}p{0.298\linewidth}|>{\raggedright\arraybackslash}p{0.394\linewidth}|}\hline
+52011 & Statistics & \texttt{@FromDate} is after \texttt{@ToDate} & \texttt{FromDate \{from\} is after ToDate \{to\}.\allowbreak{}} \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.079\linewidth}|>{\raggedright\arraybackslash}p{0.152\linewidth}|>{\raggedright\arraybackslash}p{0.298\linewidth}|>{\raggedright\arraybackslash}p{0.394\linewidth}|}\hline
+52012 & Statistics & \texttt{@MinEnrollments} is negative & \texttt{MinEnrollments cannot be negative.\allowbreak{}} \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.079\linewidth}|>{\raggedright\arraybackslash}p{0.152\linewidth}|>{\raggedright\arraybackslash}p{0.298\linewidth}|>{\raggedright\arraybackslash}p{0.394\linewidth}|}\hline
+52013 & Statistics & \texttt{@MinAvgRating} is outside 1.0 to 5.0 & \texttt{MinAvgRating must be between 1.\allowbreak{}0 and 5.\allowbreak{}0.\allowbreak{}} \\ \hline\end{tabular}\par
+\medskip\endgroup
+
+The script \texttt{demo-2-3.sql} calls each procedure with different parameters, so the effect of WHERE, HAVING and ORDER BY is visible. Listing 4.12 gives four of the calls, and Figures 4.8 and 4.9 show the output. In Figure 4.9, step 7 drops the courses that have fewer than 3 enrollments or an average below 4.0.
+
+\par\medskip\noindent\textbf{Listing 4.12:} Calls from \texttt{demo-2-3.sql}\par\nobreak\smallskip
+
+{\makeatletter\@beginparpenalty=10000 \makeatother\scriptsize
+\begin{verbatim}
+EXEC dbo.usp_Course_Search @CategoryID = 1, @SortBy = 'Title', @SortDir = 'ASC';
+EXEC dbo.usp_Course_Search @Keyword = N'a', @Level = 'Intermediate', @Status = 'Live';
+EXEC dbo.usp_Course_Statistics @MinEnrollments = 3, @MinAvgRating = 4.0;
+EXEC dbo.usp_Course_Statistics @FromDate = '2026-10-01', @ToDate = '2026-10-20';
+\end{verbatim}}
+\par\medskip
+
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering
+\includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{Pics/B23-2-demo-2-3-search.png}
+\par\smallskip\textbf{Figure 4.8:} Demonstration of \texttt{usp\_\allowbreak{}Course\_\allowbreak{}Search}
+\end{minipage}\par\medskip
+
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering
+\includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{Pics/B23-3-demo-2-3-statistics.png}
+\par\smallskip\textbf{Figure 4.9:} Demonstration of \texttt{usp\_\allowbreak{}Course\_\allowbreak{}Statistics}
+\end{minipage}\par\medskip
+
+\subsection{Functions}
+
+Two scalar functions compute values from stored data, and they answer two different questions. SQL Server does not allow THROW inside a function. Each function therefore checks its parameters first and reports a wrong one through its return value.
+
+\texttt{fn\_\allowbreak{}LearningStreakDays} returns the number of consecutive days, counted back from a given day, on which a learner completed at least one lesson. It returns -1 when the learner is missing or is not a learner, and -2 when the day is missing. A cursor reads the distinct days with a completed lesson, from the given day backwards. The first day must be the given day or the day before. Each following day must be exactly one day earlier than the previous one, and the loop stops at the first gap. A cursor is needed because every row is compared with the row read before it.
+
+\par\medskip\noindent\textbf{Listing 4.13:} The function \texttt{fn\_\allowbreak{}LearningStreakDays} in \texttt{08-func-2-4.sql}\par\nobreak\smallskip
+
+{\makeatletter\@beginparpenalty=10000 \makeatother\scriptsize
+\begin{verbatim}
+CREATE OR ALTER FUNCTION dbo.fn_LearningStreakDays (@LearnerID INT, @AsOfDate DATE)
+RETURNS INT
+AS
+BEGIN
+    IF @LearnerID IS NULL OR NOT EXISTS (SELECT 1 FROM dbo.LEARNER WHERE UserID = @LearnerID)
+        RETURN -1;
+    IF @AsOfDate IS NULL
+        RETURN -2;
+
+    DECLARE @Streak INT = 0, @Day DATE, @ExpectedDay DATE;
+    DECLARE DayCursor CURSOR LOCAL FAST_FORWARD FOR
+        SELECT DISTINCT CAST(p.CompletedAt AS DATE) AS CompletedDay
+        FROM dbo.LESSON_PROGRESS AS p
+        JOIN dbo.ENROLLMENT AS e ON e.EnrollmentID = p.EnrollmentID
+        WHERE e.LearnerID = @LearnerID
+          AND p.CompletionStatus = 'Completed'
+          AND CAST(p.CompletedAt AS DATE) <= @AsOfDate
+        ORDER BY CompletedDay DESC;
+
+    OPEN DayCursor;
+    FETCH NEXT FROM DayCursor INTO @Day;
+    WHILE @@FETCH_STATUS = 0
+    BEGIN
+        IF @Streak = 0
+        BEGIN
+            -- The most recent day: older than yesterday means the streak is already broken.
+            IF @Day < DATEADD(DAY, -1, @AsOfDate) BREAK;
+        END
+        ELSE IF @Day <> @ExpectedDay
+            BREAK;
+        SET @Streak = @Streak + 1;
+        SET @ExpectedDay = DATEADD(DAY, -1, @Day);
+        FETCH NEXT FROM DayCursor INTO @Day;
+    END
+    CLOSE DayCursor;
+    DEALLOCATE DayCursor;
+    RETURN @Streak;
+END;
+\end{verbatim}}
+\par\medskip
+
+\texttt{fn\_\allowbreak{}EnrollmentCompletionCheck} tells whether an enrollment can be marked Completed and, if not, what is missing in which module. Its result starts with \texttt{Invalid input:}, \texttt{Not eligible:} or \texttt{Eligible:}, and the application uses this prefix to choose a colour. A cursor reads the modules of the course in display order. For each module, the loop counts the lessons, the lessons this enrollment completed, the practice tests and the practice tests passed. An IF statement then decides whether the module is added to the text. The function reads the Passed column that the triggers of Section 4.4.2 maintain, so it does not repeat the scoring rule.
+
+\par\medskip\noindent\textbf{Listing 4.14:} The function \texttt{fn\_\allowbreak{}EnrollmentCompletionCheck} in \texttt{08-func-2-4.sql}\par\nobreak\smallskip
+
+{\makeatletter\@beginparpenalty=10000 \makeatother\scriptsize
+\begin{verbatim}
+CREATE OR ALTER FUNCTION dbo.fn_EnrollmentCompletionCheck (@EnrollmentID INT)
+RETURNS NVARCHAR(1000)
+AS
+BEGIN
+    DECLARE @Status VARCHAR(20), @CourseID INT;
+    IF @EnrollmentID IS NULL
+        RETURN N'Invalid input: EnrollmentID is required.';
+    SELECT @Status = Status, @CourseID = CourseID FROM dbo.ENROLLMENT WHERE EnrollmentID =
+        @EnrollmentID;
+    IF @CourseID IS NULL
+        RETURN CONCAT(N'Invalid input: enrollment ', @EnrollmentID, N' does not exist.');
+    IF @Status = 'Withdrawn'
+        RETURN CONCAT(N'Not eligible: enrollment ', @EnrollmentID, N' is Withdrawn.');
+
+    DECLARE @ModuleNo SMALLINT, @DisplayOrder SMALLINT, @Title NVARCHAR(120),
+            @Lessons INT, @Done INT, @Tests INT, @Passed INT,
+            @TotalLessons INT = 0, @TotalDone INT = 0, @TotalTests INT = 0, @TotalPassed INT =
+                0,
+            @Missing NVARCHAR(MAX) = N'';
+    DECLARE ModuleCursor CURSOR LOCAL FAST_FORWARD FOR
+        SELECT ModuleNo, DisplayOrder, Title
+        FROM dbo.MODULE
+        WHERE CourseID = @CourseID
+        ORDER BY DisplayOrder;
+
+    OPEN ModuleCursor;
+    FETCH NEXT FROM ModuleCursor INTO @ModuleNo, @DisplayOrder, @Title;
+    WHILE @@FETCH_STATUS = 0
+    BEGIN
+        SELECT @Lessons = COUNT(*), @Done = COUNT(p.LessonID)
+        FROM dbo.LESSON AS l
+        LEFT JOIN dbo.LESSON_PROGRESS AS p
+               ON p.LessonID = l.LessonID AND p.EnrollmentID = @EnrollmentID AND
+                   p.CompletionStatus = 'Completed'
+        WHERE l.CourseID = @CourseID AND l.ModuleNo = @ModuleNo;
+
+        SELECT @Tests = COUNT(*)
+        FROM dbo.QUIZ AS q
+        WHERE q.CourseID = @CourseID AND q.ModuleNo = @ModuleNo AND q.QuizType = 'Practice
+            Test';
+
+        SELECT @Passed = COUNT(*)
+        FROM dbo.QUIZ AS q
+        WHERE q.CourseID = @CourseID AND q.ModuleNo = @ModuleNo AND q.QuizType = 'Practice Test'
+          AND EXISTS (SELECT 1 FROM dbo.QUIZ_ATTEMPT AS a
+                      WHERE a.QuizID = q.QuizID AND a.EnrollmentID = @EnrollmentID AND a.Passed
+                          = 1);
+
+        IF @Done < @Lessons OR @Passed < @Tests
+            SET @Missing = CONCAT(@Missing, N'Module ', @DisplayOrder, N' ''', @Title, N''': ',
+                @Done, N'/', @Lessons,
+                                  N' lessons, ', @Passed, N'/', @Tests, N' practice tests
+                                      passed; ');
+
+        SET @TotalLessons = @TotalLessons + @Lessons;
+        SET @TotalDone = @TotalDone + @Done;
+        SET @TotalTests = @TotalTests + @Tests;
+        SET @TotalPassed = @TotalPassed + @Passed;
+        FETCH NEXT FROM ModuleCursor INTO @ModuleNo, @DisplayOrder, @Title;
+    END
+    CLOSE ModuleCursor;
+    DEALLOCATE ModuleCursor;
+
+    IF @TotalLessons = 0
+        RETURN CONCAT(N'Not eligible: course ', @CourseID, N' has no lessons.');
+    IF @Missing <> N''
+        RETURN LEFT(CONCAT(N'Not eligible: ', @Missing), 1000);
+    RETURN CONCAT(N'Eligible: ', @TotalDone, N'/', @TotalLessons, N' lessons completed, ',
+                  @TotalPassed, N'/', @TotalTests, N' practice tests passed.');
+END;
+\end{verbatim}}
+\par\medskip
+
+The script \texttt{demo-2-4.sql} calls both functions on the sample data, as in Listing 4.15. Learner 10 completed lessons on 26, 27, 28 and 29 October 2026, and learner 11 on 20, 21 and 23 October. Figure 4.10 shows the streaks and the error values. Figure 4.11 shows the completion check of four enrollments, and its last step shows the result changing after the trigger of Section 4.4.2 updates Passed.
+
+\par\medskip\noindent\textbf{Listing 4.15:} Calls of the two functions\par\nobreak\smallskip
+
+{\makeatletter\@beginparpenalty=10000 \makeatother\scriptsize
+\begin{verbatim}
+SELECT dbo.fn_LearningStreakDays(10, '2026-10-30') AS StreakAsOf30Oct;
+SELECT dbo.fn_LearningStreakDays(999, '2026-10-30') AS UnknownLearner;
+SELECT dbo.fn_EnrollmentCompletionCheck(2) AS CompletionCheck;
+\end{verbatim}}
+\par\medskip
+
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering
+\includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{Pics/B24-2-demo-2-4-streak.png}
+\par\smallskip\textbf{Figure 4.10:} Demonstration of \texttt{fn\_\allowbreak{}LearningStreakDays}
+\end{minipage}\par\medskip
+
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering
+\includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{Pics/B24-3-demo-2-4-completion.png}
+\par\smallskip\textbf{Figure 4.11:} Demonstration of \texttt{fn\_\allowbreak{}EnrollmentCompletionCheck}
+\end{minipage}\par\medskip

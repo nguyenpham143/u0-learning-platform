@@ -32,7 +32,7 @@ Chỗ chờ trong hai file nội dung là dòng trích dẫn bắt đầu bằng
 | Conclusion | Không viết, vì đề và phiếu chấm không đòi | Thêm một đoạn khoảng 120 từ như bài mẫu |
 | Bảng phân công BTL2 | Chưa viết vào báo cáo. Dự thảo lấy từ cột Người làm của bảng Tiến độ nằm ở mục dưới | Thêm vào Introduction khi B21 đến B24 đã ghép |
 | Độ dài mã trích | Trích hai bảng, một trigger ràng buộc, view và một trigger của 2.2.1 | Trích đủ 25 bảng như bài mẫu (thêm khoảng 8 trang) |
-| Đường lên Overleaf | Chưa làm. `tools/xuat_latex.py` chỉ sinh các file của BTL1 và xóa file lạ trong `BTL/` | Mở rộng script đó cho Part 4, Part 5 khi nội dung đã đủ |
+| Đường lên Overleaf | Đã làm 1/12 theo lựa chọn nối Part 4, Part 5: `tools/xuat_latex.py` sinh thêm `BTL/part4-physical-design.tex`, `BTL/part5-application.tex` và chép 24 ảnh vào `Pics/`; chưa đẩy lên Overleaf. Anh bảo dựng bản cục bộ trước: `python3 tools/dung_pdf_btl2.py` ra `outputs/bao-cao-btl2/group5-btl2-report.pdf` (bìa, mục lục, Part 4 và Part 5, số mục bắt đầu từ 4) | Báo cáo BTL2 đứng riêng, có bìa và Introduction riêng |
 
 ## Dự thảo bảng phân công (chờ anh soát)
 
