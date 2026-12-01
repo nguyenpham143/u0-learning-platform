@@ -3,11 +3,11 @@
 import { useEffect, useState } from 'react';
 import { Layout, Menu } from 'antd';
 import { ActingAsPicker, ActingAsProvider } from './ActingAs.jsx';
-import CoursesPage from './pages/CoursesPage.jsx';
+import CourseListPage from './pages/CourseListPage.jsx';
 import StatisticsPage from './pages/StatisticsPage.jsx';
 
 const PAGES = {
-  courses: { label: 'Courses', element: <CoursesPage /> },
+  courses: { label: 'Courses', element: <CourseListPage /> },
   statistics: { label: 'Statistics', element: <StatisticsPage /> },
 };
 

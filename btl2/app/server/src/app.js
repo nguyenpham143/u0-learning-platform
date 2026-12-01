@@ -5,6 +5,7 @@ import { HttpError, toHttpError } from './errors.js';
 import { wallClockDates } from './json.js';
 import { courses } from './routes/courses.js';
 import { lookups } from './routes/lookups.js';
+import { statistics } from './routes/statistics.js';
 
 export function createApp() {
   const app = express();
@@ -19,6 +20,7 @@ export function createApp() {
 
   app.use('/api/lookups', lookups);
   app.use('/api/courses', courses);
+  app.use('/api', statistics);
 
   app.use('/api', (req, res) => {
     throw new HttpError(404, 'NOT_FOUND', `No API route for ${req.method} ${req.originalUrl}.`);

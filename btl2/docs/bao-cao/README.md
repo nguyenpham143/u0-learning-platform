@@ -17,10 +17,10 @@ Số mục nối tiếp báo cáo BTL1 (Part 1 đến Part 3), giống cách bà
 | 4.4.2 Trigger for a derived attribute | 2.2.2 | Vai A | Đã viết đủ (30/11) |
 | 4.5 Query procedures | 2.3 | Vai A | Đã viết đủ (30/11) |
 | 4.6 Functions | 2.4 | Vai A | Đã viết đủ (30/11) |
-| Part 5, đoạn mở đầu (kiến trúc, xử lý lỗi) | 3 | Vai A | Đã viết phần đang chạy thật; còn một câu chờ B25, B32 |
-| 5.1 Data management interface | 3.1 | Vai A | Có đoạn về hộp thoại và kiểm tra đầu vào; phần gọi thủ tục chờ B21, B25 |
-| 5.2 Data retrieval and list interface | 3.2 | Vai A | Chỗ chờ, chờ B27 |
-| 5.3 Procedure and function demonstration | 3.3 | Vai A | Chỗ chờ, chờ B28 |
+| Part 5, đoạn mở đầu (kiến trúc, xử lý lỗi) | 3 | Vai A | Đã viết đủ (1/12) |
+| 5.1 Data management interface | 3.1 | Vai A | Đã viết đủ (1/12, trên nhánh `b25-api-courses`) |
+| 5.2 Data retrieval and list interface | 3.2 | Vai A | Đã viết đủ (1/12, trên nhánh `b25-api-courses`) |
+| 5.3 Procedure and function demonstration | 3.3 | Vai A | Đã viết đủ (1/12, trên nhánh `b25-api-courses`) |
 
 Chỗ chờ trong hai file nội dung là dòng trích dẫn bắt đầu bằng `> TODO`. Tìm chữ `TODO` để biết còn bao nhiêu chỗ.
 
@@ -65,9 +65,9 @@ Bảng phân công đưa vào báo cáo ghi thế nào là việc anh quyết; e
 | 2.3 Thủ tục 2 | 4.5 | Như trên | B23-3 (usp_Course_Statistics, bước 7 thấy HAVING loại bớt dòng) | Không | Vai A |
 | 2.4 Hàm 1 | 4.6 | `08-func-2-4.sql`, `demo/demo-2-4.sql` | B24-1 (32 case), B24-2 (fn_LearningStreakDays) | Không | Vai A |
 | 2.4 Hàm 2 | 4.6 | Như trên | B24-3 (fn_EnrollmentCompletionCheck) | Không | Vai A |
-| 3.1 Giao diện thêm, sửa, xóa | 5.1 | `CourseFormModal.jsx`, route của B25 | B26-2 (kiểm tra đầu vào) | Thêm thành công; sửa; xóa bị thủ tục chặn kèm thông báo | Vai A |
-| 3.2 Giao diện danh sách | 5.2 | `CourseListPage.jsx` (chưa có) | Không | Danh sách có lọc và sắp xếp; sửa trên dòng; xóa trên dòng báo lỗi | Vai A |
-| 3.3 Giao diện hàm, thủ tục | 5.3 | `StatisticsPage.jsx` (mới có khung) | Không | Bảng thống kê có lọc; chuỗi ngày học; ba kết quả của hàm kiểm tra hoàn thành | Vai A |
+| 3.1 Giao diện thêm, sửa, xóa | 5.1 | `CourseFormModal.jsx`, `routes/courses.js` của B25 | B26-2 (kiểm tra đầu vào), B26-1 (thêm), B26-5 (sửa), B26-3 (lỗi 51002 của thủ tục), B26-4 (xóa bị chặn 51032) | Không | Vai A |
+| 3.2 Giao diện danh sách | 5.2 | `CourseListPage.jsx` | B27-1 (sắp theo Title), B27-2 (đổi Status nhanh), B27-3 (xóa bị chặn 51032), B27-4 (hai tab, 51020), B27-5 (đang tải), B27-6 (không có kết quả) | Không | Vai A |
+| 3.3 Giao diện hàm, thủ tục | 5.3 | `StatisticsPage.jsx`, `routes/statistics.js` của B32 | B28-1 (Min enrollments 3), B28-2 (lọc ngày, No ratings), B28-3 (chặn khoảng ngày ngược), B28-4 (chuỗi 4 ngày, Eligible), B28-5 (Not eligible), B28-6 (-1 và Invalid input, thử bằng lựa chọn tạm) | Không | Vai A |
 
 Ảnh B13-1 (trang danh mục của khung giao diện) không gắn với dòng phiếu chấm nào và sẽ lỗi thời khi 3.2 xong, nên báo cáo không dùng.
 

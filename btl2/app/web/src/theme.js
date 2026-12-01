@@ -13,6 +13,7 @@ export const COLORS = {
   border: '#9194ac', // inputs and outlined chips
   divider: '#d1d2e0', // lines between rows and cards
   surface: '#f7f9fa', // table header, quiet panels
+  star: '#c4710d', // rating stars, measured on Udemy course cards (spec 9.7)
 };
 
 // Status badges, after the flat badges of Udemy course cards ("Bestseller" is the teal one).

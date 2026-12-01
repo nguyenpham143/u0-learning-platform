@@ -63,7 +63,7 @@ Bảng dưới là của người tích hợp. Đường dẫn SQL tính từ `b
 | B28 | 3.3 | `btl2/app/web/src/pages/StatisticsPage.jsx` | 9.5, 9.7 | B32 | E |
 | B32 | 3.3 (API) | Một file route thống kê mới trong `btl2/app/server/src/routes/` | 9.2, 9.6 | B23, B24 | E |
 
-File dùng chung gồm `btl2/app/web/src/App.jsx`, `btl2/app/web/src/api.js`, `btl2/app/web/src/pages/CoursesPage.jsx` và `btl2/app/server/src/app.js`. Mỗi task chỉ thêm phần của nó vào đó (một route, một mục menu, một hàm gọi API), không sửa hay xóa phần của task khác.
+File dùng chung gồm `btl2/app/web/src/App.jsx`, `btl2/app/web/src/api.js`, `btl2/app/web/src/app.css` và `btl2/app/server/src/app.js` (trang tạm `CoursesPage.jsx` đã bỏ ngày 1/12/2026 khi B27 thay nó bằng `CourseListPage.jsx`). Mỗi task chỉ thêm phần của nó vào đó (một route, một mục menu, một hàm gọi API), không sửa hay xóa phần của task khác.
 
 ### Soát phần viết trước (B30 bước 1)
 

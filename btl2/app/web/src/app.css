@@ -63,3 +63,32 @@ h3.ant-typography {
   font-size: 16px;
   font-weight: 700;
 }
+
+/* Filter bar of screen 3.2: one row that wraps on a narrow screen, like the Udemy search page. */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+/* Fully rounded search box and pickers (spec 9.7). */
+.pill.ant-input-affix-wrapper,
+.pill.ant-select,
+.pill .ant-select-selector,
+.pill.ant-picker,
+.pill.ant-input-number {
+  border-radius: 999px;
+}
+
+/* Category and owner under the course title on screen 3.2. */
+.course-meta {
+  margin-top: 4px;
+  color: #595c73;
+  font-size: 12px;
+}
+
+.ant-table .nowrap {
+  white-space: nowrap;
+}

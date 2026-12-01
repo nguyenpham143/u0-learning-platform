@@ -1,9 +1,8 @@
 // Screen 3.1 (spec 9.3): one dialog for adding and editing a course. The checks here only warn
 // early; the procedures of section 2.1 decide, and any error they return is shown inside the dialog
-// exactly as SQL Server wrote it. The course routes of the API come with task B25; until then a
-// save shows the "No API route" answer of the server in the same place.
+// exactly as SQL Server wrote it. The list of screen 3.2 opens it for New course and Edit.
 //
-// Request bodies sent to the API (B25 reads these names):
+// Requests sent to the course routes of the API (task B25, spec 9.2):
 //   POST /api/courses      { title, subtitle, description, level, language, categoryId, ownerInstructorId }
 //   PUT  /api/courses/:id  { title, subtitle, description, level, language, categoryId, status, actorInstructorId }
 //   DELETE /api/courses/:id?actorId=
@@ -12,38 +11,21 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Alert, Button, Form, Input, Modal, Popconfirm, Select, Space, TreeSelect } from 'antd';
 import { api } from '../api.js';
+import { categoryTree } from '../categories.js';
 import { instructorLabel, useActingAs } from '../ActingAs.jsx';
 import ErrorAlert from '../components/ErrorAlert.jsx';
 import StatusBadge from '../components/StatusBadge.jsx';
 import { DELETE_RULE, LANGUAGES, LEVELS, SUBTITLE_MAX, TITLE_MAX, allowedStatuses, titleProblem } from '../courseRules.js';
-
-// Top level categories are shown but cannot be picked (candidate C29 of the data dictionary, error 51007).
-// A chosen subcategory shows as a breadcrumb, "Development › Web Development", as Udemy writes it.
-function categoryTree(rows) {
-  const names = new Map(rows.map((row) => [row.CategoryID, row.Name]));
-  const children = new Map();
-  for (const row of rows) {
-    if (row.ParentCategoryID !== null) {
-      if (!children.has(row.ParentCategoryID)) children.set(row.ParentCategoryID, []);
-      children.get(row.ParentCategoryID).push({
-        title: row.Name,
-        value: row.CategoryID,
-        path: `${names.get(row.ParentCategoryID) ?? row.ParentCategoryID} › ${row.Name}`,
-      });
-    }
-  }
-  return rows
-    .filter((row) => row.ParentCategoryID === null)
-    .map((row) => ({ title: row.Name, value: row.CategoryID, selectable: false, children: children.get(row.CategoryID) ?? [] }));
-}
 
 function blankToNull(value) {
   const text = (value ?? '').trim();
   return text === '' ? null : text;
 }
 
-// course is null to add a course, or a row of GET /api/courses/:id to edit it.
-export default function CourseFormModal({ open, course: courseProp, onClose, onSaved }) {
+// course is null to add a course, or a row of GET /api/courses/:id to edit it. onSaved gets the row
+// that POST or PUT returned, or { deleted: id }. onError gets an error the API returned, so the list
+// behind the dialog can reload (a course deleted in another tab gives 51020 or 51030, spec 9.4).
+export default function CourseFormModal({ open, course: courseProp, onClose, onSaved, onError }) {
   // The caller may clear its course as it closes the dialog. Keeping the last one while the
   // dialog fades out stops "Edit course 8" from turning into "New course" on the way out.
   const [course, setCourse] = useState(courseProp);
@@ -110,6 +92,7 @@ export default function CourseFormModal({ open, course: courseProp, onClose, onS
       onSaved?.(result);
     } catch (err) {
       setSaveError(err);
+      onError?.(err);
     } finally {
       setSaving(false);
     }
@@ -123,6 +106,7 @@ export default function CourseFormModal({ open, course: courseProp, onClose, onS
       onSaved?.({ deleted: course.CourseID });
     } catch (err) {
       setSaveError(err);
+      onError?.(err);
     } finally {
       setDeleting(false);
     }
@@ -225,6 +209,8 @@ export default function CourseFormModal({ open, course: courseProp, onClose, onS
             treeData={tree}
             treeDefaultExpandAll
             treeNodeLabelProp="path"
+            // Seven categories need no virtual list; without it antd stops warning about scrollTo.
+            virtual={false}
             placeholder="Choose a subcategory"
             showSearch={{ treeNodeFilterProp: 'title' }}
           />

@@ -8,9 +8,16 @@ import { HttpError } from './errors.js';
 const INT_MAX = 2147483647;
 
 export function positiveId(value, what) {
-  const id = /^[1-9][0-9]*$/.test(value) ? Number(value) : NaN;
+  const plain = typeof value === 'string' || typeof value === 'number';
+  const id = plain && /^[1-9][0-9]*$/.test(String(value)) ? Number(value) : NaN;
   if (!(id <= INT_MAX)) {
     throw new HttpError(400, 'BAD_REQUEST', `${what} id must be a positive whole number.`);
   }
   return id;
+}
+
+// A query or body id: missing (undefined, null or "") becomes NULL for the procedure, anything
+// else must pass positiveId. Only strings and numbers count, so [5] or true are refused.
+export function optionalId(value, what) {
+  return value === undefined || value === null || value === '' ? null : positiveId(value, what);
 }
