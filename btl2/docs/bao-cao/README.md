@@ -2,7 +2,7 @@
 
 Thư mục này chứa bản markdown tiếng Anh của báo cáo BTL2 (bước 3 của B33). Hai file nội dung là `4-physical-design.md` và `5-application.md`. File này là tài liệu làm việc của nhóm, không đi vào báo cáo.
 
-Báo cáo viết trước khi giảng viên trả lời H1 (có phải nộp báo cáo hay không) và trước B29. Nếu H1 trả lời "không phải nộp" thì thư mục này dừng ở đây; ảnh và bảng bằng chứng bên dưới vẫn dùng được cho B29 và buổi demo.
+Báo cáo viết trước khi giảng viên trả lời H1 (có phải nộp báo cáo hay không) và trước B29. Ngày 1/12 anh báo phải nộp cả gói mã nguồn lẫn báo cáo, và bảo ưu tiên bản PDF dựng cục bộ (`python3 tools/dung_pdf_btl2.py`); đưa lên Overleaf để sau.
 
 ## Tình trạng từng mục
 
@@ -28,11 +28,11 @@ Chỗ chờ trong hai file nội dung là dòng trích dẫn bắt đầu bằng
 
 | Việc | Em đang để | Lựa chọn khác |
 | --- | --- | --- |
-| Đánh số | Part 4 và Part 5, nối tiếp Part 1 đến Part 3 của BTL1 trong cùng một file Overleaf | Báo cáo BTL2 đứng riêng, có bìa và Introduction riêng |
+| Đánh số | Anh chốt 1/12: nộp bản đứng riêng Part 4, Part 5 dựng bằng `tools/dung_pdf_btl2.py` (bìa, mục lục, số mục giữ từ 4 để khớp Part 1 đến 3 của BTL1). Trước đó em để nối tiếp Part 1 đến Part 3 trong cùng file Overleaf | Báo cáo BTL2 đứng riêng, có bìa và Introduction riêng |
 | Conclusion | Không viết, vì đề và phiếu chấm không đòi | Thêm một đoạn khoảng 120 từ như bài mẫu |
 | Bảng phân công BTL2 | Chưa viết vào báo cáo. Dự thảo lấy từ cột Người làm của bảng Tiến độ nằm ở mục dưới | Thêm vào Introduction khi B21 đến B24 đã ghép |
 | Độ dài mã trích | Trích hai bảng, một trigger ràng buộc, view và một trigger của 2.2.1 | Trích đủ 25 bảng như bài mẫu (thêm khoảng 8 trang) |
-| Đường lên Overleaf | Đã làm 1/12 theo lựa chọn nối Part 4, Part 5: `tools/xuat_latex.py` sinh thêm `BTL/part4-physical-design.tex`, `BTL/part5-application.tex` và chép 24 ảnh vào `Pics/`; chưa đẩy lên Overleaf. Anh bảo dựng bản cục bộ trước: `python3 tools/dung_pdf_btl2.py` ra `outputs/bao-cao-btl2/group5-btl2-report.pdf` (bìa, mục lục, Part 4 và Part 5, số mục bắt đầu từ 4) | Báo cáo BTL2 đứng riêng, có bìa và Introduction riêng |
+| Đường lên Overleaf | Đã làm 1/12 theo lựa chọn nối Part 4, Part 5: `tools/xuat_latex.py` sinh thêm `BTL/part4-physical-design.tex`, `BTL/part5-application.tex` và chép 24 ảnh vào `Pics/`; chưa đẩy lên Overleaf. Anh bảo dựng bản cục bộ trước: `python3 tools/dung_pdf_btl2.py` ra `outputs/bao-cao-btl2/group5-btl2-report.pdf` (bìa, mục lục, Part 4 và Part 5, số mục bắt đầu từ 4). Anh chốt 1/12: nộp bản cục bộ này, Overleaf để sau | Báo cáo BTL2 đứng riêng, có bìa và Introduction riêng |
 
 ## Dự thảo bảng phân công (chờ anh soát)
 
