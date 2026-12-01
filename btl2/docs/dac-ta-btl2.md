@@ -329,6 +329,8 @@ CREATE OR ALTER PROCEDURE dbo.usp_Course_Delete @CourseID INT, @ActorInstructorI
 
 usp_Course_Insert tạo khóa ở Draft với CreatedAt là thời điểm hiện tại, và thêm dòng TEACHES (IsOwner 1, IsVisible 1) cho người tạo trong cùng giao dịch. usp_Course_Update ghi đè mọi cột được truyền; cột cho phép NULL nhận NULL thì xóa giá trị.
 
+Bảy kiểm tra chung của Insert và Update (51001 đến 51007) nằm trong một thủ tục phụ `usp_Course_CheckFields`, để hai thủ tục luôn áp cùng một luật (thêm 30/11/2026 ở B21). Thủ tục phụ cũng làm sạch giá trị trước khi lưu: Title và Language cắt khoảng trắng hai đầu, và 51002, 51008 tính trên bản đã cắt; Subtitle hay Description chỉ có khoảng trắng thì lưu NULL; Level và Status lưu theo đúng cách viết hoa của tập giá trị dù người gọi viết khác. Gọi Update với Status trùng giá trị hiện tại không phải là đổi trạng thái, nên giảng viên đồng dạy làm được và không sinh PUBLICATION_REVIEW. Khi một mã truyền vào là NULL, chỗ của nó trong thông báo in `(none)`, giống `{actor}`.
+
 @ActorInstructorID là giảng viên đang thao tác. Ứng dụng không có đăng nhập vì đề không đòi; nó lấy giảng viên này từ ô "Acting as instructor" (mục 9.3) và gửi kèm mọi lệnh sửa, xóa. Luật quyền: giảng viên nào dạy khóa (có dòng TEACHES) thì sửa được nội dung; chỉ chủ khóa được đổi Status và được xóa. Bài mẫu 9 điểm cũng kiểm quyền sở hữu ở thủ tục sửa và xóa. Khi @ActorInstructorID là NULL, chỗ `{actor}` trong thông báo in `(none)`.
 
 #### 8.1.2 Kiểm tra và thông báo
@@ -429,7 +431,7 @@ Demo: chọn thêm một đáp án làm Score đổi; đổi IsCorrect của m�
 ```sql
 CREATE OR ALTER PROCEDURE dbo.usp_Course_Search
     @Keyword NVARCHAR(100) = NULL, @CategoryID INT = NULL, @Level VARCHAR(50) = NULL,
-    @Status VARCHAR(50) = NULL, @SortBy VARCHAR(20) = 'CreatedAt', @SortDir VARCHAR(4) = 'DESC';
+    @Status VARCHAR(50) = NULL, @SortBy VARCHAR(20) = 'CreatedAt', @SortDir VARCHAR(20) = 'DESC';
 
 CREATE OR ALTER PROCEDURE dbo.usp_Course_Statistics
     @CategoryID INT = NULL, @FromDate DATE = NULL, @ToDate DATE = NULL,
@@ -451,6 +453,8 @@ ORDER BY
 ```
 
 usp_Course_Statistics là nguồn của màn hình 3.3 và là nơi tính COURSE.AverageRating. Nó nối COURSE, CATEGORY, ENROLLMENT và COURSE_REVIEW (LEFT JOIN, chỉ đánh giá Visible; quan hệ 1:1 với ENROLLMENT nên không nhân dòng). WHERE: khóa Live hoặc Unpublished; EnrolledAt từ @FromDate đến hết ngày @ToDate; danh mục như usp_Course_Search. GROUP BY khóa. HAVING: số ghi danh ít nhất @MinEnrollments, và nếu @MinAvgRating khác NULL thì điểm trung bình ít nhất bằng nó. ORDER BY điểm trung bình giảm dần (NULL cuối), số ghi danh giảm dần, Title. Cột trả về: CourseID, Title, CategoryName, Status, EnrollmentCount, CompletedCount, CompletionRate (phần trăm, một chữ số thập phân), ReviewCount, AverageRating (một chữ số thập phân).
+
+Thêm 30/11/2026 ở B23. `@SortDir` khai báo VARCHAR(20) chứ không phải VARCHAR(4), vì tham số 4 ký tự sẽ cắt im lặng `DESCENDING` thành `DESC` và nhận giá trị sai. `@SortBy`, `@SortDir` nhận NULL thì dùng mặc định; `@MinEnrollments` nhận NULL thì là 1, nhận 0 thì cho kết quả như 1 vì ENROLLMENT nối bằng INNER JOIN. Từ khóa rỗng hoặc chỉ có khoảng trắng không lọc; ký tự `\` cũng được thoát cùng `%`, `_`, `[`. usp_Course_Search nối TEACHES và USER_ACCOUNT bằng LEFT JOIN, để một khóa Draft chưa có dòng chủ vẫn hiện với OwnerID rỗng. usp_Course_Statistics làm SQL Server in cảnh báo "Null value is eliminated by an aggregate": đó là các lần ghi danh chưa có đánh giá Visible mà COUNT và AVG phải bỏ qua, không phải lỗi.
 
 | Số lỗi | Thủ tục | Điều kiện | Thông báo |
 | --- | --- | --- | --- |
@@ -475,6 +479,8 @@ CREATE OR ALTER FUNCTION dbo.fn_EnrollmentCompletionCheck (@EnrollmentID INT) RE
 **fn_LearningStreakDays** trả số ngày liên tiếp gần nhất, tính đến @AsOfDate, mà học viên hoàn thành ít nhất một bài. Trả -1 khi @LearnerID NULL hoặc không có trong LEARNER, -2 khi @AsOfDate NULL. Con trỏ duyệt các ngày khác nhau có LESSON_PROGRESS Completed của học viên (qua mọi lần ghi danh), từ @AsOfDate lùi về, giảm dần. Ngày đầu tiên đọc được cũ hơn @AsOfDate trừ 1 thì chuỗi đã gãy, trả 0 (chưa học hôm nay thì chuỗi của hôm qua vẫn còn). Ngược lại đếm khi ngày kế tiếp đúng bằng ngày trước trừ 1, gặp chỗ hở thì dừng. Con trỏ có lý do ở đây: bài toán là so từng ngày với ngày liền trước, một câu SUM hay COUNT không làm được.
 
 **fn_EnrollmentCompletionCheck** cho biết lần ghi danh đã đủ điều kiện chuyển Completed chưa, và nếu chưa thì thiếu gì ở module nào. Kết quả bắt đầu bằng một trong ba tiền tố để màn hình tô màu. `Invalid input: ` khi @EnrollmentID NULL hoặc không tồn tại. `Not eligible: ` khi lần ghi danh Withdrawn, khi khóa không có bài nào, hoặc khi còn thiếu, kèm từng module thiếu theo dạng `Module {DisplayOrder} '{Title}': {done}/{total} lessons, {passed}/{tests} practice tests passed; `. `Eligible: ` kèm tổng số bài và practice test đã qua. Con trỏ duyệt MODULE của khóa theo DisplayOrder; mỗi vòng đếm bài, bài Completed của lần ghi danh này, practice test, và practice test có ít nhất một lần làm Passed = 1, rồi IF quyết định có ghi module đó vào kết quả không. Hàm này đọc Passed do 2.2.2 lưu, nên không lặp lại logic tính điểm.
+
+Thêm 30/11/2026 ở B24. fn_LearningStreakDays kiểm @LearnerID trước @AsOfDate, nên cả hai NULL thì trả -1; học viên chưa hoàn thành bài nào, ngày trước bài đầu tiên hay ngày ở tương lai xa đều trả 0. Câu chữ của fn_EnrollmentCompletionCheck: `Invalid input: EnrollmentID is required.`, `Invalid input: enrollment {id} does not exist.`, `Not eligible: enrollment {id} is Withdrawn.`, `Not eligible: course {id} has no lessons.` và `Eligible: {done}/{total} lessons completed, {passed}/{tests} practice tests passed.`. Lần ghi danh đã Completed mà vẫn đủ điều kiện thì trả `Eligible: ` như thường. Kết quả dài hơn 1000 ký tự bị cắt ở 1000.
 
 ## 9. Ứng dụng
 

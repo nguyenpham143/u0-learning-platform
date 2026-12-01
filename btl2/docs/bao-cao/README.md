@@ -11,12 +11,12 @@ Số mục nối tiếp báo cáo BTL1 (Part 1 đến Part 3), giống cách bà
 | Mục báo cáo | Mục của đề | Người viết | Tình trạng |
 | --- | --- | --- | --- |
 | 4.1 Database creation and data constraints | 1.1 | Vai A | Đã viết đủ |
-| 4.2 Sample data | 1.2 | Vai A | Đã viết đủ; Score, Passed thật chờ B22 |
-| 4.3 Data manipulation procedures | 2.1 | Vai A | Chỗ chờ, chờ B21 |
+| 4.2 Sample data | 1.2 | Vai A | Đã viết đủ |
+| 4.3 Data manipulation procedures | 2.1 | Vai A | Đã viết đủ (30/11) |
 | 4.4.1 Trigger for a business constraint | 2.2.1 | Vai A | Đã viết đủ |
-| 4.4.2 Trigger for a derived attribute | 2.2.2 | Vai A | Chỗ chờ, chờ B22 |
-| 4.5 Query procedures | 2.3 | Vai A | Chỗ chờ, chờ B23 |
-| 4.6 Functions | 2.4 | Vai A | Chỗ chờ, chờ B24 |
+| 4.4.2 Trigger for a derived attribute | 2.2.2 | Vai A | Đã viết đủ (30/11) |
+| 4.5 Query procedures | 2.3 | Vai A | Đã viết đủ (30/11) |
+| 4.6 Functions | 2.4 | Vai A | Đã viết đủ (30/11) |
 | Part 5, đoạn mở đầu (kiến trúc, xử lý lỗi) | 3 | Vai A | Đã viết phần đang chạy thật; còn một câu chờ B25, B32 |
 | 5.1 Data management interface | 3.1 | Vai A | Có đoạn về hộp thoại và kiểm tra đầu vào; phần gọi thủ tục chờ B21, B25 |
 | 5.2 Data retrieval and list interface | 3.2 | Vai A | Chỗ chờ, chờ B27 |
@@ -41,30 +41,30 @@ Bảng này chép bảng Tiến độ ngày 30/11/2026, sau khi anh đổi cách
 | Thành viên | Vai | Mục phần 2 của vai | Tình trạng mục phần 2 | Việc theo bảng Tiến độ |
 | --- | --- | --- | --- | --- |
 | Nguyễn Đình Đăng Khoa | A | 2.2.1 | Đã viết (B19) | B03 đến B07, B12 đến B14, B20; làm thay B08 đến B11, B15 đến B18, một route của B25 và phần giao diện của B26; từ 30/11 làm B21 đến B28, B32, B33 |
-| Phạm Vũ Khôi Nguyên | B | 2.1 | Chưa viết (B21, vai A viết) | Soát cụm Khóa học, cụm Tài khoản, mục 2.1 và màn hình 3.1 |
-| Kiều Gia Bảo | C | 2.2.2 | Chưa viết (B22, vai A viết) | Soát cụm Quiz, mục 2.2.2 và API khóa học |
-| Lê Bảo Huy | D | 2.3 | Chưa viết (B23, vai A viết) | Soát cụm Học tập, mục 2.3 và màn hình 3.2 |
-| Nguyễn Hồng Huy Hoàng | E | 2.4 | Chưa viết (B24, vai A viết) | Soát cụm Tương tác, mục 2.4, API thống kê và màn hình 3.3 |
+| Phạm Vũ Khôi Nguyên | B | 2.1 | Vai A viết 30/11 (B21), chờ soát | Soát cụm Khóa học, cụm Tài khoản, mục 2.1 và màn hình 3.1 |
+| Kiều Gia Bảo | C | 2.2.2 | Vai A viết 30/11 (B22), chờ soát | Soát cụm Quiz, mục 2.2.2 và API khóa học |
+| Lê Bảo Huy | D | 2.3 | Vai A viết 30/11 (B23), chờ soát | Soát cụm Học tập, mục 2.3 và màn hình 3.2 |
+| Nguyễn Hồng Huy Hoàng | E | 2.4 | Vai A viết 30/11 (B24), chờ soát | Soát cụm Tương tác, mục 2.4, API thống kê và màn hình 3.3 |
 
 Bảng phân công đưa vào báo cáo ghi thế nào là việc anh quyết; em không tự điền.
 
 ## Bằng chứng theo phiếu chấm
 
-Đây là bước 1 của B33. Thư mục `btl2/docs/hinh/` hiện có 15 ảnh. Cột "Ảnh còn thiếu" là ảnh phải chụp trước khi báo cáo đủ; tên ảnh theo mẫu `Bnn-m-mo-ta.png`.
+Đây là bước 1 của B33. Thư mục `btl2/docs/hinh/` có 15 ảnh lúc lập bảng (30/11); mỗi task đóng xong thì thêm ảnh của nó và sửa dòng tương ứng. Cột "Ảnh còn thiếu" là ảnh phải chụp trước khi báo cáo đủ; tên ảnh theo mẫu `Bnn-m-mo-ta.png`.
 
 | Dòng phiếu chấm | Mục báo cáo | Nguồn | Ảnh đã có | Ảnh còn thiếu | Người chụp ảnh |
 | --- | --- | --- | --- | --- | --- |
 | 1.1 Đủ bảng, kiểu dữ liệu, ràng buộc | 4.1 | `01-tables.sql`, năm file `03-triggers-*.sql` | B05-1 (dựng và đếm), B14-1 đến B18-2 (test và demo năm cụm) | Chụp lại B05-1: dòng cuối còn ghi `test: 4 files, 156 PASS` của ngày 28/11 | Vai A |
 | 1.2 Dữ liệu đủ và có nghĩa | 4.2 | Sáu file `09-data-*.sql` | B05-1 (kết quả `dem`) | Một ảnh SELECT bảng COURSE hoặc ảnh danh sách trên ứng dụng | Vai A |
-| 2.1 Thêm | 4.3 | `06-proc-2-1.sql` (chưa viết) | Không | Lệnh gọi thành công; một lệnh bị chặn kèm thông báo | Vai A |
-| 2.1 Sửa | 4.3 | Như trên | Không | Sửa thành công; 51012 (không dạy khóa); 51021 (khóa đang In Review) | Vai A |
-| 2.1 Xóa | 4.3 | Như trên | Không | Xóa khóa 8 thành công; 51032, 51033, 51034 | Vai A |
+| 2.1 Thêm | 4.3 | `06-proc-2-1.sql`, `demo/demo-2-1.sql` | B21-1 (63 case), B21-2 (bước 1, 2 của demo) | Không | Vai A |
+| 2.1 Sửa | 4.3 | Như trên | B21-2 (bước 3 đến 5), B21-3 (bước 6, 7) | Không | Vai A |
+| 2.1 Xóa | 4.3 | Như trên | B21-3 (bước 8, 9) | Không | Vai A |
 | 2.2 Trigger 1 (ràng buộc) | 4.4.1 | `02-view-2-2-1.sql`, `04-trigger-2-2-1.sql`, `demo-2-2-1.sql` | B19-1, B19-2 | Không | Vai A |
-| 2.2 Trigger 2 (tính toán) | 4.4.2 | `02-view-2-2-2.sql`, `05-trigger-2-2-2.sql` (chưa viết) | Không | Kết quả demo: lần làm 6 điểm đạt, 4 điểm trượt, chưa nộp có Passed NULL | Vai A |
-| 2.3 Thủ tục 1 | 4.5 | `07-proc-2-3.sql` (chưa viết) | Không | Lệnh gọi usp_Course_Search kèm bảng kết quả | Vai A |
-| 2.3 Thủ tục 2 | 4.5 | Như trên | Không | Lệnh gọi usp_Course_Statistics, thấy HAVING loại bớt dòng | Vai A |
-| 2.4 Hàm 1 | 4.6 | `08-func-2-4.sql` (chưa viết) | Không | fn_LearningStreakDays cho học viên 10 (chuỗi 4 ngày) và 11 (chuỗi gãy), một lần tham số sai | Vai A |
-| 2.4 Hàm 2 | 4.6 | Như trên | Không | fn_EnrollmentCompletionCheck: đủ điều kiện, không đủ, tham số sai | Vai A |
+| 2.2 Trigger 2 (tính toán) | 4.4.2 | `02-view-2-2-2.sql`, `05-trigger-2-2-2.sql`, `demo/demo-2-2-2.sql` | B22-1 (32 case), B22-2 và B22-3 (demo tám bước) | Không | Vai A |
+| 2.3 Thủ tục 1 | 4.5 | `07-proc-2-3.sql`, `demo/demo-2-3.sql` | B23-1 (47 case), B23-2 (usp_Course_Search) | Không | Vai A |
+| 2.3 Thủ tục 2 | 4.5 | Như trên | B23-3 (usp_Course_Statistics, bước 7 thấy HAVING loại bớt dòng) | Không | Vai A |
+| 2.4 Hàm 1 | 4.6 | `08-func-2-4.sql`, `demo/demo-2-4.sql` | B24-1 (32 case), B24-2 (fn_LearningStreakDays) | Không | Vai A |
+| 2.4 Hàm 2 | 4.6 | Như trên | B24-3 (fn_EnrollmentCompletionCheck) | Không | Vai A |
 | 3.1 Giao diện thêm, sửa, xóa | 5.1 | `CourseFormModal.jsx`, route của B25 | B26-2 (kiểm tra đầu vào) | Thêm thành công; sửa; xóa bị thủ tục chặn kèm thông báo | Vai A |
 | 3.2 Giao diện danh sách | 5.2 | `CourseListPage.jsx` (chưa có) | Không | Danh sách có lọc và sắp xếp; sửa trên dòng; xóa trên dòng báo lỗi | Vai A |
 | 3.3 Giao diện hàm, thủ tục | 5.3 | `StatisticsPage.jsx` (mới có khung) | Không | Bảng thống kê có lọc; chuỗi ngày học; ba kết quả của hàm kiểm tra hoàn thành | Vai A |
@@ -96,7 +96,7 @@ Các con số dưới đây đúng với `main` ngày 30/11/2026 và sẽ đổi
 | Con số trong báo cáo | Ở đâu | Soát bằng |
 | --- | --- | --- |
 | 25 khóa chính, 34 khóa ngoại, 36 CHECK, 8 UNIQUE, 4 mục lọc duy nhất | 4.1.2 | Ảnh B05-1 hoặc đếm trong `01-tables.sql` |
-| 31 trigger ràng buộc | 4.1.3 | Đếm `CREATE OR ALTER TRIGGER` trong các file `03` và `04` |
+| 31 trigger ràng buộc (thêm 5 trigger tính Score, Passed ở file `05`, tổng 36) | 4.1.3 | Đếm `CREATE OR ALTER TRIGGER` trong các file `03` và `04` |
 | Số dòng 25 bảng, tổng 496 | 4.2.2, Table 4.3 | `python3 tools/chay_btl2.py dem` |
 | Tám khóa học | Table 4.4 | Bảng chú thích đầu `09-data-2-courses.sql` và `vw_CoursePublicationCheck` |
 | Năm bước demo 2.2.1 | Table 4.6 | `python3 tools/chay_btl2.py demo demo-2-2-1.sql` |

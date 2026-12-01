@@ -103,7 +103,7 @@ The last row closes the other side of constraints 21 to 25. Those constraints co
 
 The filtered unique indexes enforce the "at most one" half of constraints 2, 3, 4 and 14 without a trigger. For example, `UX_TEACHES_R03_OneOwner` in Listing 4.1 is unique on CourseID only among the rows where IsOwner is 1.
 
-Every trigger follows the same pattern. It is an AFTER trigger that runs once for the whole statement. It reads the `inserted` and `deleted` tables as sets and uses no cursor. It raises an error with THROW and never issues ROLLBACK itself. The error number is 50000 plus the constraint number, and the message names the first row that breaks the rule. The three triggers of the last row share error 50099. Listing 4.2 shows one of the 31 triggers.
+Every trigger follows the same pattern. It is an AFTER trigger that runs once for the whole statement. It reads the `inserted` and `deleted` tables as sets and uses no cursor. It raises an error with THROW and never issues ROLLBACK itself. The error number is 50000 plus the constraint number, and the message names the first row that breaks the rule. The three triggers of the last row share error 50099. Listing 4.2 shows one of the 31 triggers that enforce constraints.
 
 Listing 4.2: A trigger of constraint 3 in `03-triggers-courses.sql`
 
@@ -198,7 +198,119 @@ Table 4.4: The eight sample courses
 
 ## 4.3 Data manipulation procedures
 
-> TODO B21: vai A viết mục này sau khi `06-proc-2-1.sql` xong và ghép vào `main`. Nội dung phải có và ảnh cần có ghi ở dòng 2.1 của bảng "Nội dung từng mục còn chờ" trong `README.md`.
+Three stored procedures insert, update and delete rows of COURSE, and the application writes to this table only through them. Each procedure checks its input in a fixed order and stops at the first problem. It raises that problem with THROW, using a separate error number and a message that states the offending value.
+
+Text parameters are declared NVARCHAR(4000) although the columns are shorter. A parameter of 120 characters would silently cut a longer title, and the length check would never see it.
+
+`usp_Course_Insert` creates a course in Draft. In the same transaction it adds the creating instructor to TEACHES as the owner, so a course never exists without an owner (constraint 3). `usp_Course_Update` overwrites the columns it receives. Any instructor who teaches the course may edit its content, but only the owner may change its status. The checks that both procedures share are kept in one helper procedure, `usp_Course_CheckFields`, so they always apply the same rules. Table 4.5 lists the checks of both procedures in the order they run.
+
+Table 4.5: Checks of `usp_Course_Insert` and `usp_Course_Update`
+
+| Error | Procedure | Condition | Message |
+| --- | --- | --- | --- |
+| 51020 | Update | The course does not exist | `Course {id} does not exist.` |
+| 51012 | Update | The acting instructor does not teach the course | `Instructor {id} does not teach course {id}.` |
+| 51021 | Update | The course is In Review | `Course {id} is in review and cannot be edited until an administrator decides.` |
+| 51001 | Both | The title is missing or blank | `Course title is required.` |
+| 51002 | Both | The title has fewer than 5 or more than 120 characters | `Course title must be 5 to 120 characters (got {n}).` |
+| 51003 | Both | The subtitle has more than 160 characters | `Course subtitle must be at most 160 characters (got {n}).` |
+| 51004 | Both | The level is outside its value set | `Level '{v}' is not valid. Use Beginner, Intermediate, Expert or All Levels.` |
+| 51005 | Both | The language is blank or longer than 40 characters | `Course language is required and must be at most 40 characters.` |
+| 51006 | Both | The category does not exist | `Category {id} does not exist.` |
+| 51007 | Both | The category is a top-level category | `Category '{name}' is a top-level category. Choose one of its subcategories.` |
+| 51010 | Insert | The owner is not an instructor | `User {id} is not an instructor.` |
+| 51011 | Insert | The account of the owner is not Active | `Instructor {id} cannot create courses while the account is {status}.` |
+| 51008 | Both | The owner already has a course with this title | `Instructor {id} already owns a course titled '{title}'.` |
+| 51022 | Update | The status is outside its value set | `Status '{v}' is not valid.` |
+| 51013 | Update | A co-instructor tries to change the status | `Only the owner of course {id} can change its status.` |
+| 51023 | Update | The status change is not an allowed move | `Course {id} cannot move from {old} to {new}. Allowed: {list}.` |
+
+The allowed moves follow the publication process. A Draft or Needs Fixes course may go to In Review, a Live course may go to Unpublished, and an Unpublished course may go back to Live. Sending a course for review also adds an open PUBLICATION_REVIEW row. The triggers of constraints 6 and 20 then check the course, and their errors reach the caller with their own numbers.
+
+`usp_Course_Delete` exists so that an instructor can clear a draft that was abandoned or created by mistake. Only the owner may delete, and only a Draft course that has no learner and no publication review. A course with enrollments carries the learning history, reviews and questions of other people. A course with publication reviews carries the record of what the administrators decided. Neither may be deleted, and an instructor who wants a Live course out of the catalogue unpublishes it instead. Table 4.6 lists the checks, and Listing 4.4 shows the procedure.
+
+Table 4.6: Checks of `usp_Course_Delete`
+
+| Error | Condition | Message |
+| --- | --- | --- |
+| 51030 | The course does not exist | `Course {id} does not exist.` |
+| 51034 | The acting instructor is not the owner | `Only the owner of course {id} can delete it.` |
+| 51032 | The course has enrollments | `Course {id} has {n} enrollments. A course with learners cannot be deleted.` |
+| 51033 | The course has publication reviews | `Course {id} has {n} publication reviews in its history and cannot be deleted.` |
+| 51031 | The course is not Draft | `Course {id} is {status}. Only Draft courses can be deleted; unpublish a Live course instead.` |
+
+Listing 4.4: The procedure `usp_Course_Delete` in `06-proc-2-1.sql`
+
+```sql
+CREATE OR ALTER PROCEDURE dbo.usp_Course_Delete @CourseID INT, @ActorInstructorID INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+    DECLARE @Msg NVARCHAR(2048), @Status VARCHAR(20), @Count INT;
+
+    SELECT @Status = Status FROM dbo.COURSE WHERE CourseID = @CourseID;
+    IF @Status IS NULL
+    BEGIN
+        SET @Msg = CONCAT(N'Course ', COALESCE(CAST(@CourseID AS NVARCHAR(12)), N'(none)'), N' does not exist.');
+        THROW 51030, @Msg, 1;
+    END
+    IF @ActorInstructorID IS NULL
+       OR NOT EXISTS (SELECT 1 FROM dbo.TEACHES
+                      WHERE CourseID = @CourseID AND InstructorID = @ActorInstructorID AND IsOwner = 1)
+    BEGIN
+        SET @Msg = CONCAT(N'Only the owner of course ', @CourseID, N' can delete it.');
+        THROW 51034, @Msg, 1;
+    END
+    SELECT @Count = COUNT(*) FROM dbo.ENROLLMENT WHERE CourseID = @CourseID;
+    IF @Count > 0
+    BEGIN
+        SET @Msg = CONCAT(N'Course ', @CourseID, N' has ', @Count, N' enrollments. A course with learners cannot be deleted.');
+        THROW 51032, @Msg, 1;
+    END
+    SELECT @Count = COUNT(*) FROM dbo.PUBLICATION_REVIEW WHERE CourseID = @CourseID;
+    IF @Count > 0
+    BEGIN
+        SET @Msg = CONCAT(N'Course ', @CourseID, N' has ', @Count, N' publication reviews in its history and cannot be deleted.');
+        THROW 51033, @Msg, 1;
+    END
+    IF @Status <> 'Draft'
+    BEGIN
+        SET @Msg = CONCAT(N'Course ', @CourseID, N' is ', @Status, N'. Only Draft courses can be deleted; unpublish a Live course instead.');
+        THROW 51031, @Msg, 1;
+    END
+
+    BEGIN TRY
+        BEGIN TRANSACTION;
+        DELETE o FROM dbo.ANSWER_OPTION AS o JOIN dbo.QUIZ AS q ON q.QuizID = o.QuizID WHERE q.CourseID = @CourseID;
+        DELETE n FROM dbo.QUIZ_QUESTION AS n JOIN dbo.QUIZ AS q ON q.QuizID = n.QuizID WHERE q.CourseID = @CourseID;
+        DELETE FROM dbo.QUIZ WHERE CourseID = @CourseID;
+        DELETE FROM dbo.LESSON WHERE CourseID = @CourseID;
+        DELETE FROM dbo.MODULE WHERE CourseID = @CourseID;
+        DELETE FROM dbo.COURSE WHERE CourseID = @CourseID;
+        COMMIT TRANSACTION;
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+        THROW;
+    END CATCH
+END;
+```
+
+The script `demo-2-1.sql` calls the three procedures on the sample data, as in Listing 4.5. Figures 4.3 and 4.4 show the output. Each blocked call returns its own error number and message, and step 5 shows the error of the trigger for constraint 6 passing through the procedure.
+
+Listing 4.5: Calls from `demo-2-1.sql`
+
+```sql
+EXEC dbo.usp_Course_Insert @Title = N'  Database Design in Practice  ', @Subtitle = N'From requirements to tables',
+    @Level = 'Intermediate', @Language = N'English', @CategoryID = 5, @OwnerInstructorID = 6, @NewCourseID = @id OUTPUT;
+EXEC dbo.usp_Course_Update 5, 7, N'Node.js REST APIs', N'Design and build an API with Express', NULL, 'Intermediate', N'English', 3, 'Live';
+EXEC dbo.usp_Course_Delete 8, 9;
+```
+
+![Figure 4.3: Demonstration of the procedures, steps 1 to 5](../hinh/B21-2-demo-2-1-buoc-1-5.png)
+
+![Figure 4.4: Demonstration of the procedures, steps 6 to 9](../hinh/B21-3-demo-2-1-buoc-6-9.png)
 
 ## 4.4 Triggers
 
@@ -206,9 +318,9 @@ Table 4.4: The eight sample courses
 
 Constraint 6 needs triggers because it counts rows in other tables. A course that is submitted for publication review must have at least 5 lessons, at least 15 minutes of video lessons and at least 4 learning outcomes. A CHECK constraint sees only one row of one table, so it cannot count lessons or outcomes.
 
-The group enforces the rule during the whole time a course is In Review or Live, not only at the moment of submission. Otherwise an instructor could submit a complete course and delete lessons right afterwards. Table 4.5 lists every DML statement that can break the rule and the trigger that checks it.
+The group enforces the rule during the whole time a course is In Review or Live, not only at the moment of submission. Otherwise an instructor could submit a complete course and delete lessons right afterwards. Table 4.7 lists every DML statement that can break the rule and the trigger that checks it.
 
-Table 4.5: Statements that can violate constraint 6
+Table 4.7: Statements that can violate constraint 6
 
 | Table | Statement | Why it can violate the constraint | Trigger |
 | --- | --- | --- | --- |
@@ -220,9 +332,9 @@ Table 4.5: Statements that can violate constraint 6
 
 Three statements need no trigger. An INSERT on LESSON or COURSE_LEARNING_OUTCOME only increases the numbers. A DELETE on MODULE is blocked by a foreign key while the module still has lessons. An UPDATE of other COURSE columns does not change the three numbers.
 
-The view in Listing 4.4 computes the three numbers once, and all four triggers read it. Listing 4.5 shows the trigger on COURSE. The other three triggers have the same body and differ only in the rows they start from.
+The view in Listing 4.6 computes the three numbers once, and all four triggers read it. Listing 4.7 shows the trigger on COURSE. The other three triggers have the same body and differ only in the rows they start from.
 
-Listing 4.4: The view `vw_CoursePublicationCheck` in `02-view-2-2-1.sql`
+Listing 4.6: The view `vw_CoursePublicationCheck` in `02-view-2-2-1.sql`
 
 ```sql
 CREATE OR ALTER VIEW dbo.vw_CoursePublicationCheck AS
@@ -250,7 +362,7 @@ LEFT JOIN (
 ) AS o ON o.CourseID = c.CourseID;
 ```
 
-Listing 4.5: The trigger on COURSE in `04-trigger-2-2-1.sql`
+Listing 4.7: The trigger on COURSE in `04-trigger-2-2-1.sql`
 
 ```sql
 CREATE OR ALTER TRIGGER dbo.trg_COURSE_R06_PublicationRequirements
@@ -275,9 +387,9 @@ BEGIN
 END;
 ```
 
-The script `demo-2-2-1.sql` tests the triggers on the sample data in five steps. Each step runs in a transaction that is rolled back, so the demonstration can be repeated. Table 4.6 gives the steps and Figure 4.3 shows the output.
+The script `demo-2-2-1.sql` tests the triggers on the sample data in five steps. Each step runs in a transaction that is rolled back, so the demonstration can be repeated. Table 4.8 gives the steps and Figure 4.5 shows the output.
 
-Table 4.6: Test scenario for the triggers of constraint 6
+Table 4.8: Test scenario for the triggers of constraint 6
 
 | Step | Statement | Result |
 | --- | --- | --- |
@@ -287,16 +399,352 @@ Table 4.6: Test scenario for the triggers of constraint 6
 | 4 | Lesson 24, an article of the Live course 4, is deleted | Blocked, because 4 lessons would remain |
 | 5 | Lesson 23, a 5 minute video of the Live course 4, becomes an article | Blocked, because 11 video minutes would remain |
 
-![Figure 4.3: Output of the demonstration for constraint 6](../hinh/B19-2-demo-2-2-1.png)
+![Figure 4.5: Output of the demonstration for constraint 6](../hinh/B19-2-demo-2-2-1.png)
 
 ### 4.4.2 Trigger for a derived attribute: Score and Passed
 
-> TODO B22: vai A viết mục này sau khi `05-trigger-2-2-2.sql` xong và ghép vào `main`. Nội dung phải có và ảnh cần có ghi ở dòng 2.2.2 của bảng "Nội dung từng mục còn chờ" trong `README.md`.
+QUIZ_ATTEMPT has two derived attributes that are stored as columns and computed by triggers. Score is the total Points of the questions that the attempt answered correctly. A question is answered correctly when the selected options are exactly its correct options. Passed applies only to a submitted attempt on a practice test. It is 1 when Score reaches the PassingScore percentage of the total points of the quiz, and 0 otherwise. It is NULL for a plain quiz, for an attempt that is not submitted and for a quiz without questions.
+
+Passed depends on Score, so Score must be computed first. The structure of the triggers guarantees this order. The triggers on SELECTS, ANSWER_OPTION and QUIZ_QUESTION write only Score. That UPDATE fires the nested trigger `trg_QUIZ_ATTEMPT_ScorePassed`, which computes Score again from the view and only then computes Passed from the stored Score. Every INSERT and UPDATE on QUIZ_ATTEMPT passes through the same trigger. A Score or Passed written by hand is therefore replaced at once, and Passed is never computed from a false score.
+
+Table 4.9 lists the DML statements that change the two values and the trigger that handles each one. A DELETE on QUIZ_ATTEMPT needs no trigger, because the row that held the values is gone.
+
+Table 4.9: Statements that change Score or Passed
+
+| Table | Statement | What changes | Trigger |
+| --- | --- | --- | --- |
+| SELECTS | INSERT, UPDATE, DELETE | Score of the attempt of the new row and of the old row | `trg_SELECTS_Score` |
+| ANSWER_OPTION | INSERT, DELETE, UPDATE of IsCorrect or of a key column | Score of every attempt of the old quiz and of the new quiz | `trg_ANSWER_OPTION_Score` |
+| QUIZ_QUESTION | INSERT, DELETE, UPDATE of Points or of a key column | Score and the total points of the old quiz and of the new quiz | `trg_QUIZ_QUESTION_Score` |
+| QUIZ_ATTEMPT | INSERT, and every UPDATE | Score of the row itself, then Passed | `trg_QUIZ_ATTEMPT_ScorePassed` |
+| QUIZ | UPDATE of PassingScore or QuizType | Passed of every attempt of the quiz | `trg_QUIZ_Passed` |
+
+The triggers on ANSWER_OPTION, QUIZ_QUESTION and QUIZ_ATTEMPT run on every UPDATE and read both `inserted` and `deleted`. A change of a key column also changes the derived values. For example, an option moved to another question changes the correct options of both questions.
+
+The view in Listing 4.8 decides for each attempt and question whether the answer is correct, so this rule is written in one place. Listing 4.9 shows the trigger on QUIZ_ATTEMPT with its two steps and the trigger on SELECTS. The triggers on ANSWER_OPTION and QUIZ_QUESTION have the same body as the one on SELECTS, but select the attempts by QuizID.
+
+Listing 4.8: The view `vw_AttemptQuestionResult` in `02-view-2-2-2.sql`
+
+```sql
+CREATE OR ALTER VIEW dbo.vw_AttemptQuestionResult AS
+SELECT
+    a.AttemptID,
+    a.QuizID,
+    n.QuestionNo,
+    n.Points,
+    CAST(CASE WHEN EXISTS (SELECT 1 FROM dbo.SELECTS AS s
+                           WHERE s.AttemptID = a.AttemptID AND s.QuizID = n.QuizID AND s.QuestionNo = n.QuestionNo)
+               AND NOT EXISTS (SELECT 1 FROM dbo.ANSWER_OPTION AS o
+                               WHERE o.QuizID = n.QuizID AND o.QuestionNo = n.QuestionNo AND o.IsCorrect = 1
+                                 AND NOT EXISTS (SELECT 1 FROM dbo.SELECTS AS s
+                                                 WHERE s.AttemptID = a.AttemptID AND s.QuizID = o.QuizID
+                                                   AND s.QuestionNo = o.QuestionNo AND s.OptionNo = o.OptionNo))
+               AND NOT EXISTS (SELECT 1 FROM dbo.SELECTS AS s
+                               JOIN dbo.ANSWER_OPTION AS o
+                                 ON o.QuizID = s.QuizID AND o.QuestionNo = s.QuestionNo AND o.OptionNo = s.OptionNo
+                               WHERE s.AttemptID = a.AttemptID AND s.QuizID = n.QuizID AND s.QuestionNo = n.QuestionNo
+                                 AND o.IsCorrect = 0)
+              THEN 1 ELSE 0 END AS BIT) AS IsCorrectlyAnswered
+FROM dbo.QUIZ_ATTEMPT AS a
+JOIN dbo.QUIZ_QUESTION AS n ON n.QuizID = a.QuizID;
+```
+
+Listing 4.9: Two of the five triggers in `05-trigger-2-2-2.sql`
+
+```sql
+CREATE OR ALTER TRIGGER dbo.trg_QUIZ_ATTEMPT_ScorePassed
+ON dbo.QUIZ_ATTEMPT AFTER INSERT, UPDATE AS
+BEGIN
+    SET NOCOUNT ON;
+    IF NOT EXISTS (SELECT 1 FROM inserted) RETURN;
+
+    UPDATE a
+    SET Score = (SELECT COALESCE(SUM(v.Points), 0)
+                 FROM dbo.vw_AttemptQuestionResult AS v
+                 WHERE v.AttemptID = a.AttemptID AND v.IsCorrectlyAnswered = 1)
+    FROM dbo.QUIZ_ATTEMPT AS a
+    WHERE a.AttemptID IN (SELECT AttemptID FROM inserted);
+
+    UPDATE a
+    SET Passed = CASE
+                     WHEN q.QuizType = 'Practice Test' AND a.SubmittedAt IS NOT NULL AND t.TotalPoints > 0
+                         THEN CASE WHEN 100 * a.Score >= q.PassingScore * t.TotalPoints THEN 1 ELSE 0 END
+                     ELSE NULL
+                 END
+    FROM dbo.QUIZ_ATTEMPT AS a
+    JOIN dbo.QUIZ AS q ON q.QuizID = a.QuizID
+    CROSS APPLY (SELECT COALESCE(SUM(n.Points), 0) AS TotalPoints
+                 FROM dbo.QUIZ_QUESTION AS n WHERE n.QuizID = a.QuizID) AS t
+    WHERE a.AttemptID IN (SELECT AttemptID FROM inserted);
+END;
+
+CREATE OR ALTER TRIGGER dbo.trg_SELECTS_Score
+ON dbo.SELECTS AFTER INSERT, UPDATE, DELETE AS
+BEGIN
+    SET NOCOUNT ON;
+    UPDATE a
+    SET Score = (SELECT COALESCE(SUM(v.Points), 0)
+                 FROM dbo.vw_AttemptQuestionResult AS v
+                 WHERE v.AttemptID = a.AttemptID AND v.IsCorrectlyAnswered = 1)
+    FROM dbo.QUIZ_ATTEMPT AS a
+    WHERE a.AttemptID IN (SELECT AttemptID FROM inserted UNION SELECT AttemptID FROM deleted);
+END;
+```
+
+The script `demo-2-2-2.sql` tests the triggers on quiz 3 of the sample data. This practice test has a PassingScore of 70 and four questions worth 1, 1, 2 and 2 points. Its three attempts start with 6 points (passed), 4 points (failed) and 2 points (not submitted). Each step changes one thing and shows Score and Passed of the three attempts, then rolls back. Table 4.10 gives the steps, and Figures 4.6 and 4.7 show the output.
+
+Table 4.10: Test scenario for the Score and Passed triggers
+
+| Step | Statement | Result |
+| --- | --- | --- |
+| 1 | Attempt 2 selects the missing correct option of question 3 | Its Score goes from 4 to 6 and Passed from 0 to 1 |
+| 2 | Option 3 of question 3 becomes correct too | Attempt 1 drops from 6 to 4 and no longer passes |
+| 3 | PassingScore goes from 70 to 60 | Attempt 2 with 4 of 6 points now passes |
+| 4 | Attempt 3 is submitted | Its Passed goes from NULL to 0 |
+| 5 | Score = 100 is written by hand on attempt 2 | Score returns to 4 and Passed stays 0 |
+| 6 | Passed = 1 is written by hand on attempt 2 | Passed returns to 0 |
+| 7 | One UPDATE changes the answer to question 1 in all three attempts | Each attempt loses 1 point |
+| 8 | Question 4 is worth 4 points instead of 2 | The total is 8, and the attempts have 8, 6 and 2 points |
+
+![Figure 4.6: Demonstration of the Score and Passed triggers, steps 1 to 4](../hinh/B22-2-demo-2-2-2-buoc-1-4.png)
+
+![Figure 4.7: Demonstration of the Score and Passed triggers, steps 5 to 8](../hinh/B22-3-demo-2-2-2-buoc-5-8.png)
 
 ## 4.5 Query procedures
 
-> TODO B23: vai A viết mục này sau khi `07-proc-2-3.sql` xong và ghép vào `main`. Nội dung phải có và ảnh cần có ghi ở dòng 2.3 của bảng "Nội dung từng mục còn chờ" trong `README.md`.
+Two stored procedures contain only queries. Each parameter is a value used in the WHERE or HAVING clause or selects the ORDER BY, and a parameter left NULL switches its condition off. The two procedures differ in kind: one returns a filtered list, and the other returns grouped statistics.
+
+`usp_Course_Search` returns the course list of the application and reads COURSE, the table of Section 4.3. It joins COURSE with CATEGORY twice, for the category and its parent, and with TEACHES and USER_ACCOUNT for the owner. Its WHERE clause has four optional conditions. The keyword is searched in the title and subtitle, and the category matches the course category or its parent. The level and the status are compared directly. The wildcard characters of the keyword are escaped, so LIKE searches them as plain text. ORDER BY follows `@SortBy` and `@SortDir` through one CASE expression for each pair, without dynamic SQL.
+
+Listing 4.10: The query of `usp_Course_Search` in `07-proc-2-3.sql`
+
+```sql
+CREATE OR ALTER PROCEDURE dbo.usp_Course_Search
+    @Keyword NVARCHAR(100) = NULL, @CategoryID INT = NULL, @Level VARCHAR(50) = NULL,
+    @Status VARCHAR(50) = NULL, @SortBy VARCHAR(20) = 'CreatedAt', @SortDir VARCHAR(20) = 'DESC'
+AS
+BEGIN
+    -- parameter checks and the escaping of @Keyword into @Pattern are omitted here
+    SELECT c.CourseID, c.Title, c.Subtitle, c.Level, c.Language, c.Status, c.CategoryID,
+           cat.Name AS CategoryName, parent.Name AS ParentCategoryName,
+           t.InstructorID AS OwnerID, u.LastName + N' ' + u.FirstName AS OwnerName,
+           c.CreatedAt, c.PublishedAt
+    FROM dbo.COURSE AS c
+    JOIN dbo.CATEGORY AS cat ON cat.CategoryID = c.CategoryID
+    LEFT JOIN dbo.CATEGORY AS parent ON parent.CategoryID = cat.ParentCategoryID
+    LEFT JOIN dbo.TEACHES AS t ON t.CourseID = c.CourseID AND t.IsOwner = 1
+    LEFT JOIN dbo.USER_ACCOUNT AS u ON u.UserID = t.InstructorID
+    WHERE (@Pattern IS NULL OR c.Title LIKE @Pattern ESCAPE N'\' OR c.Subtitle LIKE @Pattern ESCAPE N'\')
+      AND (@CategoryID IS NULL OR c.CategoryID = @CategoryID OR cat.ParentCategoryID = @CategoryID)
+      AND (@Level IS NULL OR c.Level = @Level)
+      AND (@Status IS NULL OR c.Status = @Status)
+    ORDER BY
+        CASE WHEN @SortBy = 'Title'       AND @SortDir = 'ASC'  THEN c.Title       END ASC,
+        CASE WHEN @SortBy = 'Title'       AND @SortDir = 'DESC' THEN c.Title       END DESC,
+        CASE WHEN @SortBy = 'CreatedAt'   AND @SortDir = 'ASC'  THEN c.CreatedAt   END ASC,
+        CASE WHEN @SortBy = 'CreatedAt'   AND @SortDir = 'DESC' THEN c.CreatedAt   END DESC,
+        CASE WHEN @SortBy = 'PublishedAt' AND @SortDir = 'ASC'  THEN c.PublishedAt END ASC,
+        CASE WHEN @SortBy = 'PublishedAt' AND @SortDir = 'DESC' THEN c.PublishedAt END DESC,
+        CASE WHEN @SortBy = 'Level'       AND @SortDir = 'ASC'  THEN c.Level       END ASC,
+        CASE WHEN @SortBy = 'Level'       AND @SortDir = 'DESC' THEN c.Level       END DESC,
+        CASE WHEN @SortBy = 'Status'      AND @SortDir = 'ASC'  THEN c.Status      END ASC,
+        CASE WHEN @SortBy = 'Status'      AND @SortDir = 'DESC' THEN c.Status      END DESC,
+        c.CourseID;
+END;
+```
+
+`usp_Course_Statistics` returns one row for each Live or Unpublished course that has enrollments. It joins COURSE, CATEGORY and ENROLLMENT, and adds the visible reviews with a LEFT JOIN. WHERE keeps the enrollments made between `@FromDate` and the end of `@ToDate`, and the courses of `@CategoryID`. GROUP BY computes the number of enrollments, the completed ones, the completion rate, the number of reviews and the average rating. HAVING keeps the courses that reach `@MinEnrollments` and, when it is given, `@MinAvgRating`. ORDER BY puts the best average first.
+
+Listing 4.11: The query of `usp_Course_Statistics` in `07-proc-2-3.sql`
+
+```sql
+CREATE OR ALTER PROCEDURE dbo.usp_Course_Statistics
+    @CategoryID INT = NULL, @FromDate DATE = NULL, @ToDate DATE = NULL,
+    @MinEnrollments INT = 1, @MinAvgRating DECIMAL(2,1) = NULL
+AS
+BEGIN
+    -- parameter checks are omitted here
+    SELECT c.CourseID, c.Title, cat.Name AS CategoryName, c.Status,
+           COUNT(*) AS EnrollmentCount,
+           SUM(CASE WHEN e.Status = 'Completed' THEN 1 ELSE 0 END) AS CompletedCount,
+           CAST(100.0 * SUM(CASE WHEN e.Status = 'Completed' THEN 1 ELSE 0 END) / COUNT(*) AS DECIMAL(5,1)) AS CompletionRate,
+           COUNT(r.ReviewID) AS ReviewCount,
+           CAST(AVG(r.Rating) AS DECIMAL(2,1)) AS AverageRating
+    FROM dbo.COURSE AS c
+    JOIN dbo.CATEGORY AS cat ON cat.CategoryID = c.CategoryID
+    JOIN dbo.ENROLLMENT AS e ON e.CourseID = c.CourseID
+    LEFT JOIN dbo.COURSE_REVIEW AS r ON r.EnrollmentID = e.EnrollmentID AND r.Status = 'Visible'
+    WHERE c.Status IN ('Live', 'Unpublished')
+      AND (@FromDate IS NULL OR e.EnrolledAt >= @FromDate)
+      AND (@ToDate IS NULL OR e.EnrolledAt < DATEADD(DAY, 1, CAST(@ToDate AS DATETIME2(0))))
+      AND (@CategoryID IS NULL OR c.CategoryID = @CategoryID OR cat.ParentCategoryID = @CategoryID)
+    GROUP BY c.CourseID, c.Title, cat.Name, c.Status
+    HAVING COUNT(*) >= @MinEnrollments
+       AND (@MinAvgRating IS NULL OR AVG(r.Rating) >= @MinAvgRating)
+    ORDER BY CASE WHEN AVG(r.Rating) IS NULL THEN 1 ELSE 0 END,
+             AVG(r.Rating) DESC, COUNT(*) DESC, c.Title;
+END;
+```
+
+Both procedures check their parameters before the query runs, as Table 4.11 shows.
+
+Table 4.11: Parameter checks of the two query procedures
+
+| Error | Procedure | Condition | Message |
+| --- | --- | --- | --- |
+| 52001 | Search | `@SortBy` is not one of the five columns | `SortBy must be one of Title, CreatedAt, PublishedAt, Level, Status.` |
+| 52002 | Search | `@SortDir` is not ASC or DESC | `SortDir must be ASC or DESC.` |
+| 52003 | Search | `@Level` is outside its value set | `Level '{v}' is not valid. Use Beginner, Intermediate, Expert or All Levels.` |
+| 52004 | Search | `@Status` is outside its value set | `Status '{v}' is not valid.` |
+| 52005 | Both | `@CategoryID` does not exist | `Category {id} does not exist.` |
+| 52011 | Statistics | `@FromDate` is after `@ToDate` | `FromDate {from} is after ToDate {to}.` |
+| 52012 | Statistics | `@MinEnrollments` is negative | `MinEnrollments cannot be negative.` |
+| 52013 | Statistics | `@MinAvgRating` is outside 1.0 to 5.0 | `MinAvgRating must be between 1.0 and 5.0.` |
+
+The script `demo-2-3.sql` calls each procedure with different parameters, so the effect of WHERE, HAVING and ORDER BY is visible. Listing 4.12 gives four of the calls, and Figures 4.8 and 4.9 show the output. In Figure 4.9, step 7 drops the courses that have fewer than 3 enrollments or an average below 4.0.
+
+Listing 4.12: Calls from `demo-2-3.sql`
+
+```sql
+EXEC dbo.usp_Course_Search @CategoryID = 1, @SortBy = 'Title', @SortDir = 'ASC';
+EXEC dbo.usp_Course_Search @Keyword = N'a', @Level = 'Intermediate', @Status = 'Live';
+EXEC dbo.usp_Course_Statistics @MinEnrollments = 3, @MinAvgRating = 4.0;
+EXEC dbo.usp_Course_Statistics @FromDate = '2026-10-01', @ToDate = '2026-10-20';
+```
+
+![Figure 4.8: Demonstration of `usp_Course_Search`](../hinh/B23-2-demo-2-3-search.png)
+
+![Figure 4.9: Demonstration of `usp_Course_Statistics`](../hinh/B23-3-demo-2-3-statistics.png)
 
 ## 4.6 Functions
 
-> TODO B24: vai A viết mục này sau khi `08-func-2-4.sql` xong và ghép vào `main`. Nội dung phải có và ảnh cần có ghi ở dòng 2.4 của bảng "Nội dung từng mục còn chờ" trong `README.md`.
+Two scalar functions compute values from stored data, and they answer two different questions. SQL Server does not allow THROW inside a function. Each function therefore checks its parameters first and reports a wrong one through its return value.
+
+`fn_LearningStreakDays` returns the number of consecutive days, counted back from a given day, on which a learner completed at least one lesson. It returns -1 when the learner is missing or is not a learner, and -2 when the day is missing. A cursor reads the distinct days with a completed lesson, from the given day backwards. The first day must be the given day or the day before. Each following day must be exactly one day earlier than the previous one, and the loop stops at the first gap. A cursor is needed because every row is compared with the row read before it.
+
+Listing 4.13: The function `fn_LearningStreakDays` in `08-func-2-4.sql`
+
+```sql
+CREATE OR ALTER FUNCTION dbo.fn_LearningStreakDays (@LearnerID INT, @AsOfDate DATE)
+RETURNS INT
+AS
+BEGIN
+    IF @LearnerID IS NULL OR NOT EXISTS (SELECT 1 FROM dbo.LEARNER WHERE UserID = @LearnerID)
+        RETURN -1;
+    IF @AsOfDate IS NULL
+        RETURN -2;
+
+    DECLARE @Streak INT = 0, @Day DATE, @ExpectedDay DATE;
+    DECLARE DayCursor CURSOR LOCAL FAST_FORWARD FOR
+        SELECT DISTINCT CAST(p.CompletedAt AS DATE) AS CompletedDay
+        FROM dbo.LESSON_PROGRESS AS p
+        JOIN dbo.ENROLLMENT AS e ON e.EnrollmentID = p.EnrollmentID
+        WHERE e.LearnerID = @LearnerID
+          AND p.CompletionStatus = 'Completed'
+          AND CAST(p.CompletedAt AS DATE) <= @AsOfDate
+        ORDER BY CompletedDay DESC;
+
+    OPEN DayCursor;
+    FETCH NEXT FROM DayCursor INTO @Day;
+    WHILE @@FETCH_STATUS = 0
+    BEGIN
+        IF @Streak = 0
+        BEGIN
+            -- The most recent day: older than yesterday means the streak is already broken.
+            IF @Day < DATEADD(DAY, -1, @AsOfDate) BREAK;
+        END
+        ELSE IF @Day <> @ExpectedDay
+            BREAK;
+        SET @Streak = @Streak + 1;
+        SET @ExpectedDay = DATEADD(DAY, -1, @Day);
+        FETCH NEXT FROM DayCursor INTO @Day;
+    END
+    CLOSE DayCursor;
+    DEALLOCATE DayCursor;
+    RETURN @Streak;
+END;
+```
+
+`fn_EnrollmentCompletionCheck` tells whether an enrollment can be marked Completed and, if not, what is missing in which module. Its result starts with `Invalid input:`, `Not eligible:` or `Eligible:`, and the application uses this prefix to choose a colour. A cursor reads the modules of the course in display order. For each module, the loop counts the lessons, the lessons this enrollment completed, the practice tests and the practice tests passed. An IF statement then decides whether the module is added to the text. The function reads the Passed column that the triggers of Section 4.4.2 maintain, so it does not repeat the scoring rule.
+
+Listing 4.14: The function `fn_EnrollmentCompletionCheck` in `08-func-2-4.sql`
+
+```sql
+CREATE OR ALTER FUNCTION dbo.fn_EnrollmentCompletionCheck (@EnrollmentID INT)
+RETURNS NVARCHAR(1000)
+AS
+BEGIN
+    DECLARE @Status VARCHAR(20), @CourseID INT;
+    IF @EnrollmentID IS NULL
+        RETURN N'Invalid input: EnrollmentID is required.';
+    SELECT @Status = Status, @CourseID = CourseID FROM dbo.ENROLLMENT WHERE EnrollmentID = @EnrollmentID;
+    IF @CourseID IS NULL
+        RETURN CONCAT(N'Invalid input: enrollment ', @EnrollmentID, N' does not exist.');
+    IF @Status = 'Withdrawn'
+        RETURN CONCAT(N'Not eligible: enrollment ', @EnrollmentID, N' is Withdrawn.');
+
+    DECLARE @ModuleNo SMALLINT, @DisplayOrder SMALLINT, @Title NVARCHAR(120),
+            @Lessons INT, @Done INT, @Tests INT, @Passed INT,
+            @TotalLessons INT = 0, @TotalDone INT = 0, @TotalTests INT = 0, @TotalPassed INT = 0,
+            @Missing NVARCHAR(MAX) = N'';
+    DECLARE ModuleCursor CURSOR LOCAL FAST_FORWARD FOR
+        SELECT ModuleNo, DisplayOrder, Title
+        FROM dbo.MODULE
+        WHERE CourseID = @CourseID
+        ORDER BY DisplayOrder;
+
+    OPEN ModuleCursor;
+    FETCH NEXT FROM ModuleCursor INTO @ModuleNo, @DisplayOrder, @Title;
+    WHILE @@FETCH_STATUS = 0
+    BEGIN
+        SELECT @Lessons = COUNT(*), @Done = COUNT(p.LessonID)
+        FROM dbo.LESSON AS l
+        LEFT JOIN dbo.LESSON_PROGRESS AS p
+               ON p.LessonID = l.LessonID AND p.EnrollmentID = @EnrollmentID AND p.CompletionStatus = 'Completed'
+        WHERE l.CourseID = @CourseID AND l.ModuleNo = @ModuleNo;
+
+        SELECT @Tests = COUNT(*)
+        FROM dbo.QUIZ AS q
+        WHERE q.CourseID = @CourseID AND q.ModuleNo = @ModuleNo AND q.QuizType = 'Practice Test';
+
+        SELECT @Passed = COUNT(*)
+        FROM dbo.QUIZ AS q
+        WHERE q.CourseID = @CourseID AND q.ModuleNo = @ModuleNo AND q.QuizType = 'Practice Test'
+          AND EXISTS (SELECT 1 FROM dbo.QUIZ_ATTEMPT AS a
+                      WHERE a.QuizID = q.QuizID AND a.EnrollmentID = @EnrollmentID AND a.Passed = 1);
+
+        IF @Done < @Lessons OR @Passed < @Tests
+            SET @Missing = CONCAT(@Missing, N'Module ', @DisplayOrder, N' ''', @Title, N''': ', @Done, N'/', @Lessons,
+                                  N' lessons, ', @Passed, N'/', @Tests, N' practice tests passed; ');
+
+        SET @TotalLessons = @TotalLessons + @Lessons;
+        SET @TotalDone = @TotalDone + @Done;
+        SET @TotalTests = @TotalTests + @Tests;
+        SET @TotalPassed = @TotalPassed + @Passed;
+        FETCH NEXT FROM ModuleCursor INTO @ModuleNo, @DisplayOrder, @Title;
+    END
+    CLOSE ModuleCursor;
+    DEALLOCATE ModuleCursor;
+
+    IF @TotalLessons = 0
+        RETURN CONCAT(N'Not eligible: course ', @CourseID, N' has no lessons.');
+    IF @Missing <> N''
+        RETURN LEFT(CONCAT(N'Not eligible: ', @Missing), 1000);
+    RETURN CONCAT(N'Eligible: ', @TotalDone, N'/', @TotalLessons, N' lessons completed, ',
+                  @TotalPassed, N'/', @TotalTests, N' practice tests passed.');
+END;
+```
+
+The script `demo-2-4.sql` calls both functions on the sample data, as in Listing 4.15. Learner 10 completed lessons on 26, 27, 28 and 29 October 2026, and learner 11 on 20, 21 and 23 October. Figure 4.10 shows the streaks and the error values. Figure 4.11 shows the completion check of four enrollments, and its last step shows the result changing after the trigger of Section 4.4.2 updates Passed.
+
+Listing 4.15: Calls of the two functions
+
+```sql
+SELECT dbo.fn_LearningStreakDays(10, '2026-10-30') AS StreakAsOf30Oct;
+SELECT dbo.fn_LearningStreakDays(999, '2026-10-30') AS UnknownLearner;
+SELECT dbo.fn_EnrollmentCompletionCheck(2) AS CompletionCheck;
+```
+
+![Figure 4.10: Demonstration of `fn_LearningStreakDays`](../hinh/B24-2-demo-2-4-streak.png)
+
+![Figure 4.11: Demonstration of `fn_EnrollmentCompletionCheck`](../hinh/B24-3-demo-2-4-completion.png)
