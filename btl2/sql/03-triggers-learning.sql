@@ -7,7 +7,8 @@ GO
 --
 -- | Rule       | Table           | Statement that can break it                     | Trigger                              |
 -- | R11        | COURSE_REVIEW   | INSERT; UPDATE of EnrollmentID                  | trg_COURSE_REVIEW_R11_Started        |
--- | R11        | LESSON_PROGRESS | DELETE of the last row of a reviewed enrollment | trg_LESSON_PROGRESS_R11_KeepStarted  |
+-- | R11        | LESSON_PROGRESS | DELETE, or UPDATE of EnrollmentID, that takes   | trg_LESSON_PROGRESS_R11_KeepStarted  |
+-- |            |                 | the last row away from a reviewed enrollment    |                                      |
 -- | R21        | LESSON_PROGRESS | INSERT, UPDATE                                  | trg_LESSON_PROGRESS_R21_SameCourse   |
 -- | R22        | QUIZ_ATTEMPT    | INSERT, UPDATE                                  | trg_QUIZ_ATTEMPT_R22_SameCourse      |
 -- | R21 to R25 | LESSON          | UPDATE of CourseID                              | trg_LESSON_KeepCourse                |
@@ -47,9 +48,11 @@ BEGIN
 END;
 GO
 
--- R11, LESSON_PROGRESS side: deleting progress must not leave a reviewed enrollment with none.
+-- R11, LESSON_PROGRESS side: deleting progress, or moving it to another enrollment, must not leave
+-- a reviewed enrollment with none. On UPDATE, deleted holds the old EnrollmentID, so the same
+-- query covers both statements.
 CREATE OR ALTER TRIGGER dbo.trg_LESSON_PROGRESS_R11_KeepStarted
-ON dbo.LESSON_PROGRESS AFTER DELETE AS
+ON dbo.LESSON_PROGRESS AFTER UPDATE, DELETE AS
 BEGIN
     SET NOCOUNT ON;
     DECLARE @EnrollmentID INT, @ReviewID INT;
@@ -61,7 +64,7 @@ BEGIN
     IF @EnrollmentID IS NOT NULL
     BEGIN
         DECLARE @Msg NVARCHAR(2048) = CONCAT(N'R11: Enrollment ', @EnrollmentID, N' has course review ', @ReviewID,
-            N', so its last lesson progress row cannot be deleted. Delete the review first.');
+            N', so its last lesson progress row cannot be deleted or moved to another enrollment. Delete the review first.');
         THROW 50011, @Msg, 1;
     END
 END;

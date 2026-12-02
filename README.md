@@ -9,7 +9,7 @@ Hai bài tập lớn môn Hệ cơ sở dữ liệu, HCMUT, học kỳ 261, trê
 
 ## Bắt đầu
 
-Bạn mới trong nhóm làm theo mục "Lần đầu trên một máy" của [AGENTS.md](AGENTS.md): cài SQL Server, go-sqlcmd, Node.js, Python, Git và GitHub CLI, đăng nhập `gh`, clone repo, tạo `btl2/.env`, chạy `python tools/chay_btl2.py dung`. Sau đó chỉ cần nói với agent của mình (Claude Code, Codex, Copilot hay Cursor): "bắt đầu B22", "chạy thử", "nộp bài". Agent đọc `AGENTS.md` và tự lo nhánh, test, commit và pull request; không ai phải mở GitHub trên web. Bảng task, vai và file được sửa cũng nằm trong `AGENTS.md`.
+Bạn mới trong nhóm làm theo mục "Lần đầu trên một máy" của [AGENTS.md](AGENTS.md): cài SQL Server, go-sqlcmd, Node.js, Python, Git và GitHub CLI, đăng nhập `gh`, clone repo, tạo `btl2/.env`, chạy `python tools/chay_btl2.py dung`. Sau đó chỉ cần nói với agent của mình (Claude Code, Codex, Copilot hay Cursor): "soát cụm Quiz", "soát mục 2.1", "chạy thử", "nộp bài". Từ 30/11/2026 vai A viết mọi task, vai B đến E soát cụm và mục của vai mình. Agent đọc `AGENTS.md` và tự lo nhánh, test, commit và pull request; không ai phải mở GitHub trên web. Bảng task, vai và file được sửa cũng nằm trong `AGENTS.md`.
 
 ## Cấu trúc thư mục
 
@@ -24,7 +24,7 @@ btl2/                BTL2, đang làm
 ├── app/web/         giao diện React, Vite, Ant Design, cổng 5173
 └── docs/            dac-ta-btl2.md (đặc tả), ke-hoach-btl2.md (kế hoạch, Tiến độ, Nhật ký), hinh/ (ảnh kết quả)
 design/              nguồn chung của hai bài
-├── data-dictionary.md    từ điển dữ liệu, NGUỒN DUY NHẤT cho tên bảng, cột, quan hệ (v1.7)
+├── data-dictionary.md    từ điển dữ liệu, NGUỒN DUY NHẤT cho tên bảng, cột, quan hệ (v1.9)
 ├── data-dictionary.html  bản trang web của từ điển (sinh ra)
 ├── thiet-ke-U0.md        hồ sơ lý do thiết kế U0
 └── rang-buoc-ngu-nghia.md  bảng lọc ứng viên ràng buộc của 1.3

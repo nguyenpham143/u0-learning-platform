@@ -35,6 +35,10 @@ let poolPromise = null;
 export function getPool() {
   if (!poolPromise) {
     const pool = new sql.ConnectionPool(config());
+    // mssql emits 'error' on the pool when a connection fails outside a request. Without a
+    // listener Node treats that event as an uncaught exception and stops the server; the request
+    // that needed the connection still gets the error through its own promise.
+    pool.on('error', (err) => console.error('Database pool error:', err.message));
     poolPromise = pool.connect().catch((err) => {
       poolPromise = null;
       throw err;

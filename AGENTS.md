@@ -39,7 +39,7 @@ Gặp đường dẫn kiểu `docs/btl2/...` hay `docs/design/...` trong Nhật 
 | 5 | Agent | `gh repo clone hcmut-database-system-hk261/group5-online-learning-platform` rồi vào thư mục đó | Có thư mục `btl2/` |
 | 6 | Agent rồi người dùng | `Copy-Item btl2/.env.example btl2/.env` (macOS: `cp`), rồi người dùng tự điền mật khẩu sa vào `btl2/.env`. Agent không đọc, không in mật khẩu | File `btl2/.env` có đủ bốn biến |
 | 7 | Agent | `python tools/chay_btl2.py dung` | In `dung: 20 files ran without error.` |
-| 8 | Agent, chỉ khi chạy ứng dụng (làm task ứng dụng hoặc soát màn hình) | `npm install --prefix btl2/app/server` và `npm install --prefix btl2/app/web` | Không báo lỗi |
+| 8 | Agent, chỉ khi chạy ứng dụng (làm task ứng dụng hoặc soát màn hình) | `npm ci --prefix btl2/app/server` và `npm ci --prefix btl2/app/web` (cài đúng bản trong `package-lock.json`, không sửa file đó) | Không báo lỗi |
 
 Mọi lệnh chạy từ thư mục gốc của repo. Lệnh ghi `python` là cho Windows; macOS gõ `python3`; Windows không có `python` thì gõ `py`. Đầu mỗi phiên, agent kiểm nhanh `gh auth status`, `git status` và `git branch --show-current`.
 

@@ -129,3 +129,14 @@ for (const name of ['title', 'status']) {
 test('PATCH /api/courses/8/status with status true is refused with 400', async () => {
   assert.deepEqual(await call('PATCH', '/courses/8/status', { status: true, actorInstructorId: 9 }), badRequest('Field status must be text.'));
 });
+
+// Added 2 Dec 2026 after the project review: two errors raised before any route runs.
+test('a JSON body over 100 kB gets 413 with a readable message', async () => {
+  const result = await call('POST', '/courses', { ...NEW_COURSE, description: 'x'.repeat(120 * 1024) });
+  assert.deepEqual(result, { status: 413, body: { code: 'PAYLOAD_TOO_LARGE', message: 'The request body is larger than the server accepts (100 kB).' } });
+});
+
+test('a course id with a broken percent escape gets 400, not 500', async () => {
+  const result = await call('GET', '/courses/%E0');
+  assert.deepEqual(result, badRequest('The address of the request is not valid.'));
+});

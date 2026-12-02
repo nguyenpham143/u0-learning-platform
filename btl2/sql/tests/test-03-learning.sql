@@ -217,4 +217,18 @@ EXEC test.ExpectOk
 EXEC test.ExpectOk
     @Case = N'Keep passes: an UPDATE writes the same course and learner back into enrollment 9001',
     @Sql = N'UPDATE dbo.ENROLLMENT SET CourseID = 9001, LearnerID = 10 WHERE EnrollmentID = 9001;';
+-- R11 on LESSON_PROGRESS, UPDATE side (added 2 Dec 2026 after the project review): moving the last
+-- progress row of a reviewed enrollment to another enrollment of the same course empties it as a
+-- DELETE would. Both enrollments are in course 9001, so R21 stays quiet.
+EXEC test.ExpectError
+    @Case = N'R11 blocked: the only progress row of enrollment 9001, which has review 9001, is moved to enrollment 9002 of the same course',
+    @Sql = N'UPDATE dbo.LESSON_PROGRESS SET EnrollmentID = 9002 WHERE EnrollmentID = 9001 AND LessonID = 9001;',
+    @ErrorNumber = 50011, @MessageContains = N'R11: Enrollment 9001 has course review 9001';
+EXEC test.ExpectOk
+    @Case = N'R11 passes: enrollment 9001 starts lesson 9002, then its progress row of lesson 9001 moves to enrollment 9002',
+    @Sql = N'INSERT INTO dbo.LESSON_PROGRESS (EnrollmentID, LessonID, CompletionStatus, LastPositionSeconds, CompletedAt) VALUES (9001, 9002, ''In Progress'', 30, NULL);
+UPDATE dbo.LESSON_PROGRESS SET EnrollmentID = 9002 WHERE EnrollmentID = 9001 AND LessonID = 9001;';
+EXEC test.ExpectOk
+    @Case = N'R11 passes: the progress row of enrollment 9001 changes status and position, its enrollment stays',
+    @Sql = N'UPDATE dbo.LESSON_PROGRESS SET CompletionStatus = ''In Progress'', LastPositionSeconds = 120, CompletedAt = NULL WHERE EnrollmentID = 9001 AND LessonID = 9001;';
 GO

@@ -43,7 +43,7 @@ export default function CourseFormModal({ open, course: courseProp, onClose, onS
     if (!open) return undefined;
     let active = true;
     api('/lookups/categories')
-      .then((rows) => { if (active) setCategories(rows); })
+      .then((rows) => { if (active) { setCategories(rows); setCategoryError(null); } })
       .catch((err) => { if (active) setCategoryError(err); });
     return () => { active = false; };
   }, [open]);

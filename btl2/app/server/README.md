@@ -90,4 +90,4 @@ Both function routes answer `{ "Value": ... }` with 200, also when the function 
 | `GET /api/learners/:id/streak?asOf=` | 200 | `{ "Value": <days, -1 or -2> }` from fn_LearningStreakDays |
 | `GET /api/enrollments/:id/completion-check` | 200 | `{ "Value": "<text>" }` from fn_EnrollmentCompletionCheck |
 
-Errors use the body `{ code, message }` of spec 9.6. A THROW of a procedure or trigger gives 400 with the SQL Server error number as `code`, for example 51020 when `PUT` or `PATCH` names a course that does not exist.
+Errors use the body `{ code, message }` of spec 9.6. A THROW of a procedure or trigger gives 400 with the SQL Server error number as `code`, for example 51020 when `PUT` or `PATCH` names a course that does not exist. A body that is not valid JSON gives 400, a body over 100 kB gives 413 with code `PAYLOAD_TOO_LARGE`, and a path with a broken percent escape gives 400.

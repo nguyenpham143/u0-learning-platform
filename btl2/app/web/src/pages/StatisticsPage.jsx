@@ -257,7 +257,7 @@ function LearnerProgress() {
       </div>
       {learnerId === null && muted('Choose a learner to see the streak and the completion check.')}
       {learnerId !== null && (
-        <Space direction="vertical" size={16} style={{ width: '100%' }}>
+        <Space orientation="vertical" size={16} style={{ width: '100%' }}>
           <ErrorAlert error={streak.error} />
           {sentence && (
             <Alert

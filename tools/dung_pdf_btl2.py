@@ -23,6 +23,7 @@ MAIN = r"""\documentclass[12pt,a4paper]{article}
 \usepackage{lmodern}
 \usepackage[a4paper,margin=1in]{geometry}
 \usepackage{graphicx,caption,array,colortbl,xcolor}
+\usepackage{upquote}
 \usepackage[hidelinks]{hyperref}
 \begin{document}
 \begin{titlepage}

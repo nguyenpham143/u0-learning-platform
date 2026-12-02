@@ -69,7 +69,7 @@ Foreign keys take no action on delete, so a row that other rows still reference 
 
 ### 4.1.3 Semantic constraints
 
-All 25 semantic constraints of Section 1.3 are enforced in the database. A constraint is declared in the table definition whenever a CHECK constraint, a UNIQUE constraint, a filtered unique index or a foreign key can express it. A trigger is used only for the part that no declaration can express. Table 4.2 gives the result. Eight constraints are fully declared, five are split between a declaration and triggers, and twelve need triggers only.
+All 25 semantic constraints of Section 1.3 are enforced in the database. A constraint is declared in the table definition whenever a CHECK constraint, a UNIQUE constraint, a filtered unique index or a foreign key can express it. A trigger is used only for the part that no declaration can express. Table 4.2 gives the result. Eight constraints are fully declared, six are split between a declaration and triggers, and eleven need triggers only.
 
 Table 4.2: How each semantic constraint of Section 1.3 is enforced
 
@@ -560,7 +560,7 @@ BEGIN
 END;
 ```
 
-`usp_Course_Statistics` returns one row for each Live or Unpublished course that has enrollments. It joins COURSE, CATEGORY and ENROLLMENT, and adds the visible reviews with a LEFT JOIN. WHERE keeps the enrollments made between `@FromDate` and the end of `@ToDate`, and the courses of `@CategoryID`. GROUP BY computes the number of enrollments, the completed ones, the completion rate, the number of reviews and the average rating. HAVING keeps the courses that reach `@MinEnrollments` and, when it is given, `@MinAvgRating`. The average is compared with one decimal, as the column shows it, so a course shown at 4.8 passes a minimum of 4.8. ORDER BY puts the best average first.
+`usp_Course_Statistics` returns one row for each Live or Unpublished course that has enrollments. It joins COURSE, CATEGORY and ENROLLMENT, and adds the visible reviews with a LEFT JOIN. WHERE keeps the enrollments made between `@FromDate` and the end of `@ToDate`, and the courses of `@CategoryID`. GROUP BY computes the number of enrollments, the completed ones, the completion rate, the number of reviews and the average rating. HAVING keeps the courses that reach `@MinEnrollments` and, when it is given, `@MinAvgRating`. The average is compared with one decimal, as the column shows it, so a course shown at 4.8 passes a minimum of 4.8. ORDER BY puts the best average first, again as shown, so two courses shown at 4.8 are ordered by their number of enrollments.
 
 Listing 4.11: The query of `usp_Course_Statistics` in `07-proc-2-3.sql`
 
@@ -589,7 +589,7 @@ BEGIN
     HAVING COUNT(*) >= @MinEnrollments
        AND (@MinAvgRating IS NULL OR CAST(AVG(r.Rating) AS DECIMAL(2,1)) >= @MinAvgRating)
     ORDER BY CASE WHEN AVG(r.Rating) IS NULL THEN 1 ELSE 0 END,
-             AVG(r.Rating) DESC, COUNT(*) DESC, c.Title;
+             CAST(AVG(r.Rating) AS DECIMAL(2,1)) DESC, COUNT(*) DESC, c.Title;
 END;
 ```
 

@@ -48,6 +48,7 @@ The schema differs from Part 3 in two tables. QUIZ\_\allowbreak{}ATTEMPT stores 
 
 Listing 4.1 shows two of the 25 tables. COURSE is the table that Sections 4.3 and 5.1 manage. TEACHES shows a cascading foreign key and a filtered unique index. The other tables follow the same pattern and are omitted to keep the report short.
 
+\par\vskip 0pt plus 6\baselineskip\penalty-200\vskip 0pt plus -6\baselineskip
 \par\medskip\noindent\textbf{Listing 4.1:} The tables COURSE and TEACHES in \texttt{01-tables.sql}\par\nobreak\smallskip
 
 {\makeatletter\@beginparpenalty=10000 \makeatother\scriptsize
@@ -100,7 +101,7 @@ Foreign keys take no action on delete, so a row that other rows still reference 
 
 \subsubsection{Semantic constraints}
 
-All 25 semantic constraints of Section 1.3 are enforced in the database. A constraint is declared in the table definition whenever a CHECK constraint, a UNIQUE constraint, a filtered unique index or a foreign key can express it. A trigger is used only for the part that no declaration can express. Table 4.2 gives the result. Eight constraints are fully declared, five are split between a declaration and triggers, and twelve need triggers only.
+All 25 semantic constraints of Section 1.3 are enforced in the database. A constraint is declared in the table definition whenever a CHECK constraint, a UNIQUE constraint, a filtered unique index or a foreign key can express it. A trigger is used only for the part that no declaration can express. Table 4.2 gives the result. Eight constraints are fully declared, six are split between a declaration and triggers, and eleven need triggers only.
 
 \par\medskip\noindent\textbf{Table 4.2:} How each semantic constraint of Section 1.3 is enforced\par\nobreak\smallskip
 
@@ -195,6 +196,7 @@ The filtered unique indexes enforce the ``at most one'' half of constraints 2, 3
 
 Every trigger follows the same pattern. It is an AFTER trigger that runs once for the whole statement. It reads the \texttt{inserted} and \texttt{deleted} tables as sets and uses no cursor. It raises an error with THROW and never issues ROLLBACK itself. The error number is 50000 plus the constraint number, and the message names the first row that breaks the rule. The three triggers of the last row share error 50099. Listing 4.2 shows one of the 31 triggers that enforce constraints.
 
+\par\vskip 0pt plus 6\baselineskip\penalty-200\vskip 0pt plus -6\baselineskip
 \par\medskip\noindent\textbf{Listing 4.2:} A trigger of constraint 3 in \texttt{03-triggers-courses.sql}\par\nobreak\smallskip
 
 {\makeatletter\@beginparpenalty=10000 \makeatother\scriptsize
@@ -245,6 +247,7 @@ The six scripts \texttt{09-data-1-accounts.sql} to \texttt{09-data-6-interaction
 
 The data follows the real life cycle of a course. Listing 4.3 shows course 1. It is inserted as a Draft, receives its owner and content, is sent for review, is approved by an administrator, and only then is set to Live. Inserting the course as Live in one step would break constraint 20.
 
+\par\vskip 0pt plus 6\baselineskip\penalty-200\vskip 0pt plus -6\baselineskip
 \par\medskip\noindent\textbf{Listing 4.3:} Part of \texttt{09-data-2-courses.sql}, abridged to course 1; comments mark the omitted statements\par\nobreak\smallskip
 
 {\makeatletter\@beginparpenalty=10000 \makeatother\scriptsize
@@ -374,7 +377,7 @@ Text parameters are declared NVARCHAR(4000) although the columns are shorter. A 
 51003 & Both & The subtitle has more than 160 characters & \texttt{Course subtitle must be at most 160 characters (got \{n\}).\allowbreak{}} \\ \hline\end{tabular}\par
 \nointerlineskip\vskip-\arrayrulewidth
 \begin{tabular}{|>{\raggedright\arraybackslash}p{0.079\linewidth}|>{\raggedright\arraybackslash}p{0.137\linewidth}|>{\raggedright\arraybackslash}p{0.344\linewidth}|>{\raggedright\arraybackslash}p{0.363\linewidth}|}\hline
-51004 & Both & The level is outside its value set & \texttt{Level '\{v\}' is not valid.\allowbreak{} Use Beginner, Intermediate, Expert or All Levels.\allowbreak{}} \\ \hline\end{tabular}\par
+51004 & Both & The level is outside its value set & \texttt{Level \textquotesingle{}\{v\}\textquotesingle{} is not valid.\allowbreak{} Use Beginner, Intermediate, Expert or All Levels.\allowbreak{}} \\ \hline\end{tabular}\par
 \nointerlineskip\vskip-\arrayrulewidth
 \begin{tabular}{|>{\raggedright\arraybackslash}p{0.079\linewidth}|>{\raggedright\arraybackslash}p{0.137\linewidth}|>{\raggedright\arraybackslash}p{0.344\linewidth}|>{\raggedright\arraybackslash}p{0.363\linewidth}|}\hline
 51005 & Both & The language is blank; the language is longer than 40 characters & \texttt{Course language is required.\allowbreak{}}; \texttt{Course language must be at most 40 characters (got \{n\}).\allowbreak{}} \\ \hline\end{tabular}\par
@@ -383,7 +386,7 @@ Text parameters are declared NVARCHAR(4000) although the columns are shorter. A 
 51006 & Both & No category is given; the category does not exist & \texttt{Course category is required.\allowbreak{} Choose a subcategory.\allowbreak{}}; \texttt{Category \{id\} does not exist.\allowbreak{}} \\ \hline\end{tabular}\par
 \nointerlineskip\vskip-\arrayrulewidth
 \begin{tabular}{|>{\raggedright\arraybackslash}p{0.079\linewidth}|>{\raggedright\arraybackslash}p{0.137\linewidth}|>{\raggedright\arraybackslash}p{0.344\linewidth}|>{\raggedright\arraybackslash}p{0.363\linewidth}|}\hline
-51007 & Both & The category is a top-level category & \texttt{Category '\{name\}' is a top-level category.\allowbreak{} Choose one of its subcategories.\allowbreak{}} \\ \hline\end{tabular}\par
+51007 & Both & The category is a top-level category & \texttt{Category \textquotesingle{}\{name\}\textquotesingle{} is a top-level category.\allowbreak{} Choose one of its subcategories.\allowbreak{}} \\ \hline\end{tabular}\par
 \nointerlineskip\vskip-\arrayrulewidth
 \begin{tabular}{|>{\raggedright\arraybackslash}p{0.079\linewidth}|>{\raggedright\arraybackslash}p{0.137\linewidth}|>{\raggedright\arraybackslash}p{0.344\linewidth}|>{\raggedright\arraybackslash}p{0.363\linewidth}|}\hline
 51010 & Insert & No owner is given; the owner is not an instructor & \texttt{Course owner is required.\allowbreak{}}; \texttt{User \{id\} is not an instructor.\allowbreak{}} \\ \hline\end{tabular}\par
@@ -392,10 +395,10 @@ Text parameters are declared NVARCHAR(4000) although the columns are shorter. A 
 51011 & Insert & The account of the owner is not Active & \texttt{Instructor \{id\} cannot create courses while the account is \{status\}.\allowbreak{}} \\ \hline\end{tabular}\par
 \nointerlineskip\vskip-\arrayrulewidth
 \begin{tabular}{|>{\raggedright\arraybackslash}p{0.079\linewidth}|>{\raggedright\arraybackslash}p{0.137\linewidth}|>{\raggedright\arraybackslash}p{0.344\linewidth}|>{\raggedright\arraybackslash}p{0.363\linewidth}|}\hline
-51008 & Both & The owner already has a course with this title & \texttt{Instructor \{id\} already owns a course titled '\{title\}'.\allowbreak{}} \\ \hline\end{tabular}\par
+51008 & Both & The owner already has a course with this title & \texttt{Instructor \{id\} already owns a course titled \textquotesingle{}\{title\}\textquotesingle{}.\allowbreak{}} \\ \hline\end{tabular}\par
 \nointerlineskip\vskip-\arrayrulewidth
 \begin{tabular}{|>{\raggedright\arraybackslash}p{0.079\linewidth}|>{\raggedright\arraybackslash}p{0.137\linewidth}|>{\raggedright\arraybackslash}p{0.344\linewidth}|>{\raggedright\arraybackslash}p{0.363\linewidth}|}\hline
-51022 & Update & No status is given; the status is outside its value set & \texttt{Course status is required.\allowbreak{}}; \texttt{Status '\{v\}' is not valid.\allowbreak{} Use Draft, In Review, Needs Fixes, Live or Unpublished.\allowbreak{}} \\ \hline\end{tabular}\par
+51022 & Update & No status is given; the status is outside its value set & \texttt{Course status is required.\allowbreak{}}; \texttt{Status \textquotesingle{}\{v\}\textquotesingle{} is not valid.\allowbreak{} Use Draft, In Review, Needs Fixes, Live or Unpublished.\allowbreak{}} \\ \hline\end{tabular}\par
 \nointerlineskip\vskip-\arrayrulewidth
 \begin{tabular}{|>{\raggedright\arraybackslash}p{0.079\linewidth}|>{\raggedright\arraybackslash}p{0.137\linewidth}|>{\raggedright\arraybackslash}p{0.344\linewidth}|>{\raggedright\arraybackslash}p{0.363\linewidth}|}\hline
 51013 & Update & A co-instructor tries to change the status & \texttt{Only the owner of course \{id\} can change its status.\allowbreak{}} \\ \hline\end{tabular}\par
@@ -432,6 +435,7 @@ The allowed moves follow the publication process. A Draft or Needs Fixes course 
 51031 & The course is not Draft & \texttt{Course \{id\} is \{status\}.\allowbreak{} Only Draft courses can be deleted; unpublish a Live course instead.\allowbreak{}} \\ \hline\end{tabular}\par
 \medskip\endgroup
 
+\par\vskip 0pt plus 6\baselineskip\penalty-200\vskip 0pt plus -6\baselineskip
 \par\medskip\noindent\textbf{Listing 4.4:} The procedure \texttt{usp\_\allowbreak{}Course\_\allowbreak{}Delete} in \texttt{06-proc-2-1.sql}\par\nobreak\smallskip
 
 {\makeatletter\@beginparpenalty=10000 \makeatother\scriptsize
@@ -504,6 +508,7 @@ END;
 
 The script \texttt{demo-2-1.sql} calls the three procedures on the sample data, as in Listing 4.5. Figures 4.3 and 4.4 show the output. Each blocked call returns its own error number and message, and step 5 shows the error of the trigger for constraint 6 passing through the procedure.
 
+\par\vskip 0pt plus 6\baselineskip\penalty-200\vskip 0pt plus -6\baselineskip
 \par\medskip\noindent\textbf{Listing 4.5:} Calls from \texttt{demo-2-1.sql}\par\nobreak\smallskip
 
 {\makeatletter\@beginparpenalty=10000 \makeatother\scriptsize
@@ -564,6 +569,7 @@ Three statements need no trigger. An INSERT on LESSON or COURSE\_\allowbreak{}LE
 
 The view in Listing 4.6 computes the three numbers once, and all four triggers read it. Listing 4.7 shows the trigger on COURSE. The other three triggers have the same body and differ only in the rows they start from.
 
+\par\vskip 0pt plus 6\baselineskip\penalty-200\vskip 0pt plus -6\baselineskip
 \par\medskip\noindent\textbf{Listing 4.6:} The view \texttt{vw\_\allowbreak{}CoursePublicationCheck} in \texttt{02-view-2-2-1.sql}\par\nobreak\smallskip
 
 {\makeatletter\@beginparpenalty=10000 \makeatother\scriptsize
@@ -594,6 +600,7 @@ LEFT JOIN (
 \end{verbatim}}
 \par\medskip
 
+\par\vskip 0pt plus 6\baselineskip\penalty-200\vskip 0pt plus -6\baselineskip
 \par\medskip\noindent\textbf{Listing 4.7:} The trigger on COURSE in \texttt{04-trigger-2-2-1.sql}\par\nobreak\smallskip
 
 {\makeatletter\@beginparpenalty=10000 \makeatother\scriptsize
@@ -690,6 +697,7 @@ The triggers on ANSWER\_\allowbreak{}OPTION, QUIZ\_\allowbreak{}QUESTION and QUI
 
 The view in Listing 4.8 decides for each attempt and question whether the answer is correct, so this rule is written in one place. Listing 4.9 shows the trigger on QUIZ\_\allowbreak{}ATTEMPT with its two steps and the trigger on SELECTS. The triggers on ANSWER\_\allowbreak{}OPTION and QUIZ\_\allowbreak{}QUESTION have the same body as the one on SELECTS, but select the attempts by QuizID.
 
+\par\vskip 0pt plus 6\baselineskip\penalty-200\vskip 0pt plus -6\baselineskip
 \par\medskip\noindent\textbf{Listing 4.8:} The view \texttt{vw\_\allowbreak{}AttemptQuestionResult} in \texttt{02-view-2-2-2.sql}\par\nobreak\smallskip
 
 {\makeatletter\@beginparpenalty=10000 \makeatother\scriptsize
@@ -724,6 +732,7 @@ JOIN dbo.QUIZ_QUESTION AS n ON n.QuizID = a.QuizID;
 \end{verbatim}}
 \par\medskip
 
+\par\vskip 0pt plus 6\baselineskip\penalty-200\vskip 0pt plus -6\baselineskip
 \par\medskip\noindent\textbf{Listing 4.9:} Two of the five triggers in \texttt{05-trigger-2-2-2.sql}\par\nobreak\smallskip
 
 {\makeatletter\@beginparpenalty=10000 \makeatother\scriptsize
@@ -821,6 +830,7 @@ Two stored procedures contain only queries. Each parameter is a value used in th
 
 \texttt{usp\_\allowbreak{}Course\_\allowbreak{}Search} returns the course list of the application and reads COURSE, the table of Section 4.3. It joins COURSE with CATEGORY twice, for the category and its parent, and with TEACHES and USER\_\allowbreak{}ACCOUNT for the owner. Its WHERE clause has four optional conditions. The keyword is searched in the title and subtitle, and the category matches the course category or its parent. The level and the status are compared directly. The wildcard characters of the keyword are escaped, so LIKE searches them as plain text. ORDER BY follows \texttt{@SortBy} and \texttt{@SortDir} through one CASE expression for each pair, without dynamic SQL.
 
+\par\vskip 0pt plus 6\baselineskip\penalty-200\vskip 0pt plus -6\baselineskip
 \par\medskip\noindent\textbf{Listing 4.10:} The query of \texttt{usp\_\allowbreak{}Course\_\allowbreak{}Search} in \texttt{07-proc-2-3.sql}\par\nobreak\smallskip
 
 {\makeatletter\@beginparpenalty=10000 \makeatother\scriptsize
@@ -862,8 +872,9 @@ END;
 \end{verbatim}}
 \par\medskip
 
-\texttt{usp\_\allowbreak{}Course\_\allowbreak{}Statistics} returns one row for each Live or Unpublished course that has enrollments. It joins COURSE, CATEGORY and ENROLLMENT, and adds the visible reviews with a LEFT JOIN. WHERE keeps the enrollments made between \texttt{@FromDate} and the end of \texttt{@ToDate}, and the courses of \texttt{@CategoryID}. GROUP BY computes the number of enrollments, the completed ones, the completion rate, the number of reviews and the average rating. HAVING keeps the courses that reach \texttt{@MinEnrollments} and, when it is given, \texttt{@MinAvgRating}. The average is compared with one decimal, as the column shows it, so a course shown at 4.8 passes a minimum of 4.8. ORDER BY puts the best average first.
+\texttt{usp\_\allowbreak{}Course\_\allowbreak{}Statistics} returns one row for each Live or Unpublished course that has enrollments. It joins COURSE, CATEGORY and ENROLLMENT, and adds the visible reviews with a LEFT JOIN. WHERE keeps the enrollments made between \texttt{@FromDate} and the end of \texttt{@ToDate}, and the courses of \texttt{@CategoryID}. GROUP BY computes the number of enrollments, the completed ones, the completion rate, the number of reviews and the average rating. HAVING keeps the courses that reach \texttt{@MinEnrollments} and, when it is given, \texttt{@MinAvgRating}. The average is compared with one decimal, as the column shows it, so a course shown at 4.8 passes a minimum of 4.8. ORDER BY puts the best average first, again as shown, so two courses shown at 4.8 are ordered by their number of enrollments.
 
+\par\vskip 0pt plus 6\baselineskip\penalty-200\vskip 0pt plus -6\baselineskip
 \par\medskip\noindent\textbf{Listing 4.11:} The query of \texttt{usp\_\allowbreak{}Course\_\allowbreak{}Statistics} in \texttt{07-proc-2-3.sql}\par\nobreak\smallskip
 
 {\makeatletter\@beginparpenalty=10000 \makeatother\scriptsize
@@ -894,7 +905,7 @@ BEGIN
     HAVING COUNT(*) >= @MinEnrollments
        AND (@MinAvgRating IS NULL OR CAST(AVG(r.Rating) AS DECIMAL(2,1)) >= @MinAvgRating)
     ORDER BY CASE WHEN AVG(r.Rating) IS NULL THEN 1 ELSE 0 END,
-             AVG(r.Rating) DESC, COUNT(*) DESC, c.Title;
+             CAST(AVG(r.Rating) AS DECIMAL(2,1)) DESC, COUNT(*) DESC, c.Title;
 END;
 \end{verbatim}}
 \par\medskip
@@ -916,10 +927,10 @@ Both procedures check their parameters before the query runs, as Table 4.11 show
 52002 & Search & \texttt{@SortDir} is not ASC or DESC & \texttt{SortDir must be ASC or DESC.\allowbreak{}} \\ \hline\end{tabular}\par
 \nointerlineskip\vskip-\arrayrulewidth
 \begin{tabular}{|>{\raggedright\arraybackslash}p{0.079\linewidth}|>{\raggedright\arraybackslash}p{0.152\linewidth}|>{\raggedright\arraybackslash}p{0.298\linewidth}|>{\raggedright\arraybackslash}p{0.394\linewidth}|}\hline
-52003 & Search & \texttt{@Level} is outside its value set & \texttt{Level '\{v\}' is not valid.\allowbreak{} Use Beginner, Intermediate, Expert or All Levels.\allowbreak{}} \\ \hline\end{tabular}\par
+52003 & Search & \texttt{@Level} is outside its value set & \texttt{Level \textquotesingle{}\{v\}\textquotesingle{} is not valid.\allowbreak{} Use Beginner, Intermediate, Expert or All Levels.\allowbreak{}} \\ \hline\end{tabular}\par
 \nointerlineskip\vskip-\arrayrulewidth
 \begin{tabular}{|>{\raggedright\arraybackslash}p{0.079\linewidth}|>{\raggedright\arraybackslash}p{0.152\linewidth}|>{\raggedright\arraybackslash}p{0.298\linewidth}|>{\raggedright\arraybackslash}p{0.394\linewidth}|}\hline
-52004 & Search & \texttt{@Status} is outside its value set & \texttt{Status '\{v\}' is not valid.\allowbreak{} Use Draft, In Review, Needs Fixes, Live or Unpublished.\allowbreak{}} \\ \hline\end{tabular}\par
+52004 & Search & \texttt{@Status} is outside its value set & \texttt{Status \textquotesingle{}\{v\}\textquotesingle{} is not valid.\allowbreak{} Use Draft, In Review, Needs Fixes, Live or Unpublished.\allowbreak{}} \\ \hline\end{tabular}\par
 \nointerlineskip\vskip-\arrayrulewidth
 \begin{tabular}{|>{\raggedright\arraybackslash}p{0.079\linewidth}|>{\raggedright\arraybackslash}p{0.152\linewidth}|>{\raggedright\arraybackslash}p{0.298\linewidth}|>{\raggedright\arraybackslash}p{0.394\linewidth}|}\hline
 52005 & Both & \texttt{@CategoryID} does not exist & \texttt{Category \{id\} does not exist.\allowbreak{}} \\ \hline\end{tabular}\par
@@ -936,6 +947,7 @@ Both procedures check their parameters before the query runs, as Table 4.11 show
 
 The script \texttt{demo-2-3.sql} calls each procedure with different parameters, so the effect of WHERE, HAVING and ORDER BY is visible. Listing 4.12 gives four of the calls, and Figures 4.8 and 4.9 show the output. In Figure 4.9, step 7 drops the courses that have fewer than 3 enrollments or an average below 4.0.
 
+\par\vskip 0pt plus 6\baselineskip\penalty-200\vskip 0pt plus -6\baselineskip
 \par\medskip\noindent\textbf{Listing 4.12:} Calls from \texttt{demo-2-3.sql}\par\nobreak\smallskip
 
 {\makeatletter\@beginparpenalty=10000 \makeatother\scriptsize
@@ -963,6 +975,7 @@ Two scalar functions compute values from stored data, and they answer two differ
 
 \texttt{fn\_\allowbreak{}LearningStreakDays} returns the number of consecutive days, counted back from a given day, on which a learner completed at least one lesson. It returns -1 when the learner is missing or is not a learner, and -2 when the day is missing. A cursor reads the distinct days with a completed lesson, from the given day backwards. The first day must be the given day or the day before. Each following day must be exactly one day earlier than the previous one, and the loop stops at the first gap. A cursor is needed because every row is compared with the row read before it.
 
+\par\vskip 0pt plus 6\baselineskip\penalty-200\vskip 0pt plus -6\baselineskip
 \par\medskip\noindent\textbf{Listing 4.13:} The function \texttt{fn\_\allowbreak{}LearningStreakDays} in \texttt{08-func-2-4.sql}\par\nobreak\smallskip
 
 {\makeatletter\@beginparpenalty=10000 \makeatother\scriptsize
@@ -1010,6 +1023,7 @@ END;
 
 \texttt{fn\_\allowbreak{}EnrollmentCompletionCheck} tells whether an enrollment can be marked Completed and, if not, what is missing in which module. Its result starts with \texttt{Invalid input:}, \texttt{Not eligible:} or \texttt{Eligible:}, and the application uses this prefix to choose a colour. A cursor reads the modules of the course in display order. For each module, the loop counts the lessons, the lessons this enrollment completed, the practice tests and the practice tests passed. An IF statement then decides whether the module is added to the text. The function reads the Passed column that the triggers of Section 4.4.2 maintain, so it does not repeat the scoring rule.
 
+\par\vskip 0pt plus 6\baselineskip\penalty-200\vskip 0pt plus -6\baselineskip
 \par\medskip\noindent\textbf{Listing 4.14:} The function \texttt{fn\_\allowbreak{}EnrollmentCompletionCheck} in \texttt{08-func-2-4.sql}\par\nobreak\smallskip
 
 {\makeatletter\@beginparpenalty=10000 \makeatother\scriptsize
@@ -1089,6 +1103,7 @@ END;
 
 The script \texttt{demo-2-4.sql} calls both functions on the sample data, as in Listing 4.15. Learner 10 completed lessons on 26, 27, 28 and 29 October 2026, and learner 11 on 20, 21 and 23 October. Figure 4.10 shows the streaks and the error values. Figure 4.11 shows the completion check of four enrollments, and its last step shows the result changing after the trigger of Section 4.4.2 updates Passed.
 
+\par\vskip 0pt plus 6\baselineskip\penalty-200\vskip 0pt plus -6\baselineskip
 \par\medskip\noindent\textbf{Listing 4.15:} Calls of the two functions\par\nobreak\smallskip
 
 {\makeatletter\@beginparpenalty=10000 \makeatother\scriptsize

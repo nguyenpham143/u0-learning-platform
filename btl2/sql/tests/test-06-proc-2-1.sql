@@ -369,11 +369,12 @@ EXEC test.ExpectError
     @Sql = N'EXEC dbo.usp_Course_Delete 6, 8;',
     @ErrorNumber = 51033, @MessageContains = N'Course 6 has 2 publication reviews';
 EXEC test.ExpectError
-    @Case = N'2.1 Delete blocked: a course that is not Draft, has no learner and no review (inserted directly, spec 8.1.4)',
+    @Case = N'2.1 Delete blocked: a course that is not Draft, has no learner and no review (set to Unpublished by a direct UPDATE, spec 8.1.4)',
     @Sql = N'SET IDENTITY_INSERT dbo.COURSE ON;
-INSERT INTO dbo.COURSE (CourseID, Title, Language, Status, CreatedAt, PublishedAt, CategoryID) VALUES (9010, N''Unpublished by hand'', N''English'', ''Unpublished'', ''2026-10-02 08:00:00'', ''2026-10-03 08:00:00'', 5);
+INSERT INTO dbo.COURSE (CourseID, Title, Language, Status, CreatedAt, PublishedAt, CategoryID) VALUES (9010, N''Unpublished by hand'', N''English'', ''Draft'', ''2026-10-02 08:00:00'', NULL, 5);
 SET IDENTITY_INSERT dbo.COURSE OFF;
 INSERT INTO dbo.TEACHES (InstructorID, CourseID, AssignedAt, IsOwner, IsVisible) VALUES (6, 9010, ''2026-10-02 08:00:00'', 1, 1);
+UPDATE dbo.COURSE SET Status = ''Unpublished'', PublishedAt = ''2026-10-03 08:00:00'' WHERE CourseID = 9010;
 EXEC dbo.usp_Course_Delete 9010, 6;',
     @ErrorNumber = 51031, @MessageContains = N'Course 9010 is Unpublished. Only Draft courses can be deleted';
 

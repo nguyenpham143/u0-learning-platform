@@ -380,8 +380,9 @@ EXEC test.ExpectError
     @Sql = N'INSERT INTO dbo.COURSE (Title, Language, Status, CreatedAt, CategoryID) VALUES (N''Unpublished without date'', N''English'', ''Unpublished'', ''2026-10-01 08:00:00'', 9002);',
     @ErrorNumber = 547, @MessageContains = N'CK_COURSE_LivePublishedAt';
 EXEC test.ExpectOk
-    @Case = N'5.3 COURSE passes: an Unpublished course is inserted with its PublishedAt',
-    @Sql = N'INSERT INTO dbo.COURSE (Title, Language, Status, CreatedAt, PublishedAt, CategoryID) VALUES (N''Unpublished with date'', N''English'', ''Unpublished'', ''2026-10-01 08:00:00'', ''2026-10-02 08:00:00'', 9002);';
+    @Case = N'5.3 COURSE passes: an Unpublished course is inserted with its PublishedAt (R03 trigger on COURSE disabled in this case only)',
+    @Sql = N'DISABLE TRIGGER dbo.trg_COURSE_R03_OwnerBeforeSubmit ON dbo.COURSE;
+INSERT INTO dbo.COURSE (Title, Language, Status, CreatedAt, PublishedAt, CategoryID) VALUES (N''Unpublished with date'', N''English'', ''Unpublished'', ''2026-10-01 08:00:00'', ''2026-10-02 08:00:00'', 9002);';
 GO
 
 EXEC test.ExpectError

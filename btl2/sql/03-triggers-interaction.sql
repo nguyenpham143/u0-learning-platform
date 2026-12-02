@@ -8,12 +8,16 @@ GO
 -- answer per question).
 --
 -- | Rule | Table           | Statement that can break it                                  | Trigger                                    |
--- | R13  | QUESTION_REPLY  | INSERT; UPDATE of AuthorID                                    | trg_QUESTION_REPLY_R13_AuthorEligible      |
+-- | R13  | QUESTION_REPLY  | INSERT; UPDATE of AuthorID or QuestionID                      | trg_QUESTION_REPLY_R13_AuthorEligible      |
 -- | R14  | QUESTION_REPLY  | INSERT with IsTopAnswer = 1; UPDATE of IsTopAnswer from 0 to 1 | trg_QUESTION_REPLY_R14_MarkedByInstructor |
+-- |      |                 | or of QuestionID that moves a top answer                      |                                            |
 -- | R25  | COURSE_QUESTION | INSERT; UPDATE of LessonID or EnrollmentID                    | trg_COURSE_QUESTION_R25_SameCourse         |
 --
 -- R13 is checked only when a reply is written (note C15 of the data dictionary): hiding an
--- instructor or removing a TEACHES row later does not make an old reply wrong.
+-- instructor or removing a TEACHES row later does not make an old reply wrong. Moving a reply to
+-- another question counts as writing it there, so R13 and R14 also run on UPDATE of QuestionID
+-- (data dictionary v1.9). A moved row has no partner in deleted with the same key, so R14 treats a
+-- moved top answer as newly marked.
 -- R14 needs to know who marks the top answer, and the schema has no column for it, so the
 -- application calls sp_set_session_context N'UserID' after it opens the connection and the trigger
 -- reads SESSION_CONTEXT(N'UserID') (decision D5). Any TEACHES row of the course counts, hidden or
@@ -30,7 +34,7 @@ CREATE OR ALTER TRIGGER dbo.trg_QUESTION_REPLY_R13_AuthorEligible
 ON dbo.QUESTION_REPLY AFTER INSERT, UPDATE AS
 BEGIN
     SET NOCOUNT ON;
-    IF NOT UPDATE(AuthorID) RETURN;
+    IF NOT (UPDATE(AuthorID) OR UPDATE(QuestionID)) RETURN;
     DECLARE @AuthorID INT, @QuestionID INT, @ReplyNo SMALLINT, @CourseID INT;
     SELECT TOP (1) @AuthorID = i.AuthorID, @QuestionID = i.QuestionID, @ReplyNo = i.ReplyNo, @CourseID = e.CourseID
     FROM inserted AS i
@@ -53,7 +57,7 @@ CREATE OR ALTER TRIGGER dbo.trg_QUESTION_REPLY_R14_MarkedByInstructor
 ON dbo.QUESTION_REPLY AFTER INSERT, UPDATE AS
 BEGIN
     SET NOCOUNT ON;
-    IF NOT UPDATE(IsTopAnswer) RETURN;
+    IF NOT (UPDATE(IsTopAnswer) OR UPDATE(QuestionID)) RETURN;
     DECLARE @ActorID INT = TRY_CAST(SESSION_CONTEXT(N'UserID') AS INT);
     DECLARE @QuestionID INT, @ReplyNo SMALLINT, @CourseID INT;
     SELECT TOP (1) @QuestionID = i.QuestionID, @ReplyNo = i.ReplyNo, @CourseID = e.CourseID

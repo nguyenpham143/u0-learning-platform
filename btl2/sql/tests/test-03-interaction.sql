@@ -191,4 +191,32 @@ EXEC test.ExpectOk
 EXEC test.ExpectOk
     @Case = N'R25 passes: the title and status of question 9001 change',
     @Sql = N'UPDATE dbo.COURSE_QUESTION SET Title = N''Question about lesson 1, edited'', Status = ''Hidden'' WHERE QuestionID = 9001;';
+-- R13 and R14 when a reply moves to another question (added 2 Dec 2026 after the project review).
+-- Moving a reply counts as writing it under the new question, so its author must be eligible in
+-- that course, and a top answer that moves must be marked by an instructor of that course. In the
+-- R14 cases owner 7 first joins course 9001 as a visible co-teacher, so R13 passes and only R14 is
+-- left to decide.
+EXEC test.ExpectError
+    @Case = N'R13 blocked: reply 1 of question 9001 by learner 12 (course 9001 only) is moved to question 9002 of course 9002',
+    @Sql = N'UPDATE dbo.QUESTION_REPLY SET QuestionID = 9002, ReplyNo = 3 WHERE QuestionID = 9001 AND ReplyNo = 1;',
+    @ErrorNumber = 50013, @MessageContains = N'R13: User 12 cannot write reply 3 of question 9002';
+EXEC test.ExpectOk
+    @Case = N'R13 passes: reply 1 of question 9003 by learner 11 moves to question 9002 of the same course',
+    @Sql = N'UPDATE dbo.QUESTION_REPLY SET QuestionID = 9002, ReplyNo = 3 WHERE QuestionID = 9003 AND ReplyNo = 1;';
+EXEC test.ExpectError
+    @Case = N'R14 blocked: learner 10 moves the top answer of question 9002 to question 9001, whose course learner 10 does not teach',
+    @Sql = N'INSERT INTO dbo.TEACHES (InstructorID, CourseID, AssignedAt, IsOwner, IsVisible) VALUES (7, 9001, ''2026-10-01 08:30:00'', 0, 1);
+EXEC sys.sp_set_session_context @key = N''UserID'', @value = 10;
+UPDATE dbo.QUESTION_REPLY SET QuestionID = 9001, ReplyNo = 3 WHERE QuestionID = 9002 AND ReplyNo = 2;',
+    @ErrorNumber = 50014, @MessageContains = N'R14: Only an instructor of course 9001 may mark reply 3 of question 9001';
+EXEC test.ExpectOk
+    @Case = N'R14 passes: owner 6 of course 9001 moves the top answer of question 9002 to question 9001',
+    @Sql = N'INSERT INTO dbo.TEACHES (InstructorID, CourseID, AssignedAt, IsOwner, IsVisible) VALUES (7, 9001, ''2026-10-01 08:30:00'', 0, 1);
+EXEC sys.sp_set_session_context @key = N''UserID'', @value = 6;
+UPDATE dbo.QUESTION_REPLY SET QuestionID = 9001, ReplyNo = 3 WHERE QuestionID = 9002 AND ReplyNo = 2;';
+EXEC test.ExpectOk
+    @Case = N'R14 passes: with nobody signed in, reply 1 of question 9003, not a top answer, moves to question 9002',
+    @Sql = N'EXEC sys.sp_set_session_context @key = N''UserID'', @value = NULL;
+UPDATE dbo.QUESTION_REPLY SET QuestionID = 9002, ReplyNo = 3 WHERE QuestionID = 9003 AND ReplyNo = 1;';
+EXEC sys.sp_set_session_context @key = N'UserID', @value = NULL;
 GO

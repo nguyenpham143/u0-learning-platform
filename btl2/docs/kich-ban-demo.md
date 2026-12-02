@@ -51,15 +51,15 @@ Trình bày 3.1 trước như một màn hình riêng: mở hộp thoại New co
 | 3.1 Kiểm tra đầu vào | Acting as 6, bấm New course, gõ tiêu đề `abc`, bấm lưu | Ô Title báo lỗi ngay, không có yêu cầu nào gửi đi | B26-2 |
 | 3.1 Thêm | Sửa tiêu đề thành `Thiết kế cơ sở dữ liệu với SQL Server`, chọn danh mục Databases, lưu | Thông báo `Course 9 was created as a Draft.`, khóa 9 đứng đầu danh sách với Status Draft | B26-1 |
 | 3.1 Sửa | Bấm Edit ở khóa 9, đổi Subtitle, lưu | Dòng khóa 9 hiện Subtitle mới ngay | B26-5 (ảnh chụp khi sửa khóa 7) |
-| 3.1 Xóa bị chặn | Bấm Delete ở khóa 1, xác nhận | Hiện `Course 1 has 6 enrollments. A course with learners cannot be deleted.` kèm `Code: 51032` | B26-4, B27-3 |
-| 3.1 Xóa được | Bấm Delete ở khóa 9 vừa tạo, xác nhận | `Course 9 was deleted.`, khóa 9 biến mất | Không có |
+| 3.1 Xóa bị chặn | Bấm Edit ở khóa 1 để mở hộp thoại 3.1, bấm Delete trong hộp thoại, xác nhận (nút Delete trên dòng của danh sách 3.2 gọi cùng thủ tục) | Hiện `Course 1 has 6 enrollments. A course with learners cannot be deleted.` kèm `Code: 51032` | B26-4, B27-3 |
+| 3.1 Xóa được | Bấm Edit ở khóa 9 vừa tạo, bấm Delete trong hộp thoại, xác nhận | `Course 9 was deleted.`, khóa 9 biến mất | Không có |
 | 3.2 Danh sách và sắp xếp | Bấm tiêu đề cột Course | Bảng sắp theo Title; lệnh sắp chạy trong thủ tục, không sắp ở trình duyệt | B27-1 |
 | 3.2 Lọc | Gõ `SQL` vào ô tìm kiếm rồi xóa; chọn Level Beginner rồi bấm nút xóa của ô | Mỗi lần lọc gọi lại `usp_Course_Search`: `SQL` ra khóa 1, Beginner ra 3 khóa, xóa ô thì về đủ 8 khóa | Không có |
 | 3.2 Đổi Status ngay trên dòng | Acting as 7 (chủ khóa 5), ô Change của khóa 5 chọn Live | Khóa 5 sang Live, Description giữ nguyên | B27-2 |
 | 3.2 Lỗi cụ thể | Acting as 9 (đồng dạy khóa 2), ô Change của khóa 2 chọn Unpublished | `Only the owner of course 2 can change its status.` kèm `Code: 51013`, Status vẫn Live | Không có |
 | 3.2 Không có kết quả | Gõ `%` vào ô tìm kiếm | `No course matches these filters.` | B27-6 |
 | 3.3 Thủ tục thống kê | Trang Statistics, Min enrollments 3 | Ba khóa 3 (4.8), 1 (4.5), 2 (3.5) | B28-1 |
-| 3.3 Lọc ngày | Khoảng 2026-10-03 đến 2026-10-20 | Ghi danh lúc 18:00 ngày 20/10 vẫn được đếm; khóa 2 và 3 hiện `No ratings` | B28-2 |
+| 3.3 Lọc ngày | Khoảng 2026-10-02 đến 2026-10-20 (khớp ảnh B28-2 và Figure 5.10) | Ghi danh lúc 18:00 ngày 20/10 vẫn được đếm; khóa 2 và 3 hiện `No ratings` | B28-2 |
 | 3.3 Chặn đầu vào | Ngày bắt đầu sau ngày kết thúc | Trang báo lỗi, không gọi thủ tục | B28-3 |
 | 3.3 Hàm 1 và hàm 2, đạt | Đặt As of là 2026-10-30 trước, chọn học viên 10 và ghi danh 1 | Chuỗi 4 ngày, kết quả Eligible màu xanh | B28-4 |
 | 3.3 Hàm 2, chưa đạt | Chọn học viên 11 (Trương Mỹ Linh) và ghi danh 2 | `Not eligible` màu vàng, liệt kê module 2 và module 3 còn thiếu | B28-5 |

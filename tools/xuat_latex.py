@@ -278,6 +278,8 @@ def inline2(s, in_table=False):
     s = esc(s).replace(r"\_", r"\_\allowbreak{}")
     for i, code in enumerate(spans):
         t = re.sub(r"[\\&%$#_{}~^<>|]", lambda m: CODE_ESC[m.group(0)], code)
+        # Dấu nháy đơn trong mã giữ thẳng (U+0027) như trong SQL; \texttt mặc định in thành dấu cong.
+        t = t.replace("'", r"\textquotesingle{}")
         if in_table:
             t = t.replace(".", r".\allowbreak{}")
         s = s.replace(f"\x00{i}\x00", r"\texttt{" + t + "}")
@@ -343,6 +345,11 @@ def convert_bt2(lines, part, used):
         m = CAP_RE.match(line)
         if m:
             number(m.group(1), m.group(2))
+            if m.group(1) == "Listing":
+                # Ngắt trang có điều kiện bằng lệnh TeX gốc (không cần gói needspace): còn chưa tới
+                # khoảng sáu dòng ở cuối trang thì chú thích và mã sang trang sau, tránh chú thích
+                # treo cuối trang với một dòng mã.
+                out += [r"\par\vskip 0pt plus 6\baselineskip\penalty-200\vskip 0pt plus -6\baselineskip"]
             out += [r"\par\medskip\noindent\textbf{%s %s:} %s\par\nobreak\smallskip" % (
                 m.group(1), m.group(2), inline2(m.group(3))), ""]
             i += 1

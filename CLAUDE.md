@@ -39,7 +39,7 @@ python3 tools/kiem_tra_nhat_quan.py tu-dien && python3 tools/ve_eerd.py && pytho
 
 ## Kiến trúc: một nguồn, nhiều cách trình bày
 
-`design/data-dictionary.md` (hiện v1.7) là nguồn duy nhất cho tên thực thể, thuộc tính, quan hệ, tỉ số, ràng buộc tham gia và tập giá trị. EERD, văn xuôi 1.2.2, lược đồ SQL và văn bản Part 3 chỉ là bốn cách trình bày của cùng nội dung đó, và các script đối chiếu chúng với nhau. Muốn đổi bất cứ thứ gì thì sửa từ điển trước, tăng phiên bản, ghi Changelog cuối file, rồi chạy lại chuỗi lệnh ở trên.
+`design/data-dictionary.md` (hiện v1.9) là nguồn duy nhất cho tên thực thể, thuộc tính, quan hệ, tỉ số, ràng buộc tham gia và tập giá trị. EERD, văn xuôi 1.2.2, lược đồ SQL và văn bản Part 3 chỉ là bốn cách trình bày của cùng nội dung đó, và các script đối chiếu chúng với nhau. Muốn đổi bất cứ thứ gì thì sửa từ điển trước, tăng phiên bản, ghi Changelog cuối file, rồi chạy lại chuỗi lệnh ở trên.
 
 Script đọc từ điển bằng cách quét bảng markdown theo dòng tiêu đề cột (`load_dict` trong `kiem_tra_nhat_quan.py`, `ve_eerd.py` cũng nhập hàm này). Bảng thực thể nhận ra nhờ header `# | Entity`, bảng quan hệ nhờ `# | Relationship`, bảng thuộc tính nhờ cột đầu `Attribute` có cột `Kind`, bảng tập giá trị nhờ cột `Values`, bảng chuyên biệt hóa nhờ cột đầu `Superclass`. Thực thể chủ của một bảng thuộc tính là chữ đầu tiên của tiêu đề gần nhất phía trên (ví dụ `#### COURSE`). Đổi tên cột, đổi tiêu đề hay chèn chữ trước tên thực thể trong tiêu đề sẽ làm script hiểu sai mà không báo rõ. Chế độ `tu-dien` còn so từ điển với các bảng trong `design/thiet-ke-U0.md` và với các con số viết cứng trong hằng `EXPECTED`.
 

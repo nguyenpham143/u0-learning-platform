@@ -88,8 +88,9 @@ EXEC test.ExpectError
     @ErrorNumber = 50006,
     @MessageContains = N'R06: Course 9002 ''Short course'' does not meet the publication requirements: 3 lessons (minimum 5), 10 video minutes (minimum 15), 2 learning outcomes (minimum 4).';
 EXEC test.ExpectError
-    @Case = N'R06 blocked: a new course is inserted directly as In Review with no content',
-    @Sql = N'INSERT INTO dbo.COURSE (Title, Language, Status, CreatedAt, CategoryID) VALUES (N''Empty course'', N''English'', ''In Review'', ''2026-10-05 08:00:00'', 9002);',
+    @Case = N'R06 blocked: a new course is inserted directly as In Review with no content (R03 trigger on COURSE disabled in this case only)',
+    @Sql = N'DISABLE TRIGGER dbo.trg_COURSE_R03_OwnerBeforeSubmit ON dbo.COURSE;
+INSERT INTO dbo.COURSE (Title, Language, Status, CreatedAt, CategoryID) VALUES (N''Empty course'', N''English'', ''In Review'', ''2026-10-05 08:00:00'', 9002);',
     @ErrorNumber = 50006, @MessageContains = N'0 lessons (minimum 5), 0 video minutes (minimum 15), 0 learning outcomes (minimum 4)';
 EXEC test.ExpectError
     @Case = N'R06 blocked: one UPDATE sends courses 9001 and 9002 to In Review, only 9002 is short',

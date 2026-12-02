@@ -15,6 +15,7 @@ Works on macOS and Windows: paths use pathlib and sqlcmd is called directly.
 
 import argparse
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -72,6 +73,10 @@ def load_env():
         value = value.strip()
         if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
             value = value[1:-1]
+        elif "#" in value:
+            # The Express server reads the same file with dotenv, which ends an unquoted value at #.
+            die(f"{key} in btl2/.env contains # without quotes, and the web server would read only the part "
+                "before it. Put the value in single quotes, for example KEY='abc#123'.")
         values[key] = value
     missing = [k for k in ("BTL2_DB_SERVER", "BTL2_DB_USER", "BTL2_DB_PASSWORD") if not values.get(k)]
     if missing:
@@ -81,18 +86,37 @@ def load_env():
     return values
 
 
+def is_go_sqlcmd(exe):
+    """True for go-sqlcmd, which answers --version with a line such as "Version: 1.10.0". The older ODBC
+    sqlcmd.exe that SQL Server setup puts on PATH rejects --version with a non zero exit code. Any
+    "Version:" line counts, so a later go-sqlcmd is never mistaken for the ODBC one."""
+    try:
+        proc = subprocess.run([exe, "--version"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=30)
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return proc.returncode == 0 and re.search(rb"Version:\s*v?\d", proc.stdout) is not None
+
+
 class Sqlcmd:
     def __init__(self, settings):
         self.exe = shutil.which("sqlcmd")
         if not self.exe:
             die("sqlcmd not found on PATH. Install go-sqlcmd as in spec section 3.")
+        # The SQL files are UTF-8 without a byte order mark. go-sqlcmd reads them as UTF-8. The ODBC
+        # sqlcmd reads them in the Windows code page unless told otherwise, which would garble the
+        # Vietnamese names of the sample data, so it gets -f 65001 (UTF-8 in and out).
+        self.flags = list(SQLCMD_FLAGS)
+        if not is_go_sqlcmd(self.exe):
+            self.flags += ["-f", "65001"]
+            print(f"NOTE: {self.exe} is the ODBC sqlcmd, not go-sqlcmd; running it with -f 65001 (UTF-8).",
+                  file=sys.stderr)
         self.server = settings["BTL2_DB_SERVER"]
         self.user = settings["BTL2_DB_USER"]
         self.env = dict(os.environ, SQLCMDPASSWORD=settings["BTL2_DB_PASSWORD"])
 
     def run(self, file=None, query=None, database=DB_NAME, extra=()):
         """Run one file or one query. Returns (exit code, combined output)."""
-        cmd = [self.exe, "-S", self.server, "-U", self.user, "-d", database, *SQLCMD_FLAGS, *extra]
+        cmd = [self.exe, "-S", self.server, "-U", self.user, "-d", database, *self.flags, *extra]
         cmd += ["-i", str(file)] if file is not None else ["-Q", query]
         try:
             proc = subprocess.run(cmd, env=self.env, stdout=subprocess.PIPE,
@@ -207,7 +231,7 @@ def mode_demo(sql, name):
 def main():
     for stream in (sys.stdout, sys.stderr):
         try:
-            stream.reconfigure(errors="replace")
+            stream.reconfigure(encoding="utf-8", errors="replace")
         except AttributeError:
             pass
 

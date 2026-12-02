@@ -337,4 +337,16 @@ EXEC test.ExpectOk
 INSERT INTO #s EXEC dbo.usp_Course_Statistics @CategoryID = 5;
 IF (SELECT COUNT(*) FROM #s) <> 1 OR NOT EXISTS (SELECT 1 FROM #s WHERE CourseID = 1 AND Title = N''SQL Server for Beginners'' AND CategoryName = N''Databases'' AND Status = ''Live'')
     THROW 59999, N''The row of course 1 is not as expected.'', 1;';
+-- ORDER BY uses the average as shown (added 2 Dec 2026 after the project review). Course 1 gets
+-- ratings 5.0 5.0 4.5 4.5 (4.75) and course 3 shows its hidden review as 5.0, so 4.5 5.0 5.0
+-- (4.83). Both show 4.8, so the course with more enrollments (course 1, six) comes first.
+EXEC test.ExpectOk
+    @Case = N'2.3 Statistics: two courses that both show 4.8 are ordered by enrollments, not by the unrounded averages 4.75 and 4.83',
+    @Sql = N'UPDATE r SET Rating = 5.0 FROM dbo.COURSE_REVIEW AS r JOIN dbo.ENROLLMENT AS e ON e.EnrollmentID = r.EnrollmentID WHERE e.CourseID = 1 AND r.Rating = 4.0;
+UPDATE r SET Rating = 5.0, Status = ''Visible'' FROM dbo.COURSE_REVIEW AS r JOIN dbo.ENROLLMENT AS e ON e.EnrollmentID = r.EnrollmentID WHERE e.CourseID = 3 AND r.Status = ''Hidden'';
+CREATE TABLE #s (Pos INT IDENTITY(1,1), CourseID INT, Title NVARCHAR(120), CategoryName NVARCHAR(100), Status VARCHAR(20),
+    EnrollmentCount INT, CompletedCount INT, CompletionRate DECIMAL(5,1), ReviewCount INT, AverageRating DECIMAL(2,1));
+INSERT INTO #s EXEC dbo.usp_Course_Statistics ;
+DECLARE @got NVARCHAR(1000) = COALESCE((SELECT STRING_AGG(CONCAT(CourseID, N'':'', EnrollmentCount, N''/'', CompletedCount, N''/'', CompletionRate, N''/'', ReviewCount, N''/'', COALESCE(CAST(AverageRating AS NVARCHAR(5)), N''NULL'')), N'' '') WITHIN GROUP (ORDER BY Pos) FROM #s), N'''');
+IF @got <> N''1:6/1/16.7/4/4.8 3:3/0/0.0/3/4.8 2:5/2/40.0/3/3.5 4:1/0/0.0/1/3.0 5:2/1/50.0/1/2.5'' THROW 59999, @got, 1;';
 GO

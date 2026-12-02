@@ -61,6 +61,15 @@ export function toHttpError(err) {
   if (err?.type === 'entity.parse.failed') {
     return { status: 400, body: { code: 'BAD_REQUEST', message: 'The request body is not valid JSON.' } };
   }
+  // A body over the default limit of express.json().
+  if (err?.type === 'entity.too.large') {
+    return { status: 413, body: { code: 'PAYLOAD_TOO_LARGE', message: 'The request body is larger than the server accepts (100 kB).' } };
+  }
+  // Any other 4xx that Express raises before a route runs, for example a path parameter with a
+  // broken percent escape, which the router tags with status 400.
+  if (Number.isInteger(err?.status) && err.status >= 400 && err.status < 500) {
+    return { status: err.status, body: { code: 'BAD_REQUEST', message: 'The address of the request is not valid.' } };
+  }
   if (isConnectionError(err)) {
     return {
       status: 503,

@@ -49,3 +49,21 @@ test('constraint names are read from all three message shapes', () => {
   assert.equal(constraintName("Violation of UNIQUE KEY constraint 'UQ_MODULE_Order'."), 'UQ_MODULE_Order');
   assert.equal(constraintName("Cannot insert duplicate key row in object 'dbo.TEACHES' with unique index 'UX_TEACHES_R03_OneOwner'."), 'UX_TEACHES_R03_OneOwner');
 });
+
+// Added 2 Dec 2026 after the project review: errors that Express or body-parser raise before a
+// route runs carry their own 4xx status, which must reach the client instead of a 500.
+test('a request body over the JSON limit becomes 413, not 500', () => {
+  const err = Object.assign(new Error('request entity too large'), {
+    type: 'entity.too.large', status: 413, statusCode: 413, expose: true,
+  });
+  const { status, body } = toHttpError(err);
+  assert.equal(status, 413);
+  assert.deepEqual(body, { code: 'PAYLOAD_TOO_LARGE', message: 'The request body is larger than the server accepts (100 kB).' });
+});
+
+test('a path that cannot be decoded (URIError tagged 400 by the router) becomes 400, not 500', () => {
+  const err = Object.assign(new URIError("Failed to decode param '%E0'"), { status: 400, statusCode: 400 });
+  const { status, body } = toHttpError(err);
+  assert.equal(status, 400);
+  assert.deepEqual(body, { code: 'BAD_REQUEST', message: 'The address of the request is not valid.' });
+});

@@ -9,16 +9,17 @@ GO
 --
 -- | Rule | Table              | Statement that can break it                                  | Trigger                                  |
 -- | R03  | TEACHES            | UPDATE, DELETE while the course still exists                  | trg_TEACHES_R03_OwnerRequired            |
--- | R03  | COURSE             | UPDATE of Status to anything but Draft                        | trg_COURSE_R03_OwnerBeforeSubmit         |
+-- | R03  | COURSE             | INSERT or UPDATE of Status with anything but Draft            | trg_COURSE_R03_OwnerBeforeSubmit         |
 -- | R04  | TAGGED_WITH        | INSERT, UPDATE, DELETE                                        | trg_TAGGED_WITH_R04_PrimaryRequired      |
 -- | R05  | TAGGED_WITH        | INSERT, UPDATE, DELETE on a course with PublishedAt set       | trg_TAGGED_WITH_R05_LockedAfterLive      |
 -- | R20  | COURSE             | INSERT or UPDATE that makes Status Live                       | trg_COURSE_R20_LiveNeedsApproval         |
 -- | R20  | PUBLICATION_REVIEW | INSERT, UPDATE, DELETE on a course that is Live               | trg_PUBLICATION_REVIEW_R20_KeepApproval  |
 --
 -- Not checked because they cannot break the rule: INSERT on TEACHES (one more teacher never removes
--- the owner; a second owner is stopped by the unique index), INSERT of a COURSE (usp_Course_Insert
--- adds the course in Draft and its owner in the same transaction, and a course leaves Draft only
--- through an UPDATE), UPDATE of other COURSE columns (owner, topics and reviews stay the same).
+-- the owner; a second owner is stopped by the unique index), UPDATE of other COURSE columns (owner,
+-- topics and reviews stay the same). A course is inserted before any TEACHES row can refer to it,
+-- so it has no owner at that moment: an INSERT is allowed only in Draft, which is what
+-- usp_Course_Insert does before it adds the owner in the same transaction (data dictionary v1.9).
 -- Deleting a Draft course cascades to TEACHES and TAGGED_WITH (decision D9); the R03, R04 and R05
 -- triggers then find no COURSE row and let the cascade through, so usp_Course_Delete works.
 -- To change the owner or the primary topic, set the new one and clear the old one in a single
@@ -48,9 +49,10 @@ END;
 GO
 
 -- R03, COURSE side: a course without an owner stays in Draft, so every course that is sent for
--- review, published or unpublished has exactly one owner.
+-- review, published or unpublished has exactly one owner. An INSERT counts too, because a new
+-- course has no owner yet and must therefore start in Draft.
 CREATE OR ALTER TRIGGER dbo.trg_COURSE_R03_OwnerBeforeSubmit
-ON dbo.COURSE AFTER UPDATE AS
+ON dbo.COURSE AFTER INSERT, UPDATE AS
 BEGIN
     SET NOCOUNT ON;
     IF NOT UPDATE(Status) RETURN;
@@ -62,8 +64,11 @@ BEGIN
     ORDER BY i.CourseID;
     IF @CourseID IS NOT NULL
     BEGIN
-        DECLARE @Msg NVARCHAR(2048) = CONCAT(N'R03: Course ', @CourseID, N' has no owner in TEACHES, so it cannot move from Draft to ',
-            @Status, N'. Add the owner first.');
+        DECLARE @Msg NVARCHAR(2048) = CASE WHEN EXISTS (SELECT 1 FROM deleted)
+            THEN CONCAT(N'R03: Course ', @CourseID, N' has no owner in TEACHES, so it cannot move from Draft to ',
+                        @Status, N'. Add the owner first.')
+            ELSE CONCAT(N'R03: Course ', @CourseID, N' has no owner in TEACHES, so it cannot be inserted as ',
+                        @Status, N'. Insert it as Draft, add the owner, then change its status.') END;
         THROW 50003, @Msg, 1;
     END
 END;

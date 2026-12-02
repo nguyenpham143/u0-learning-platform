@@ -249,13 +249,15 @@ EXEC test.ExpectError
 UPDATE dbo.COURSE SET Status = ''Live'', PublishedAt = ''2026-10-06 10:00:00'' WHERE CourseID IN (9002, 9004);',
     @ErrorNumber = 50020, @MessageContains = N'R20: Course 9002';
 EXEC test.ExpectError
-    @Case = N'R20 blocked: a new course is inserted directly as Live, with no review (R06 trigger on COURSE disabled in this case only)',
+    @Case = N'R20 blocked: a new course is inserted directly as Live, with no review (R06 and R03 triggers on COURSE disabled in this case only)',
     @Sql = N'DISABLE TRIGGER dbo.trg_COURSE_R06_PublicationRequirements ON dbo.COURSE;
+DISABLE TRIGGER dbo.trg_COURSE_R03_OwnerBeforeSubmit ON dbo.COURSE;
 INSERT INTO dbo.COURSE (Title, Language, Status, CreatedAt, PublishedAt, CategoryID) VALUES (N''Instant course'', N''English'', ''Live'', ''2026-10-05 08:00:00'', ''2026-10-05 09:00:00'', 9002);',
     @ErrorNumber = 50020, @MessageContains = N'R20: Course ';
 EXEC test.ExpectError
-    @Case = N'R06 blocked: a new course inserted as In Review with no content, so the R06 trigger on COURSE is enabled again',
-    @Sql = N'INSERT INTO dbo.COURSE (Title, Language, Status, CreatedAt, CategoryID) VALUES (N''Empty course'', N''English'', ''In Review'', ''2026-10-05 08:00:00'', 9002);',
+    @Case = N'R06 blocked: a new course inserted as In Review with no content, so the R06 trigger on COURSE is enabled again (R03 trigger disabled in this case only)',
+    @Sql = N'DISABLE TRIGGER dbo.trg_COURSE_R03_OwnerBeforeSubmit ON dbo.COURSE;
+INSERT INTO dbo.COURSE (Title, Language, Status, CreatedAt, CategoryID) VALUES (N''Empty course'', N''English'', ''In Review'', ''2026-10-05 08:00:00'', 9002);',
     @ErrorNumber = 50006, @MessageContains = N'R06: ';
 EXEC test.ExpectOk
     @Case = N'R20 passes: the review of course 9002 is approved by administrator 1, then the course goes Live',
@@ -304,4 +306,26 @@ EXEC test.ExpectOk
     @Case = N'R20 passes: course 9004 is unpublished, then sent for review again',
     @Sql = N'UPDATE dbo.COURSE SET Status = ''Unpublished'' WHERE CourseID = 9004;
 INSERT INTO dbo.PUBLICATION_REVIEW (SubmittedAt, CourseID) VALUES (''2026-10-10 09:00:00'', 9004);';
+-- R03 on COURSE, INSERT side (added 2 Dec 2026 after the project review). TEACHES refers to
+-- COURSE, so a course has no owner at the moment it is inserted, and a course inserted with any
+-- Status but Draft skips the Draft step that trg_COURSE_R03_OwnerBeforeSubmit guards. Needs Fixes
+-- and Unpublished are used because no other trigger looks at them (R06 checks In Review and Live,
+-- R20 checks Live).
+EXEC test.ExpectError
+    @Case = N'R03 blocked: a new course is inserted directly as Needs Fixes, with no owner',
+    @Sql = N'INSERT INTO dbo.COURSE (Title, Language, Status, CreatedAt, CategoryID) VALUES (N''Course without owner'', N''English'', ''Needs Fixes'', ''2026-10-05 08:00:00'', 9002);',
+    @ErrorNumber = 50003, @MessageContains = N'has no owner in TEACHES, so it cannot be inserted as Needs Fixes';
+EXEC test.ExpectError
+    @Case = N'R03 blocked: a new course is inserted directly as Unpublished with its PublishedAt, with no owner',
+    @Sql = N'INSERT INTO dbo.COURSE (Title, Language, Status, CreatedAt, PublishedAt, CategoryID) VALUES (N''Course without owner'', N''English'', ''Unpublished'', ''2026-10-05 08:00:00'', ''2026-10-06 08:00:00'', 9002);',
+    @ErrorNumber = 50003, @MessageContains = N'has no owner in TEACHES, so it cannot be inserted as Unpublished';
+EXEC test.ExpectError
+    @Case = N'R03 blocked: one INSERT adds a Draft course and a Needs Fixes course, only the second breaks the rule',
+    @Sql = N'INSERT INTO dbo.COURSE (Title, Language, Status, CreatedAt, CategoryID) VALUES
+    (N''Draft course'', N''English'', ''Draft'', ''2026-10-05 08:00:00'', 9002),
+    (N''Course without owner'', N''English'', ''Needs Fixes'', ''2026-10-05 09:00:00'', 9002);',
+    @ErrorNumber = 50003, @MessageContains = N'cannot be inserted as Needs Fixes';
+EXEC test.ExpectOk
+    @Case = N'R03 passes: a new course is inserted as Draft without an owner, as usp_Course_Insert does before it adds the owner',
+    @Sql = N'INSERT INTO dbo.COURSE (Title, Language, Status, CreatedAt, CategoryID) VALUES (N''Draft course'', N''English'', ''Draft'', ''2026-10-05 08:00:00'', 9002);';
 GO
