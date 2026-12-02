@@ -39,7 +39,7 @@ Copy `btl2/.env.example` to `btl2/.env` and fill in the sa password. The other t
 | --- | --- | --- |
 | Build the database with its sample data | `python3 tools/chay_btl2.py dung` | `dung: 20 files ran without error.` |
 | Count the rows of every table | `python3 tools/chay_btl2.py dem` | `dem: 25 of 25 tables, 0 under 5 rows.` |
-| Run every test file | `python3 tools/chay_btl2.py test` | `test: 12 files, 512 PASS, 0 FAIL, 0 with SQL errors.` |
+| Run every test file | `python3 tools/chay_btl2.py test` | `test: 12 files, 521 PASS, 0 FAIL, 0 with SQL errors.` |
 | Run one demonstration | `python3 tools/chay_btl2.py demo demo-2-1.sql` | The output of each step |
 
 `dung` drops and creates the database `U0Learning`, so every run starts from the same sample data. `test` rebuilds the database before each test file and leaves the data of the last file behind. Run `dung` again after `test`.
@@ -63,7 +63,7 @@ The selector "Acting as" at the top of the page chooses the instructor who perfo
 
 | Item | Database objects | File | Demonstration |
 | --- | --- | --- | --- |
-| 1.1 Tables and constraints | 25 tables, 40 CHECK constraints, 4 filtered unique indexes and 31 triggers for the semantic constraints | `01-tables.sql`, the five files `03-triggers-*.sql` and `04-trigger-2-2-1.sql` (constraint 6) | `demo-constraints.sql`, `demo-2-2-1.sql` |
+| 1.1 Tables and constraints | 25 tables, 40 CHECK constraints, 4 filtered unique indexes and 33 triggers for the semantic constraints | `01-tables.sql`, the five files `03-triggers-*.sql` and `04-trigger-2-2-1.sql` (constraint 6) | `demo-constraints.sql`, `demo-2-2-1.sql` |
 | 1.2 Sample data | At least 5 rows in every table, 496 rows in total | The six files `09-data-*.sql` | `python3 tools/chay_btl2.py dem` |
 | 2.1 Insert, update and delete | `usp_Course_Insert`, `usp_Course_Update`, `usp_Course_Delete` and the shared helper `usp_Course_CheckFields` | `06-proc-2-1.sql` | `demo-2-1.sql` |
 | 2.2.1 Trigger for a business constraint | `vw_CoursePublicationCheck` and four triggers for constraint 6 | `02-view-2-2-1.sql`, `04-trigger-2-2-1.sql` | `demo-2-2-1.sql` |

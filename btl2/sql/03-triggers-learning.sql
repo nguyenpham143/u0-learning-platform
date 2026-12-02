@@ -20,6 +20,7 @@ GO
 -- trigger. The parent side is closed by the three keep triggers: a lesson, a quiz or an enrollment
 -- never changes course, so a child that was right when written stays right (error 50099). Moving
 -- a lesson or a quiz between modules of the same course is still allowed.
+-- The fourth keep trigger, for COURSE_QUESTION, sits in 03-triggers-interaction.sql (data dictionary v1.10).
 -- Not checked because they cannot break the rule: INSERT on LESSON_PROGRESS for R11 (it only adds
 -- progress), DELETE on COURSE_REVIEW, DELETE on QUIZ_ATTEMPT, INSERT or DELETE on LESSON, QUIZ and
 -- ENROLLMENT (a new parent has no child yet, and a parent with children cannot be deleted because

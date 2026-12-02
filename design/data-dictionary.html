@@ -63,13 +63,13 @@ table td:first-child { font-variant-numeric: tabular-nums; }
 <header>
   <div class="eyebrow">BTL1 Hệ cơ sở dữ liệu · Nhóm 5 · Online Learning Platform</div>
   <h1>Từ điển dữ liệu U0 (Data Dictionary)</h1>
-  <div class="pill">v1.9, ngày 2/12/2026 (v1.0 frozen ngày 5/10/2026)</div>
+  <div class="pill">v1.10, ngày 2/12/2026 (v1.0 frozen ngày 5/10/2026)</div>
   <nav aria-label="Mục lục"><a href="#cac-diem-da-chot-o-g0">Các điểm đã chốt ở G0</a><a href="#1-quy-uoc-dat-ten">1. Quy ước đặt tên</a><a href="#2-thuc-the">2. Thực thể</a><a href="#3-thuoc-tinh">3. Thuộc tính</a><a href="#4-tap-gia-tri">4. Tập giá trị</a><a href="#5-quan-he">5. Quan hệ</a><a href="#6-thuoc-tinh-dan-xuat">6. Thuộc tính dẫn xuất</a><a href="#7-thanh-phan-bat-buoc-cua-eerd">7. Thành phần bắt buộc của EERD</a><a href="#8-ung-vien-rang-buoc-phat-sinh-khi-lap-tu-dien">8. Ứng viên ràng buộc phát sinh khi lập từ điển</a><a href="#9-rang-buoc-ngu-nghia-cua-muc-1-3">9. Ràng buộc ngữ nghĩa của mục 1.3</a><a href="#changelog">Changelog</a></nav>
   <div class="legend">Loại thuộc tính:
     <span class="kind k-key">key</span><span class="kind k-pkey">partial key</span><span class="kind k-mv">multivalued</span><span class="kind k-der">derived</span><span class="kind k-comp">composite</span><span class="kind k-simple">simple</span>
   </div>
 </header>
-<p><strong>Phiên bản v1.9, ngày 2/12/2026 (v1.0 frozen ngày 5/10/2026).</strong> Lập ngày 4/10/2026 từ thiết kế U0 mà nhóm đã duyệt; nhóm duyệt ở cổng G0 ngày 5/10/2026 và chấp nhận cả chín điểm trong bảng dưới. Bản v1.1 chỉ thêm mục 9 (ràng buộc ngữ nghĩa của 1.3 và cách cài ở BTL2), không đổi tên, thuộc tính hay quan hệ nào. Bản v1.2 bỏ luật đủ 18 tuổi và ghi rằng mục 9 chờ đồng bộ với bản 1.3 của nhóm phụ trách. Bản v1.3 chỉ sửa ghi chú của mục 9 theo các ràng buộc 8, 17, 18, 19 đã sửa trong báo cáo. Bản v1.4 phục vụ BTL2: Score và Passed của QUIZ_ATTEMPT lưu thành cột do trigger tính, và mục 9 thay bằng 25 ràng buộc R01 đến R25 của bản 1.3 đã nộp.</p>
+<p><strong>Phiên bản v1.10, ngày 2/12/2026 (v1.0 frozen ngày 5/10/2026).</strong> Lập ngày 4/10/2026 từ thiết kế U0 mà nhóm đã duyệt; nhóm duyệt ở cổng G0 ngày 5/10/2026 và chấp nhận cả chín điểm trong bảng dưới. Bản v1.1 chỉ thêm mục 9 (ràng buộc ngữ nghĩa của 1.3 và cách cài ở BTL2), không đổi tên, thuộc tính hay quan hệ nào. Bản v1.2 bỏ luật đủ 18 tuổi và ghi rằng mục 9 chờ đồng bộ với bản 1.3 của nhóm phụ trách. Bản v1.3 chỉ sửa ghi chú của mục 9 theo các ràng buộc 8, 17, 18, 19 đã sửa trong báo cáo. Bản v1.4 phục vụ BTL2: Score và Passed của QUIZ_ATTEMPT lưu thành cột do trigger tính, và mục 9 thay bằng 25 ràng buộc R01 đến R25 của bản 1.3 đã nộp.</p>
 <p>Từ G0, file này là nguồn duy nhất cho tên gọi, thuộc tính, quan hệ và ràng buộc tham gia. EERD, mục 1.2.2, mục 1.3 và lược đồ quan hệ đều phải khớp với nó. Muốn đổi bất cứ thứ gì thì sửa ở đây trước, tăng số phiên bản và ghi vào Changelog ở cuối file, rồi mới sửa hình và văn bản.</p>
 <p>File này ghi "cái gì". Lý do của từng quyết định thiết kế nằm ở <code>thiet-ke-U0.md</code> và <code>dictionary-1.2-huong-B.md</code>. Cột định nghĩa viết bằng tiếng Anh để chép thẳng vào báo cáo. Kiểm tra bằng lệnh <code>python3 tools/kiem_tra_nhat_quan.py tu-dien</code>, lệnh này đối chiếu file với <code>thiet-ke-U0.md</code>.</p>
 <h2 id="cac-diem-da-chot-o-g0">Các điểm đã chốt ở G0</h2>
@@ -2241,7 +2241,7 @@ table td:first-child { font-variant-numeric: tabular-nums; }
 <td>C21</td>
 <td>Không đổi topic sau khi khóa đã Live</td>
 <td>COURSE, TOPIC</td>
-<td>Trigger trg_TAGGED_WITH_R05_LockedAfterLive chặn INSERT, UPDATE, DELETE trên TAGGED_WITH của khóa có PublishedAt khác NULL (đã từng Live). CHECK CK_COURSE_LivePublishedAt buộc PublishedAt có giá trị khi và chỉ khi Status là Live hoặc Unpublished, để dấu "đã từng Live" không thể thiếu (v1.8)</td>
+<td>Trigger trg_TAGGED_WITH_R05_LockedAfterLive chặn INSERT, UPDATE, DELETE trên TAGGED_WITH của khóa có PublishedAt khác NULL (đã từng Live). CHECK CK_COURSE_LivePublishedAt buộc PublishedAt có giá trị khi và chỉ khi Status là Live hoặc Unpublished, để dấu "đã từng Live" không thể thiếu (v1.8). Trigger trg_COURSE_R05_KeepPublishedAt chặn UPDATE làm PublishedAt đã có giá trị thành NULL hoặc đổi sang ngày khác, để dấu đó cũng không thể bị xóa (v1.10)</td>
 </tr>
 <tr>
 <td>R06</td>
@@ -2297,14 +2297,14 @@ table td:first-child { font-variant-numeric: tabular-nums; }
 <td>C27</td>
 <td>Lúc viết, người trả lời là học viên của khóa hoặc giảng viên hiển thị</td>
 <td>ENROLLMENT, INSTRUCTOR, LEARNER, QUESTION_REPLY, TEACHES, USER_ACCOUNT, TEACHES.IsVisible</td>
-<td>Trigger trg_QUESTION_REPLY_R13_AuthorEligible (INSERT, UPDATE AuthorID hoặc QuestionID; chuyển câu trả lời sang câu hỏi khác tính như viết lại ở câu hỏi đó). Chỉ kiểm lúc viết: ẩn giảng viên hay gỡ khỏi TEACHES về sau không làm câu trả lời cũ thành sai</td>
+<td>Trigger trg_QUESTION_REPLY_R13_AuthorEligible (INSERT, UPDATE AuthorID hoặc QuestionID; chuyển câu trả lời sang câu hỏi khác tính như viết lại ở câu hỏi đó). Chỉ kiểm lúc viết: ẩn giảng viên hay gỡ khỏi TEACHES về sau không làm câu trả lời cũ thành sai. Câu hỏi không đổi khóa học: trg_COURSE_QUESTION_KeepCourse chặn UPDATE EnrollmentID sang lần ghi danh của khóa khác (lỗi 50099, v1.10), nên câu trả lời không bị kéo sang khóa mà người viết không thuộc về</td>
 </tr>
 <tr>
 <td>R14</td>
 <td>C28</td>
 <td>Mỗi câu hỏi tối đa một top answer; chỉ giảng viên của khóa được chọn</td>
 <td>COURSE_QUESTION, INSTRUCTOR, QUESTION_REPLY, TEACHES, QUESTION_REPLY.IsTopAnswer</td>
-<td>Mục lọc duy nhất UX_QUESTION_REPLY_R14_OneTop trên (QuestionID) với <code>WHERE IsTopAnswer = 1</code> cho vế đầu. Trigger trg_QUESTION_REPLY_R14_MarkedByInstructor cho vế sau: người thao tác lấy từ <code>SESSION_CONTEXT(N'UserID')</code> phải là InstructorID của một dòng TEACHES cùng khóa (quyết định D5 của đặc tả BTL2), khi đặt IsTopAnswer = 1 và khi UPDATE QuestionID chuyển một top answer sang câu hỏi khác</td>
+<td>Mục lọc duy nhất UX_QUESTION_REPLY_R14_OneTop trên (QuestionID) với <code>WHERE IsTopAnswer = 1</code> cho vế đầu. Trigger trg_QUESTION_REPLY_R14_MarkedByInstructor cho vế sau: người thao tác lấy từ <code>SESSION_CONTEXT(N'UserID')</code> phải là InstructorID của một dòng TEACHES cùng khóa (quyết định D5 của đặc tả BTL2), khi đặt IsTopAnswer = 1 và khi UPDATE QuestionID chuyển một top answer sang câu hỏi khác. trg_COURSE_QUESTION_KeepCourse giữ câu hỏi ở khóa của nó, nên top answer không bị kéo sang khóa khác cùng câu hỏi (v1.10)</td>
 </tr>
 <tr>
 <td>R15</td>
@@ -2381,7 +2381,7 @@ table td:first-child { font-variant-numeric: tabular-nums; }
 <td>C26</td>
 <td>Bài mà câu hỏi Q&amp;A nhắc tới cùng khóa với lần ghi danh</td>
 <td>ASKS, CONCERNS, COURSE, COURSE_QUESTION, ENROLLMENT, LESSON</td>
-<td>Trigger trg_COURSE_QUESTION_R25_SameCourse (INSERT, UPDATE LessonID, EnrollmentID). Phía LESSON và ENROLLMENT do trg_LESSON_KeepCourse và trg_ENROLLMENT_KeepCourse giữ (lỗi 50099)</td>
+<td>Trigger trg_COURSE_QUESTION_R25_SameCourse (INSERT, UPDATE LessonID, EnrollmentID). Phía LESSON và ENROLLMENT do trg_LESSON_KeepCourse và trg_ENROLLMENT_KeepCourse giữ (lỗi 50099). Phía COURSE_QUESTION đổi sang lần ghi danh của khóa khác do trg_COURSE_QUESTION_KeepCourse giữ (lỗi 50099, v1.10)</td>
 </tr>
 </tbody>
 </table></div>
@@ -2449,6 +2449,11 @@ table td:first-child { font-variant-numeric: tabular-nums; }
 <td>v1.9</td>
 <td>2/12/2026</td>
 <td>Phục vụ BTL2, theo lượt rà soát dự án ngày 1/12 (<code>btl2/docs/ra-soat-du-an-2026-12-01.md</code>). Cột Enforcement của bốn ràng buộc phủ thêm các câu lệnh trước đây lọt qua trigger: R03, câu INSERT một COURSE với Status khác Draft (khóa chưa thể có chủ vì TEACHES tham chiếu COURSE, nên khóa chỉ được thêm ở Draft); R11, câu UPDATE chuyển dòng LESSON_PROGRESS cuối cùng sang lần ghi danh khác cùng khóa; R13, câu UPDATE QuestionID chuyển câu trả lời sang câu hỏi của khóa khác; R14, cùng câu đó khi câu trả lời là top answer. Không thêm trigger nào, chỉ mở rộng thao tác mà trigger sẵn có kiểm. Không đổi tên, thuộc tính, quan hệ hay ràng buộc tham gia nào nên EERD, 1.2 và lược đồ BTL1 không phải sửa</td>
+</tr>
+<tr>
+<td>v1.10</td>
+<td>2/12/2026</td>
+<td>Phục vụ BTL2, anh duyệt ngày 2/12 sau lượt rà soát dự án. Thêm hai trigger giữ cho hai chỗ v1.9 còn để mở. trg_COURSE_R05_KeepPublishedAt (lỗi 50005): PublishedAt đã có giá trị thì không được thành NULL hay đổi ngày, nên không thể đưa khóa đã Live về Draft rồi sửa topic (cột Enforcement của R05; đặc tả BTL2 mục 8.1.3 vốn đã ghi PublishedAt giữ ngày Live đầu tiên). trg_COURSE_QUESTION_KeepCourse (lỗi 50099, như ba trigger giữ khóa của LESSON, QUIZ, ENROLLMENT): câu hỏi chỉ được đổi sang lần ghi danh cùng khóa, nên các câu trả lời con không bị kéo sang khóa khác (cột Enforcement của R13, R14, R25). Không đổi tên, thuộc tính, quan hệ hay ràng buộc tham gia nào nên EERD, 1.2 và lược đồ BTL1 không phải sửa</td>
 </tr>
 </tbody>
 </table></div>

@@ -244,9 +244,9 @@ INSERT INTO dbo.PUBLICATION_REVIEW (SubmittedAt, Decision, ReviewedAt, CourseID,
 UPDATE dbo.COURSE SET Status = ''Live'', PublishedAt = ''2026-10-08 10:00:00'' WHERE CourseID = 9002;',
     @ErrorNumber = 50020, @MessageContains = N'R20: Course 9002';
 EXEC test.ExpectError
-    @Case = N'R20 blocked: one UPDATE sets courses 9004 (unpublished, approved) and 9002 (no review) Live, only 9002 breaks the rule',
+    @Case = N'R20 blocked: one UPDATE sets courses 9004 (unpublished, approved, keeps its PublishedAt) and 9002 (no review) Live, only 9002 breaks the rule',
     @Sql = N'UPDATE dbo.COURSE SET Status = ''Unpublished'' WHERE CourseID = 9004;
-UPDATE dbo.COURSE SET Status = ''Live'', PublishedAt = ''2026-10-06 10:00:00'' WHERE CourseID IN (9002, 9004);',
+UPDATE dbo.COURSE SET Status = ''Live'', PublishedAt = COALESCE(PublishedAt, ''2026-10-06 10:00:00'') WHERE CourseID IN (9002, 9004);',
     @ErrorNumber = 50020, @MessageContains = N'R20: Course 9002';
 EXEC test.ExpectError
     @Case = N'R20 blocked: a new course is inserted directly as Live, with no review (R06 and R03 triggers on COURSE disabled in this case only)',
@@ -328,4 +328,26 @@ EXEC test.ExpectError
 EXEC test.ExpectOk
     @Case = N'R03 passes: a new course is inserted as Draft without an owner, as usp_Course_Insert does before it adds the owner',
     @Sql = N'INSERT INTO dbo.COURSE (Title, Language, Status, CreatedAt, CategoryID) VALUES (N''Draft course'', N''English'', ''Draft'', ''2026-10-05 08:00:00'', 9002);';
+-- R05 on COURSE (trg_COURSE_R05_KeepPublishedAt, added 2 Dec 2026, data dictionary v1.10): once a
+-- course has a PublishedAt it keeps it. Otherwise Live course 9004 could go back to Draft with
+-- PublishedAt cleared (CK_COURSE_LivePublishedAt accepts that pair) and its topics would be free
+-- again. Going back to Draft breaks no other rule (R03, R06 and R20 only look at other statuses).
+EXEC test.ExpectError
+    @Case = N'R05 blocked: Live course 9004 is set back to Draft with PublishedAt cleared',
+    @Sql = N'UPDATE dbo.COURSE SET Status = ''Draft'', PublishedAt = NULL WHERE CourseID = 9004;',
+    @ErrorNumber = 50005, @MessageContains = N'R05: Course 9004 has been Live since 2026-10-03 10:00, so its PublishedAt cannot be cleared or changed';
+EXEC test.ExpectError
+    @Case = N'R05 blocked: the PublishedAt of Live course 9004 is moved to another day',
+    @Sql = N'UPDATE dbo.COURSE SET PublishedAt = ''2026-10-20 10:00:00'' WHERE CourseID = 9004;',
+    @ErrorNumber = 50005, @MessageContains = N'R05: Course 9004 has been Live since 2026-10-03 10:00';
+EXEC test.ExpectError
+    @Case = N'R05 blocked: one UPDATE sets courses 9003 (Draft) and 9004 (Live) to Draft without PublishedAt, only 9004 breaks the rule',
+    @Sql = N'UPDATE dbo.COURSE SET Status = ''Draft'', PublishedAt = NULL WHERE CourseID IN (9003, 9004);',
+    @ErrorNumber = 50005, @MessageContains = N'R05: Course 9004';
+EXEC test.ExpectOk
+    @Case = N'R05 passes: Live course 9004 is unpublished and keeps its PublishedAt',
+    @Sql = N'UPDATE dbo.COURSE SET Status = ''Unpublished'' WHERE CourseID = 9004;';
+EXEC test.ExpectOk
+    @Case = N'R05 passes: an UPDATE writes the same PublishedAt back into course 9004',
+    @Sql = N'UPDATE dbo.COURSE SET PublishedAt = ''2026-10-03 10:00:00'', Title = N''Test course four, edited'' WHERE CourseID = 9004;';
 GO

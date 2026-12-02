@@ -24,7 +24,7 @@ btl2/                BTL2, đang làm
 ├── app/web/         giao diện React, Vite, Ant Design, cổng 5173
 └── docs/            dac-ta-btl2.md (đặc tả), ke-hoach-btl2.md (kế hoạch, Tiến độ, Nhật ký), hinh/ (ảnh kết quả)
 design/              nguồn chung của hai bài
-├── data-dictionary.md    từ điển dữ liệu, NGUỒN DUY NHẤT cho tên bảng, cột, quan hệ (v1.9)
+├── data-dictionary.md    từ điển dữ liệu, NGUỒN DUY NHẤT cho tên bảng, cột, quan hệ (v1.10)
 ├── data-dictionary.html  bản trang web của từ điển (sinh ra)
 ├── thiet-ke-U0.md        hồ sơ lý do thiết kế U0
 └── rang-buoc-ngu-nghia.md  bảng lọc ứng viên ràng buộc của 1.3

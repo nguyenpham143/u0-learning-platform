@@ -86,7 +86,7 @@ btl2/
 │   ├── 02-view-2-2-2.sql            vw_AttemptQuestionResult (vai C, B22)
 │   ├── 03-triggers-accounts.sql     cụm Tài khoản: ràng buộc 7, 16
 │   ├── 03-triggers-courses.sql      cụm Khóa học: 3, 4, 5, 20
-│   ├── 03-triggers-interaction.sql  cụm Tương tác: 13, 14, 25
+│   ├── 03-triggers-interaction.sql  cụm Tương tác: 13, 14, 25 và trigger giữ khóa của COURSE_QUESTION
 │   ├── 03-triggers-learning.sql     cụm Học tập: 11, 21, 22 và ba trigger giữ khóa
 │   ├── 03-triggers-quizzes.sql      cụm Quiz: 8, 9, 15, 24
 │   ├── 04-trigger-2-2-1.sql         ràng buộc 6 (mục 2.2.1)
@@ -193,7 +193,7 @@ Ràng buộc của mục 1.3 gọi theo số của báo cáo, viết R01 đến 
 | Số lỗi | Dùng cho | Thông báo bắt đầu bằng |
 | --- | --- | --- |
 | 50001 đến 50025 | Trigger cài ràng buộc Rnn, số lỗi là 50000 cộng nn | `Rnn: ` |
-| 50099 | Ba trigger giữ khóa (mục 6) | `R21 to R25: ` |
+| 50099 | Bốn trigger giữ khóa (mục 6) | `R21 to R25: ` cho LESSON, QUIZ, ENROLLMENT; `R13, R14, R25: ` cho COURSE_QUESTION |
 | 51001 đến 51099 | Ba thủ tục của 2.1 | Không tiền tố |
 | 52001 đến 52099 | Hai thủ tục của 2.3 | Không tiền tố |
 
@@ -238,7 +238,7 @@ Vế "ít nhất một" của ràng buộc 4 và 8 kiểm được vì trigger S
 | 2 | Tối đa một đơn Pending mỗi tài khoản | Mục lọc duy nhất | UX_INSTRUCTOR_APPLICATION_R02_OnePending trên (ApplicantID) với `WHERE Status = 'Pending'` | INSERT, UPDATE | Khai báo |
 | 3 | Mỗi khóa đúng một chủ | Mục lọc cho "nhiều nhất một", trigger cho "ít nhất một" | UX_TEACHES_R03_OneOwner trên (CourseID) với `WHERE IsOwner = 1`; trg_TEACHES_R03_OwnerRequired; trg_COURSE_R03_OwnerBeforeSubmit | UPDATE, DELETE trên TEACHES khi COURSE còn tồn tại; INSERT COURSE với Status khác Draft (lúc đó khóa chưa thể có chủ, nên khóa chỉ được thêm ở Draft) và UPDATE Status của COURSE sang khác Draft | Khóa học |
 | 4 | Có topic thì đúng một topic chính | Mục lọc cho "nhiều nhất một", trigger cho "ít nhất một" | UX_TAGGED_WITH_R04_OnePrimary trên (CourseID) với `WHERE IsPrimary = 1`; trg_TAGGED_WITH_R04_PrimaryRequired | INSERT, UPDATE, DELETE trên TAGGED_WITH; khóa còn ít nhất một topic thì phải có đúng một topic chính | Khóa học |
-| 5 | Không đổi topic sau khi khóa đã Live | Trigger, kèm CHECK CK_COURSE_LivePublishedAt (mục 5.3) giữ cho dấu PublishedAt luôn đúng | trg_TAGGED_WITH_R05_LockedAfterLive | INSERT, UPDATE, DELETE trên TAGGED_WITH của khóa có PublishedAt khác NULL (đã từng Live) | Khóa học |
+| 5 | Không đổi topic sau khi khóa đã Live | Trigger, kèm CHECK CK_COURSE_LivePublishedAt (mục 5.3) giữ cho dấu PublishedAt luôn đúng | trg_TAGGED_WITH_R05_LockedAfterLive; trg_COURSE_R05_KeepPublishedAt | INSERT, UPDATE, DELETE trên TAGGED_WITH của khóa có PublishedAt khác NULL (đã từng Live); UPDATE COURSE làm PublishedAt đã có giá trị thành NULL hoặc đổi ngày (từ 2/12/2026, từ điển v1.10), nên khóa đã Live không thể về Draft để sửa topic | Khóa học |
 | 6 | Điều kiện gửi duyệt | Trigger, là mục 2.2.1 | Mục 8.2 | Mục 8.2 | 2.2.1 |
 | 7 | Admin không duyệt khóa mình dạy | Trigger | trg_PUBLICATION_REVIEW_R07_ReviewerNotTeaching; trg_TEACHES_R07_NotReviewer | INSERT, UPDATE ReviewerID hoặc CourseID trên PUBLICATION_REVIEW; INSERT, UPDATE trên TEACHES khi giảng viên đó đã duyệt một lần gửi của khóa | Tài khoản |
 | 8 | Tối đa 5 lựa chọn; Multiple Choice đúng một đáp án đúng; Multiple Selection ít nhất hai | Khóa chính và CHECK cho "tối đa 5", trigger cho số đáp án đúng | Khai báo: PK_ANSWER_OPTION (QuizID, QuestionNo, OptionNo) và CK_ANSWER_OPTION_R08_MaxFive (mục 5.3). Trigger: trg_ANSWER_OPTION_R08_OptionRules; trg_QUIZ_QUESTION_R08_TypeChange | Khai báo: INSERT, UPDATE OptionNo. Trigger: INSERT, UPDATE IsCorrect hoặc cột khóa (chuyển lựa chọn sang câu hỏi khác), DELETE trên ANSWER_OPTION; UPDATE QuestionType. Trigger chỉ kiểm số đáp án đúng theo QuestionType, ở câu hỏi đã có ít nhất một lựa chọn, giữ tham gia bán phần của HAS_OPTION như ghi chú C09 của từ điển | Quiz |
@@ -246,7 +246,7 @@ Vế "ít nhất một" của ràng buộc 4 và 8 kiểm được vì trigger S
 | 10 | Một học viên một lần ghi danh mỗi khóa | UNIQUE | UQ_ENROLLMENT_R10_LearnerCourse (LearnerID, CourseID) | INSERT, UPDATE | Khai báo |
 | 11 | Chỉ đánh giá khi đã bắt đầu học | Trigger | trg_COURSE_REVIEW_R11_Started; trg_LESSON_PROGRESS_R11_KeepStarted | INSERT, UPDATE EnrollmentID trên COURSE_REVIEW; DELETE dòng LESSON_PROGRESS cuối cùng của lần ghi danh đã có đánh giá, hoặc UPDATE chuyển nó sang lần ghi danh khác | Học tập |
 | 12 | Rating thuộc chín mức | CHECK | CK_COURSE_REVIEW_R12_Rating (đã có trong schema-check.sql, đổi tên) | INSERT, UPDATE | Khai báo |
-| 13 | Người trả lời là học viên của khóa hoặc giảng viên hiển thị | Trigger | trg_QUESTION_REPLY_R13_AuthorEligible | INSERT, UPDATE AuthorID hoặc QuestionID (chuyển câu trả lời sang câu hỏi khác tính như viết lại ở đó). Chỉ kiểm lúc viết, như ghi chú C15 của từ điển | Tương tác |
+| 13 | Người trả lời là học viên của khóa hoặc giảng viên hiển thị | Trigger | trg_QUESTION_REPLY_R13_AuthorEligible | INSERT, UPDATE AuthorID hoặc QuestionID (chuyển câu trả lời sang câu hỏi khác tính như viết lại ở đó). Chỉ kiểm lúc viết, như ghi chú C15 của từ điển. Câu hỏi không đổi khóa (hàng giữ khóa cuối bảng) | Tương tác |
 | 14 | Mỗi câu hỏi tối đa một top answer; chỉ giảng viên của khóa được chọn | Mục lọc cho vế đầu, trigger cho vế sau | UX_QUESTION_REPLY_R14_OneTop trên (QuestionID) với `WHERE IsTopAnswer = 1`; trg_QUESTION_REPLY_R14_MarkedByInstructor | INSERT có IsTopAnswer = 1, UPDATE IsTopAnswer từ 0 sang 1 và UPDATE QuestionID chuyển một top answer sang câu hỏi khác: `SESSION_CONTEXT(N'UserID')` phải là InstructorID của một dòng TEACHES cùng khóa (D5) | Tương tác |
 | 15 | DisplayOrder không trùng giữa LESSON và QUIZ trong một module | UNIQUE trong từng bảng, trigger giữa hai bảng | UQ_LESSON_R15_Order, UQ_QUIZ_R15_Order trên (CourseID, ModuleNo, DisplayOrder); trg_LESSON_R15_OrderVsQuiz; trg_QUIZ_R15_OrderVsLesson | INSERT, UPDATE | Quiz |
 | 16 | Giảng viên phải có đơn Approved | Trigger | trg_INSTRUCTOR_R16_Approved; trg_INSTRUCTOR_APPLICATION_R16_KeepApproved | INSERT, UPDATE UserID trên INSTRUCTOR; UPDATE Status, ApplicantID và DELETE trên INSTRUCTOR_APPLICATION nếu làm giảng viên mất đơn Approved cuối cùng | Tài khoản |
@@ -260,6 +260,7 @@ Vế "ít nhất một" của ràng buộc 4 và 8 kiểm được vì trigger S
 | 24 | Bài liên quan của câu hỏi quiz cùng khóa với quiz | Trigger | trg_QUIZ_QUESTION_R24_RelatedLesson | INSERT, UPDATE RelatedLessonID, QuizID | Quiz |
 | 25 | Bài mà câu hỏi Q&A nhắc tới cùng khóa với lần ghi danh | Trigger | trg_COURSE_QUESTION_R25_SameCourse | INSERT, UPDATE LessonID, EnrollmentID | Tương tác |
 | 21 đến 25, phía còn lại | Không chuyển bài, quiz, lần ghi danh sang khóa khác | Trigger, lỗi 50099 | trg_LESSON_KeepCourse, trg_QUIZ_KeepCourse, trg_ENROLLMENT_KeepCourse | UPDATE CourseID của LESSON, QUIZ, ENROLLMENT; UPDATE LearnerID của ENROLLMENT. Chuyển giữa các module của cùng một khóa vẫn được | Học tập |
+| 13, 14, 25, phía câu hỏi | Không chuyển câu hỏi Q&A sang khóa khác | Trigger, lỗi 50099 | trg_COURSE_QUESTION_KeepCourse | UPDATE EnrollmentID của COURSE_QUESTION sang lần ghi danh của khóa khác, vì các câu trả lời con sẽ theo sang khóa mà người viết hay người chọn top answer không thuộc về. Đổi sang lần ghi danh khác cùng khóa vẫn được (từ 2/12/2026, từ điển v1.10) | Tương tác |
 
 ## 7. Dữ liệu mẫu
 

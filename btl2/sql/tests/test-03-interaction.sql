@@ -169,8 +169,9 @@ EXEC test.ExpectError
     @Sql = N'UPDATE dbo.COURSE_QUESTION SET LessonID = 9002 WHERE QuestionID = 9001;',
     @ErrorNumber = 50025, @MessageContains = N'question 9001';
 EXEC test.ExpectError
-    @Case = N'R25 blocked: question 9001 (about lesson 9001) is moved to enrollment 9002 of course 9002',
-    @Sql = N'UPDATE dbo.COURSE_QUESTION SET EnrollmentID = 9002 WHERE QuestionID = 9001;',
+    @Case = N'R25 blocked: question 9001 (about lesson 9001) is moved to enrollment 9002 of course 9002 (keep trigger of COURSE_QUESTION disabled in this case only)',
+    @Sql = N'DISABLE TRIGGER dbo.trg_COURSE_QUESTION_KeepCourse ON dbo.COURSE_QUESTION;
+UPDATE dbo.COURSE_QUESTION SET EnrollmentID = 9002 WHERE QuestionID = 9001;',
     @ErrorNumber = 50025, @MessageContains = N'enrollment 9002';
 EXEC test.ExpectError
     @Case = N'R25 blocked: one INSERT adds questions about lesson 9001 for enrollments 9001 and 9002, only 9002 breaks the rule',
@@ -219,4 +220,25 @@ EXEC test.ExpectOk
     @Sql = N'EXEC sys.sp_set_session_context @key = N''UserID'', @value = NULL;
 UPDATE dbo.QUESTION_REPLY SET QuestionID = 9002, ReplyNo = 3 WHERE QuestionID = 9003 AND ReplyNo = 1;';
 EXEC sys.sp_set_session_context @key = N'UserID', @value = NULL;
+-- Keep trigger of COURSE_QUESTION (trg_COURSE_QUESTION_KeepCourse, added 2 Dec 2026, data
+-- dictionary v1.10): a question stays in its course, so its replies are never carried into a course
+-- that their authors, or whoever marked the top answer, do not belong to. Questions 9002 and 9003
+-- concern no lesson, so R25 has nothing to check and only the keep trigger can stop the move.
+EXEC test.ExpectError
+    @Case = N'Keep blocked: question 9002 (course 9002, with the top answer of owner 7) is moved to enrollment 9001 of course 9001',
+    @Sql = N'UPDATE dbo.COURSE_QUESTION SET EnrollmentID = 9001 WHERE QuestionID = 9002;',
+    @ErrorNumber = 50099, @MessageContains = N'R13, R14, R25: Question 9002 belongs to course 9002 through enrollment 9002, so it cannot move to enrollment 9001 of course 9001';
+EXEC test.ExpectError
+    @Case = N'Keep blocked: one UPDATE moves question 9001 within course 9001 and question 9003 to course 9001, only 9003 changes course',
+    @Sql = N'UPDATE dbo.COURSE_QUESTION SET EnrollmentID = CASE QuestionID WHEN 9001 THEN 9003 ELSE 9001 END WHERE QuestionID IN (9001, 9003);',
+    @ErrorNumber = 50099, @MessageContains = N'R13, R14, R25: Question 9003';
+EXEC test.ExpectOk
+    @Case = N'Keep passes: learner 13 enrolls in course 9002 and question 9003 moves to that enrollment of the same course',
+    @Sql = N'SET IDENTITY_INSERT dbo.ENROLLMENT ON;
+INSERT INTO dbo.ENROLLMENT (EnrollmentID, EnrolledAt, Status, CompletedAt, LearnerID, CourseID) VALUES (9004, ''2026-10-02 11:00:00'', ''Active'', NULL, 13, 9002);
+SET IDENTITY_INSERT dbo.ENROLLMENT OFF;
+UPDATE dbo.COURSE_QUESTION SET EnrollmentID = 9004 WHERE QuestionID = 9003;';
+EXEC test.ExpectOk
+    @Case = N'Keep passes: an UPDATE writes the same enrollment back into question 9002',
+    @Sql = N'UPDATE dbo.COURSE_QUESTION SET EnrollmentID = 9002 WHERE QuestionID = 9002;';
 GO

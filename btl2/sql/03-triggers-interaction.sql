@@ -12,6 +12,7 @@ GO
 -- | R14  | QUESTION_REPLY  | INSERT with IsTopAnswer = 1; UPDATE of IsTopAnswer from 0 to 1 | trg_QUESTION_REPLY_R14_MarkedByInstructor |
 -- |      |                 | or of QuestionID that moves a top answer                      |                                            |
 -- | R25  | COURSE_QUESTION | INSERT; UPDATE of LessonID or EnrollmentID                    | trg_COURSE_QUESTION_R25_SameCourse         |
+-- | Keep | COURSE_QUESTION | UPDATE of EnrollmentID to an enrollment of another course     | trg_COURSE_QUESTION_KeepCourse             |
 --
 -- R13 is checked only when a reply is written (note C15 of the data dictionary): hiding an
 -- instructor or removing a TEACHES row later does not make an old reply wrong. Moving a reply to
@@ -24,6 +25,9 @@ GO
 -- not. Unmarking a top answer and editing its text are not checked.
 -- Moving a lesson or an enrollment to another course, which could break R25 from the other side,
 -- is stopped by trg_LESSON_KeepCourse and trg_ENROLLMENT_KeepCourse in 03-triggers-learning.sql.
+-- A question does not change course either (trg_COURSE_QUESTION_KeepCourse below, error 50099 like
+-- the other keep triggers, data dictionary v1.10): its replies were checked for R13 and R14 in that
+-- course, and a move would carry them, top answer included, into a course they never belonged to.
 -- Every trigger follows spec 5.5: AFTER, set based, no cursor, THROW without ROLLBACK, and the
 -- message names the first row that breaks the rule.
 GO
@@ -99,6 +103,32 @@ BEGIN
         DECLARE @Msg NVARCHAR(2048) = CONCAT(N'R25: Lesson ', @LessonID, N' belongs to course ', @LessonCourseID,
             N', but question ', @QuestionID, N' comes from enrollment ', @EnrollmentID, N' of course ', @EnrollmentCourseID, N'.');
         THROW 50025, @Msg, 1;
+    END
+END;
+GO
+
+-- Keep trigger for COURSE_QUESTION: a question may move to another enrollment of the same course,
+-- never to an enrollment of another course.
+CREATE OR ALTER TRIGGER dbo.trg_COURSE_QUESTION_KeepCourse
+ON dbo.COURSE_QUESTION AFTER UPDATE AS
+BEGIN
+    SET NOCOUNT ON;
+    IF NOT UPDATE(EnrollmentID) RETURN;
+    DECLARE @QuestionID INT, @OldEnrollmentID INT, @OldCourseID INT, @NewEnrollmentID INT, @NewCourseID INT;
+    SELECT TOP (1) @QuestionID = i.QuestionID, @OldEnrollmentID = d.EnrollmentID, @OldCourseID = de.CourseID,
+                   @NewEnrollmentID = i.EnrollmentID, @NewCourseID = ie.CourseID
+    FROM inserted AS i
+    JOIN deleted AS d ON d.QuestionID = i.QuestionID
+    JOIN dbo.ENROLLMENT AS ie ON ie.EnrollmentID = i.EnrollmentID
+    JOIN dbo.ENROLLMENT AS de ON de.EnrollmentID = d.EnrollmentID
+    WHERE ie.CourseID <> de.CourseID
+    ORDER BY i.QuestionID;
+    IF @QuestionID IS NOT NULL
+    BEGIN
+        DECLARE @Msg NVARCHAR(2048) = CONCAT(N'R13, R14, R25: Question ', @QuestionID, N' belongs to course ', @OldCourseID,
+            N' through enrollment ', @OldEnrollmentID, N', so it cannot move to enrollment ', @NewEnrollmentID,
+            N' of course ', @NewCourseID, N'. Ask the question again in that course instead.');
+        THROW 50099, @Msg, 1;
     END
 END;
 GO

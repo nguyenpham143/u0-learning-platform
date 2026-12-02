@@ -12,6 +12,7 @@ GO
 -- | R03  | COURSE             | INSERT or UPDATE of Status with anything but Draft            | trg_COURSE_R03_OwnerBeforeSubmit         |
 -- | R04  | TAGGED_WITH        | INSERT, UPDATE, DELETE                                        | trg_TAGGED_WITH_R04_PrimaryRequired      |
 -- | R05  | TAGGED_WITH        | INSERT, UPDATE, DELETE on a course with PublishedAt set       | trg_TAGGED_WITH_R05_LockedAfterLive      |
+-- | R05  | COURSE             | UPDATE that clears or changes a PublishedAt already set       | trg_COURSE_R05_KeepPublishedAt           |
 -- | R20  | COURSE             | INSERT or UPDATE that makes Status Live                       | trg_COURSE_R20_LiveNeedsApproval         |
 -- | R20  | PUBLICATION_REVIEW | INSERT, UPDATE, DELETE on a course that is Live               | trg_PUBLICATION_REVIEW_R20_KeepApproval  |
 --
@@ -113,6 +114,32 @@ BEGIN
     BEGIN
         DECLARE @Msg NVARCHAR(2048) = CONCAT(N'R05: Course ', @CourseID, N' has been Live since ',
             CONVERT(NVARCHAR(16), @PublishedAt, 120), N', so its topics cannot change (topic ', @TopicID, N').');
+        THROW 50005, @Msg, 1;
+    END
+END;
+GO
+
+-- R05, COURSE side: PublishedAt is the mark that a course has been Live, and the R05 trigger on
+-- TAGGED_WITH relies on it. Once set it stays as it is (spec 8.1.3: PublishedAt keeps the day the
+-- course first went Live), so a Live or Unpublished course cannot be set back to Draft with
+-- PublishedAt cleared to free its topics (data dictionary v1.10). Setting it the first time, from
+-- NULL, is how a course goes Live and stays allowed.
+CREATE OR ALTER TRIGGER dbo.trg_COURSE_R05_KeepPublishedAt
+ON dbo.COURSE AFTER UPDATE AS
+BEGIN
+    SET NOCOUNT ON;
+    IF NOT UPDATE(PublishedAt) RETURN;
+    DECLARE @CourseID INT, @OldPublishedAt DATETIME2(0), @NewPublishedAt DATETIME2(0);
+    SELECT TOP (1) @CourseID = i.CourseID, @OldPublishedAt = d.PublishedAt, @NewPublishedAt = i.PublishedAt
+    FROM inserted AS i
+    JOIN deleted AS d ON d.CourseID = i.CourseID
+    WHERE d.PublishedAt IS NOT NULL AND (i.PublishedAt IS NULL OR i.PublishedAt <> d.PublishedAt)
+    ORDER BY i.CourseID;
+    IF @CourseID IS NOT NULL
+    BEGIN
+        DECLARE @Msg NVARCHAR(2048) = CONCAT(N'R05: Course ', @CourseID, N' has been Live since ',
+            CONVERT(NVARCHAR(16), @OldPublishedAt, 120), N', so its PublishedAt cannot be cleared or changed (new value ',
+            COALESCE(CONVERT(NVARCHAR(16), @NewPublishedAt, 120), N'NULL'), N') and its topics stay frozen.');
         THROW 50005, @Msg, 1;
     END
 END;

@@ -77,7 +77,7 @@ Mọi người soát đọc thêm câu chữ ràng buộc trong `btl1/report/1-3
 | Khóa học | Vai B | R03, R04, R05, R20; khai báo R18 | `03-triggers-courses.sql`, `09-data-2-courses.sql`, file test bên phải | `tests/test-03-courses.sql`, `btl2/docs/giai-thich/cum-khoa-hoc.md` |
 | Quiz | Vai C | R08, R09, R15, R24; khai báo R19, R23 | `03-triggers-quizzes.sql`, `09-data-3-quizzes.sql`, `09-data-5-attempts.sql`, file test bên phải | `tests/test-03-quizzes.sql`, `btl2/docs/giai-thich/cum-quiz.md` |
 | Học tập | Vai D | R11, R21, R22, ba trigger giữ khóa; khai báo R10, R12 | `03-triggers-learning.sql`, `09-data-4-learning.sql`, file test bên phải | `tests/test-03-learning.sql`, `btl2/docs/giai-thich/cum-hoc-tap.md` |
-| Tương tác | Vai E | R13, R14, R25 | `03-triggers-interaction.sql`, `09-data-6-interaction.sql`, file test bên phải | `tests/test-03-interaction.sql`, `btl2/docs/giai-thich/cum-tuong-tac.md` |
+| Tương tác | Vai E | R13, R14, R25, trigger giữ khóa của COURSE_QUESTION | `03-triggers-interaction.sql`, `09-data-6-interaction.sql`, file test bên phải | `tests/test-03-interaction.sql`, `btl2/docs/giai-thich/cum-tuong-tac.md` |
 
 Khi soát, file trigger và file dữ liệu mẫu chỉ được đọc. Thấy sai thì ghi lại bằng case test và nhận xét, không tự sửa; người tích hợp quyết cách sửa và giao ai sửa. Trang `cum-tai-khoan.md` do vai A viết, nên vai B ghi kết quả soát cụm Tài khoản vào thân pull request.
 

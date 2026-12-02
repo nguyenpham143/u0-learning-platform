@@ -79,7 +79,7 @@ Table 4.2: How each semantic constraint of Section 1.3 is enforced
 | 2 | Pending application limit | `UX_INSTRUCTOR_APPLICATION_R02_OnePending`, a filtered unique index | None |
 | 3 | Course ownership | `UX_TEACHES_R03_OneOwner` for at most one owner | `trg_TEACHES_R03_OwnerRequired` and `trg_COURSE_R03_OwnerBeforeSubmit` for at least one owner |
 | 4 | Topic assignment | `UX_TAGGED_WITH_R04_OnePrimary` for at most one primary topic | `trg_TAGGED_WITH_R04_PrimaryRequired` for at least one |
-| 5 | Topic preservation | `CK_COURSE_LivePublishedAt`, which keeps PublishedAt set exactly when the course is Live or Unpublished | `trg_TAGGED_WITH_R05_LockedAfterLive` |
+| 5 | Topic preservation | `CK_COURSE_LivePublishedAt`, which keeps PublishedAt set exactly when the course is Live or Unpublished | `trg_TAGGED_WITH_R05_LockedAfterLive` for the topics, `trg_COURSE_R05_KeepPublishedAt` so that PublishedAt is never cleared |
 | 6 | Publication requirements | None | The four triggers of Section 4.4.1 |
 | 7 | Publication review independence | None | `trg_PUBLICATION_REVIEW_R07_ReviewerNotTeaching`, `trg_TEACHES_R07_NotReviewer` |
 | 8 | Question option validity | `PK_ANSWER_OPTION` and `CK_ANSWER_OPTION_R08_MaxFive` for at most five options | `trg_ANSWER_OPTION_R08_OptionRules` and `trg_QUIZ_QUESTION_R08_TypeChange` for the number of correct options |
@@ -101,12 +101,13 @@ Table 4.2: How each semantic constraint of Section 1.3 is enforced
 | 24 | Related lesson consistency | None | `trg_QUIZ_QUESTION_R24_RelatedLesson` |
 | 25 | Course question consistency | None | `trg_COURSE_QUESTION_R25_SameCourse` |
 | 21 to 25 | A lesson, quiz or enrollment keeps its course | None | `trg_LESSON_KeepCourse`, `trg_QUIZ_KeepCourse`, `trg_ENROLLMENT_KeepCourse` |
+| 13, 14, 25 | A course question keeps its course | None | `trg_COURSE_QUESTION_KeepCourse` |
 
-The last row closes the other side of constraints 21 to 25. Those constraints compare two paths to one course, so moving a lesson, a quiz or an enrollment to another course would break them without touching the checked table.
+The last two rows close the other side of constraints 13, 14 and 21 to 25. Those constraints compare two paths to one course. Moving a lesson, a quiz, an enrollment or a course question to another course would break them without touching the checked table.
 
 The filtered unique indexes enforce the "at most one" half of constraints 2, 3, 4 and 14 without a trigger. For example, `UX_TEACHES_R03_OneOwner` in Listing 4.1 is unique on CourseID only among the rows where IsOwner is 1.
 
-Every trigger follows the same pattern. It is an AFTER trigger that runs once for the whole statement. It reads the `inserted` and `deleted` tables as sets and uses no cursor. It raises an error with THROW and never issues ROLLBACK itself. The error number is 50000 plus the constraint number, and the message names the first row that breaks the rule. The three triggers of the last row share error 50099. Listing 4.2 shows one of the 31 triggers that enforce constraints.
+Every trigger follows the same pattern. It is an AFTER trigger that runs once for the whole statement. It reads the `inserted` and `deleted` tables as sets and uses no cursor. It raises an error with THROW and never issues ROLLBACK itself. The error number is 50000 plus the constraint number, and the message names the first row that breaks the rule. The four triggers of the last two rows share error 50099. Listing 4.2 shows one of the 33 triggers that enforce constraints.
 
 Listing 4.2: A trigger of constraint 3 in `03-triggers-courses.sql`
 

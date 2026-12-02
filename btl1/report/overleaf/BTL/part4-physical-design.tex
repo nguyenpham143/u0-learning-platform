@@ -108,93 +108,96 @@ All 25 semantic constraints of Section 1.3 are enforced in the database. A const
 \par\begingroup\small\setlength{\tabcolsep}{4pt}\setlength{\parskip}{0pt}\renewcommand{\arraystretch}{1.2}\centering
 \ifdefined\arrayrulecolor\arrayrulecolor{black}\fi
 \medskip
-\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.217\linewidth}|>{\raggedright\arraybackslash}p{0.304\linewidth}|>{\raggedright\arraybackslash}p{0.351\linewidth}|}\hline
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.216\linewidth}|>{\raggedright\arraybackslash}p{0.301\linewidth}|>{\raggedright\arraybackslash}p{0.355\linewidth}|}\hline
 \textbf{No.} & \textbf{Constraint} & \textbf{Declared in the table definition} & \textbf{Triggers} \\ \hline\end{tabular}\par
 \nobreak\nointerlineskip\vskip-\arrayrulewidth
-\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.217\linewidth}|>{\raggedright\arraybackslash}p{0.304\linewidth}|>{\raggedright\arraybackslash}p{0.351\linewidth}|}\hline
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.216\linewidth}|>{\raggedright\arraybackslash}p{0.301\linewidth}|>{\raggedright\arraybackslash}p{0.355\linewidth}|}\hline
 1 & Application review independence & \texttt{CK\_\allowbreak{}INSTRUCTOR\_\allowbreak{}APPLICATION\_\allowbreak{}R01\_\allowbreak{}NotSelfDecided} & None \\ \hline\end{tabular}\par
 \nointerlineskip\vskip-\arrayrulewidth
-\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.217\linewidth}|>{\raggedright\arraybackslash}p{0.304\linewidth}|>{\raggedright\arraybackslash}p{0.351\linewidth}|}\hline
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.216\linewidth}|>{\raggedright\arraybackslash}p{0.301\linewidth}|>{\raggedright\arraybackslash}p{0.355\linewidth}|}\hline
 2 & Pending application limit & \texttt{UX\_\allowbreak{}INSTRUCTOR\_\allowbreak{}APPLICATION\_\allowbreak{}R02\_\allowbreak{}OnePending}, a filtered unique index & None \\ \hline\end{tabular}\par
 \nointerlineskip\vskip-\arrayrulewidth
-\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.217\linewidth}|>{\raggedright\arraybackslash}p{0.304\linewidth}|>{\raggedright\arraybackslash}p{0.351\linewidth}|}\hline
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.216\linewidth}|>{\raggedright\arraybackslash}p{0.301\linewidth}|>{\raggedright\arraybackslash}p{0.355\linewidth}|}\hline
 3 & Course ownership & \texttt{UX\_\allowbreak{}TEACHES\_\allowbreak{}R03\_\allowbreak{}OneOwner} for at most one owner & \texttt{trg\_\allowbreak{}TEACHES\_\allowbreak{}R03\_\allowbreak{}OwnerRequired} and \texttt{trg\_\allowbreak{}COURSE\_\allowbreak{}R03\_\allowbreak{}OwnerBeforeSubmit} for at least one owner \\ \hline\end{tabular}\par
 \nointerlineskip\vskip-\arrayrulewidth
-\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.217\linewidth}|>{\raggedright\arraybackslash}p{0.304\linewidth}|>{\raggedright\arraybackslash}p{0.351\linewidth}|}\hline
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.216\linewidth}|>{\raggedright\arraybackslash}p{0.301\linewidth}|>{\raggedright\arraybackslash}p{0.355\linewidth}|}\hline
 4 & Topic assignment & \texttt{UX\_\allowbreak{}TAGGED\_\allowbreak{}WITH\_\allowbreak{}R04\_\allowbreak{}OnePrimary} for at most one primary topic & \texttt{trg\_\allowbreak{}TAGGED\_\allowbreak{}WITH\_\allowbreak{}R04\_\allowbreak{}PrimaryRequired} for at least one \\ \hline\end{tabular}\par
 \nointerlineskip\vskip-\arrayrulewidth
-\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.217\linewidth}|>{\raggedright\arraybackslash}p{0.304\linewidth}|>{\raggedright\arraybackslash}p{0.351\linewidth}|}\hline
-5 & Topic preservation & \texttt{CK\_\allowbreak{}COURSE\_\allowbreak{}LivePublishedAt}, which keeps PublishedAt set exactly when the course is Live or Unpublished & \texttt{trg\_\allowbreak{}TAGGED\_\allowbreak{}WITH\_\allowbreak{}R05\_\allowbreak{}LockedAfterLive} \\ \hline\end{tabular}\par
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.216\linewidth}|>{\raggedright\arraybackslash}p{0.301\linewidth}|>{\raggedright\arraybackslash}p{0.355\linewidth}|}\hline
+5 & Topic preservation & \texttt{CK\_\allowbreak{}COURSE\_\allowbreak{}LivePublishedAt}, which keeps PublishedAt set exactly when the course is Live or Unpublished & \texttt{trg\_\allowbreak{}TAGGED\_\allowbreak{}WITH\_\allowbreak{}R05\_\allowbreak{}LockedAfterLive} for the topics, \texttt{trg\_\allowbreak{}COURSE\_\allowbreak{}R05\_\allowbreak{}KeepPublishedAt} so that PublishedAt is never cleared \\ \hline\end{tabular}\par
 \nointerlineskip\vskip-\arrayrulewidth
-\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.217\linewidth}|>{\raggedright\arraybackslash}p{0.304\linewidth}|>{\raggedright\arraybackslash}p{0.351\linewidth}|}\hline
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.216\linewidth}|>{\raggedright\arraybackslash}p{0.301\linewidth}|>{\raggedright\arraybackslash}p{0.355\linewidth}|}\hline
 6 & Publication requirements & None & The four triggers of Section 4.4.1 \\ \hline\end{tabular}\par
 \nointerlineskip\vskip-\arrayrulewidth
-\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.217\linewidth}|>{\raggedright\arraybackslash}p{0.304\linewidth}|>{\raggedright\arraybackslash}p{0.351\linewidth}|}\hline
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.216\linewidth}|>{\raggedright\arraybackslash}p{0.301\linewidth}|>{\raggedright\arraybackslash}p{0.355\linewidth}|}\hline
 7 & Publication review independence & None & \texttt{trg\_\allowbreak{}PUBLICATION\_\allowbreak{}REVIEW\_\allowbreak{}R07\_\allowbreak{}ReviewerNotTeaching}, \texttt{trg\_\allowbreak{}TEACHES\_\allowbreak{}R07\_\allowbreak{}NotReviewer} \\ \hline\end{tabular}\par
 \nointerlineskip\vskip-\arrayrulewidth
-\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.217\linewidth}|>{\raggedright\arraybackslash}p{0.304\linewidth}|>{\raggedright\arraybackslash}p{0.351\linewidth}|}\hline
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.216\linewidth}|>{\raggedright\arraybackslash}p{0.301\linewidth}|>{\raggedright\arraybackslash}p{0.355\linewidth}|}\hline
 8 & Question option validity & \texttt{PK\_\allowbreak{}ANSWER\_\allowbreak{}OPTION} and \texttt{CK\_\allowbreak{}ANSWER\_\allowbreak{}OPTION\_\allowbreak{}R08\_\allowbreak{}MaxFive} for at most five options & \texttt{trg\_\allowbreak{}ANSWER\_\allowbreak{}OPTION\_\allowbreak{}R08\_\allowbreak{}OptionRules} and \texttt{trg\_\allowbreak{}QUIZ\_\allowbreak{}QUESTION\_\allowbreak{}R08\_\allowbreak{}TypeChange} for the number of correct options \\ \hline\end{tabular}\par
 \nointerlineskip\vskip-\arrayrulewidth
-\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.217\linewidth}|>{\raggedright\arraybackslash}p{0.304\linewidth}|>{\raggedright\arraybackslash}p{0.351\linewidth}|}\hline
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.216\linewidth}|>{\raggedright\arraybackslash}p{0.301\linewidth}|>{\raggedright\arraybackslash}p{0.355\linewidth}|}\hline
 9 & Multiple choice selection limit & None & \texttt{trg\_\allowbreak{}SELECTS\_\allowbreak{}R09\_\allowbreak{}SingleChoice}, \texttt{trg\_\allowbreak{}QUIZ\_\allowbreak{}QUESTION\_\allowbreak{}R09\_\allowbreak{}TypeChange} \\ \hline\end{tabular}\par
 \nointerlineskip\vskip-\arrayrulewidth
-\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.217\linewidth}|>{\raggedright\arraybackslash}p{0.304\linewidth}|>{\raggedright\arraybackslash}p{0.351\linewidth}|}\hline
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.216\linewidth}|>{\raggedright\arraybackslash}p{0.301\linewidth}|>{\raggedright\arraybackslash}p{0.355\linewidth}|}\hline
 10 & Enrollment uniqueness & \texttt{UQ\_\allowbreak{}ENROLLMENT\_\allowbreak{}R10\_\allowbreak{}LearnerCourse} & None \\ \hline\end{tabular}\par
 \nointerlineskip\vskip-\arrayrulewidth
-\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.217\linewidth}|>{\raggedright\arraybackslash}p{0.304\linewidth}|>{\raggedright\arraybackslash}p{0.351\linewidth}|}\hline
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.216\linewidth}|>{\raggedright\arraybackslash}p{0.301\linewidth}|>{\raggedright\arraybackslash}p{0.355\linewidth}|}\hline
 11 & Course review eligibility & None & \texttt{trg\_\allowbreak{}COURSE\_\allowbreak{}REVIEW\_\allowbreak{}R11\_\allowbreak{}Started}, \texttt{trg\_\allowbreak{}LESSON\_\allowbreak{}PROGRESS\_\allowbreak{}R11\_\allowbreak{}KeepStarted} \\ \hline\end{tabular}\par
 \nointerlineskip\vskip-\arrayrulewidth
-\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.217\linewidth}|>{\raggedright\arraybackslash}p{0.304\linewidth}|>{\raggedright\arraybackslash}p{0.351\linewidth}|}\hline
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.216\linewidth}|>{\raggedright\arraybackslash}p{0.301\linewidth}|>{\raggedright\arraybackslash}p{0.355\linewidth}|}\hline
 12 & Rating validity & \texttt{CK\_\allowbreak{}COURSE\_\allowbreak{}REVIEW\_\allowbreak{}R12\_\allowbreak{}Rating} & None \\ \hline\end{tabular}\par
 \nointerlineskip\vskip-\arrayrulewidth
-\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.217\linewidth}|>{\raggedright\arraybackslash}p{0.304\linewidth}|>{\raggedright\arraybackslash}p{0.351\linewidth}|}\hline
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.216\linewidth}|>{\raggedright\arraybackslash}p{0.301\linewidth}|>{\raggedright\arraybackslash}p{0.355\linewidth}|}\hline
 13 & Reply author eligibility & None & \texttt{trg\_\allowbreak{}QUESTION\_\allowbreak{}REPLY\_\allowbreak{}R13\_\allowbreak{}AuthorEligible} \\ \hline\end{tabular}\par
 \nointerlineskip\vskip-\arrayrulewidth
-\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.217\linewidth}|>{\raggedright\arraybackslash}p{0.304\linewidth}|>{\raggedright\arraybackslash}p{0.351\linewidth}|}\hline
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.216\linewidth}|>{\raggedright\arraybackslash}p{0.301\linewidth}|>{\raggedright\arraybackslash}p{0.355\linewidth}|}\hline
 14 & Top answer selection & \texttt{UX\_\allowbreak{}QUESTION\_\allowbreak{}REPLY\_\allowbreak{}R14\_\allowbreak{}OneTop} for at most one top answer & \texttt{trg\_\allowbreak{}QUESTION\_\allowbreak{}REPLY\_\allowbreak{}R14\_\allowbreak{}MarkedByInstructor} for who may choose it \\ \hline\end{tabular}\par
 \nointerlineskip\vskip-\arrayrulewidth
-\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.217\linewidth}|>{\raggedright\arraybackslash}p{0.304\linewidth}|>{\raggedright\arraybackslash}p{0.351\linewidth}|}\hline
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.216\linewidth}|>{\raggedright\arraybackslash}p{0.301\linewidth}|>{\raggedright\arraybackslash}p{0.355\linewidth}|}\hline
 15 & Content ordering & \texttt{UQ\_\allowbreak{}LESSON\_\allowbreak{}R15\_\allowbreak{}Order} and \texttt{UQ\_\allowbreak{}QUIZ\_\allowbreak{}R15\_\allowbreak{}Order} inside each table & \texttt{trg\_\allowbreak{}LESSON\_\allowbreak{}R15\_\allowbreak{}OrderVsQuiz} and \texttt{trg\_\allowbreak{}QUIZ\_\allowbreak{}R15\_\allowbreak{}OrderVsLesson} between the two tables \\ \hline\end{tabular}\par
 \nointerlineskip\vskip-\arrayrulewidth
-\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.217\linewidth}|>{\raggedright\arraybackslash}p{0.304\linewidth}|>{\raggedright\arraybackslash}p{0.351\linewidth}|}\hline
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.216\linewidth}|>{\raggedright\arraybackslash}p{0.301\linewidth}|>{\raggedright\arraybackslash}p{0.355\linewidth}|}\hline
 16 & Instructor qualification & None & \texttt{trg\_\allowbreak{}INSTRUCTOR\_\allowbreak{}R16\_\allowbreak{}Approved}, \texttt{trg\_\allowbreak{}INSTRUCTOR\_\allowbreak{}APPLICATION\_\allowbreak{}R16\_\allowbreak{}KeepApproved} \\ \hline\end{tabular}\par
 \nointerlineskip\vskip-\arrayrulewidth
-\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.217\linewidth}|>{\raggedright\arraybackslash}p{0.304\linewidth}|>{\raggedright\arraybackslash}p{0.351\linewidth}|}\hline
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.216\linewidth}|>{\raggedright\arraybackslash}p{0.301\linewidth}|>{\raggedright\arraybackslash}p{0.355\linewidth}|}\hline
 17 & Application decision consistency & \texttt{CK\_\allowbreak{}INSTRUCTOR\_\allowbreak{}APPLICATION\_\allowbreak{}R17\_\allowbreak{}Decision} & None \\ \hline\end{tabular}\par
 \nointerlineskip\vskip-\arrayrulewidth
-\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.217\linewidth}|>{\raggedright\arraybackslash}p{0.304\linewidth}|>{\raggedright\arraybackslash}p{0.351\linewidth}|}\hline
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.216\linewidth}|>{\raggedright\arraybackslash}p{0.301\linewidth}|>{\raggedright\arraybackslash}p{0.355\linewidth}|}\hline
 18 & Publication review assignment & \texttt{CK\_\allowbreak{}PUBLICATION\_\allowbreak{}REVIEW\_\allowbreak{}R18\_\allowbreak{}Processed} & None \\ \hline\end{tabular}\par
 \nointerlineskip\vskip-\arrayrulewidth
-\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.217\linewidth}|>{\raggedright\arraybackslash}p{0.304\linewidth}|>{\raggedright\arraybackslash}p{0.351\linewidth}|}\hline
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.216\linewidth}|>{\raggedright\arraybackslash}p{0.301\linewidth}|>{\raggedright\arraybackslash}p{0.355\linewidth}|}\hline
 19 & Practice test attribute consistency & \texttt{CK\_\allowbreak{}QUIZ\_\allowbreak{}R19\_\allowbreak{}PracticeTestFields} & None \\ \hline\end{tabular}\par
 \nointerlineskip\vskip-\arrayrulewidth
-\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.217\linewidth}|>{\raggedright\arraybackslash}p{0.304\linewidth}|>{\raggedright\arraybackslash}p{0.351\linewidth}|}\hline
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.216\linewidth}|>{\raggedright\arraybackslash}p{0.301\linewidth}|>{\raggedright\arraybackslash}p{0.355\linewidth}|}\hline
 20 & Publication approval consistency & None & \texttt{trg\_\allowbreak{}COURSE\_\allowbreak{}R20\_\allowbreak{}LiveNeedsApproval}, \texttt{trg\_\allowbreak{}PUBLICATION\_\allowbreak{}REVIEW\_\allowbreak{}R20\_\allowbreak{}KeepApproval} \\ \hline\end{tabular}\par
 \nointerlineskip\vskip-\arrayrulewidth
-\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.217\linewidth}|>{\raggedright\arraybackslash}p{0.304\linewidth}|>{\raggedright\arraybackslash}p{0.351\linewidth}|}\hline
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.216\linewidth}|>{\raggedright\arraybackslash}p{0.301\linewidth}|>{\raggedright\arraybackslash}p{0.355\linewidth}|}\hline
 21 & Lesson progress consistency & None & \texttt{trg\_\allowbreak{}LESSON\_\allowbreak{}PROGRESS\_\allowbreak{}R21\_\allowbreak{}SameCourse} \\ \hline\end{tabular}\par
 \nointerlineskip\vskip-\arrayrulewidth
-\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.217\linewidth}|>{\raggedright\arraybackslash}p{0.304\linewidth}|>{\raggedright\arraybackslash}p{0.351\linewidth}|}\hline
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.216\linewidth}|>{\raggedright\arraybackslash}p{0.301\linewidth}|>{\raggedright\arraybackslash}p{0.355\linewidth}|}\hline
 22 & Quiz attempt consistency & None & \texttt{trg\_\allowbreak{}QUIZ\_\allowbreak{}ATTEMPT\_\allowbreak{}R22\_\allowbreak{}SameCourse} \\ \hline\end{tabular}\par
 \nointerlineskip\vskip-\arrayrulewidth
-\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.217\linewidth}|>{\raggedright\arraybackslash}p{0.304\linewidth}|>{\raggedright\arraybackslash}p{0.351\linewidth}|}\hline
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.216\linewidth}|>{\raggedright\arraybackslash}p{0.301\linewidth}|>{\raggedright\arraybackslash}p{0.355\linewidth}|}\hline
 23 & Answer selection consistency & \texttt{UQ\_\allowbreak{}QUIZ\_\allowbreak{}ATTEMPT\_\allowbreak{}R23\_\allowbreak{}AttemptQuiz} and the composite foreign key \texttt{FK\_\allowbreak{}SELECTS\_\allowbreak{}QUIZ\_\allowbreak{}ATTEMPT\_\allowbreak{}R23} & None \\ \hline\end{tabular}\par
 \nointerlineskip\vskip-\arrayrulewidth
-\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.217\linewidth}|>{\raggedright\arraybackslash}p{0.304\linewidth}|>{\raggedright\arraybackslash}p{0.351\linewidth}|}\hline
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.216\linewidth}|>{\raggedright\arraybackslash}p{0.301\linewidth}|>{\raggedright\arraybackslash}p{0.355\linewidth}|}\hline
 24 & Related lesson consistency & None & \texttt{trg\_\allowbreak{}QUIZ\_\allowbreak{}QUESTION\_\allowbreak{}R24\_\allowbreak{}RelatedLesson} \\ \hline\end{tabular}\par
 \nointerlineskip\vskip-\arrayrulewidth
-\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.217\linewidth}|>{\raggedright\arraybackslash}p{0.304\linewidth}|>{\raggedright\arraybackslash}p{0.351\linewidth}|}\hline
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.216\linewidth}|>{\raggedright\arraybackslash}p{0.301\linewidth}|>{\raggedright\arraybackslash}p{0.355\linewidth}|}\hline
 25 & Course question consistency & None & \texttt{trg\_\allowbreak{}COURSE\_\allowbreak{}QUESTION\_\allowbreak{}R25\_\allowbreak{}SameCourse} \\ \hline\end{tabular}\par
 \nointerlineskip\vskip-\arrayrulewidth
-\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.217\linewidth}|>{\raggedright\arraybackslash}p{0.304\linewidth}|>{\raggedright\arraybackslash}p{0.351\linewidth}|}\hline
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.216\linewidth}|>{\raggedright\arraybackslash}p{0.301\linewidth}|>{\raggedright\arraybackslash}p{0.355\linewidth}|}\hline
 21 to 25 & A lesson, quiz or enrollment keeps its course & None & \texttt{trg\_\allowbreak{}LESSON\_\allowbreak{}KeepCourse}, \texttt{trg\_\allowbreak{}QUIZ\_\allowbreak{}KeepCourse}, \texttt{trg\_\allowbreak{}ENROLLMENT\_\allowbreak{}KeepCourse} \\ \hline\end{tabular}\par
+\nointerlineskip\vskip-\arrayrulewidth
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.050\linewidth}|>{\raggedright\arraybackslash}p{0.216\linewidth}|>{\raggedright\arraybackslash}p{0.301\linewidth}|>{\raggedright\arraybackslash}p{0.355\linewidth}|}\hline
+13, 14, 25 & A course question keeps its course & None & \texttt{trg\_\allowbreak{}COURSE\_\allowbreak{}QUESTION\_\allowbreak{}KeepCourse} \\ \hline\end{tabular}\par
 \medskip\endgroup
 
-The last row closes the other side of constraints 21 to 25. Those constraints compare two paths to one course, so moving a lesson, a quiz or an enrollment to another course would break them without touching the checked table.
+The last two rows close the other side of constraints 13, 14 and 21 to 25. Those constraints compare two paths to one course. Moving a lesson, a quiz, an enrollment or a course question to another course would break them without touching the checked table.
 
 The filtered unique indexes enforce the ``at most one'' half of constraints 2, 3, 4 and 14 without a trigger. For example, \texttt{UX\_\allowbreak{}TEACHES\_\allowbreak{}R03\_\allowbreak{}OneOwner} in Listing 4.1 is unique on CourseID only among the rows where IsOwner is 1.
 
-Every trigger follows the same pattern. It is an AFTER trigger that runs once for the whole statement. It reads the \texttt{inserted} and \texttt{deleted} tables as sets and uses no cursor. It raises an error with THROW and never issues ROLLBACK itself. The error number is 50000 plus the constraint number, and the message names the first row that breaks the rule. The three triggers of the last row share error 50099. Listing 4.2 shows one of the 31 triggers that enforce constraints.
+Every trigger follows the same pattern. It is an AFTER trigger that runs once for the whole statement. It reads the \texttt{inserted} and \texttt{deleted} tables as sets and uses no cursor. It raises an error with THROW and never issues ROLLBACK itself. The error number is 50000 plus the constraint number, and the message names the first row that breaks the rule. The four triggers of the last two rows share error 50099. Listing 4.2 shows one of the 33 triggers that enforce constraints.
 
 \par\vskip 0pt plus 6\baselineskip\penalty-200\vskip 0pt plus -6\baselineskip
 \par\medskip\noindent\textbf{Listing 4.2:} A trigger of constraint 3 in \texttt{03-triggers-courses.sql}\par\nobreak\smallskip
