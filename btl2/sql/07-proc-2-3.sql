@@ -87,14 +87,15 @@ END;
 GO
 
 -- Statistics of the courses that learners can have joined (Live or Unpublished). WHERE keeps the
--- enrollments made from @FromDate to the end of @ToDate and the courses of @CategoryID or of its
+-- enrollments made from @FromDate to the end of @ToDate (the day of EnrolledAt is compared, so
+-- @ToDate 9999-12-31 needs no day added and cannot overflow) and the courses of @CategoryID or of its
 -- subcategories. GROUP BY gives one row per course, with the number of enrollments, how many of
 -- them are Completed, the completion rate in percent, the number of visible reviews and their
 -- average rating. HAVING keeps the courses with at least @MinEnrollments enrollments and, when
 -- @MinAvgRating is given, an average rating of at least that value, compared with one decimal as the
 -- column shows it (4.75 shows 4.8 and passes 4.8). ORDER BY puts the best average, again as
 -- shown, first and a course without any visible review last, so two courses that both show 4.8
--- are ordered by their number of enrollments.
+-- are ordered by their number of enrollments, then by Title and CourseID so equal rows keep one order.
 -- COURSE_REVIEW is joined with LEFT JOIN and is 1:1 with ENROLLMENT, so a review never repeats an
 -- enrollment row and COUNT(*) stays the number of enrollments. ENROLLMENT is joined with an inner
 -- join, so a course without enrollments has no row, and @MinEnrollments = 0 returns the same rows as 1.
@@ -140,12 +141,12 @@ BEGIN
     LEFT JOIN dbo.COURSE_REVIEW AS r ON r.EnrollmentID = e.EnrollmentID AND r.Status = 'Visible'
     WHERE c.Status IN ('Live', 'Unpublished')
       AND (@FromDate IS NULL OR e.EnrolledAt >= @FromDate)
-      AND (@ToDate IS NULL OR e.EnrolledAt < DATEADD(DAY, 1, CAST(@ToDate AS DATETIME2(0))))
+      AND (@ToDate IS NULL OR CAST(e.EnrolledAt AS DATE) <= @ToDate)
       AND (@CategoryID IS NULL OR c.CategoryID = @CategoryID OR cat.ParentCategoryID = @CategoryID)
     GROUP BY c.CourseID, c.Title, cat.Name, c.Status
     HAVING COUNT(*) >= @MinEnrollments
        AND (@MinAvgRating IS NULL OR CAST(AVG(r.Rating) AS DECIMAL(2,1)) >= @MinAvgRating)
     ORDER BY CASE WHEN AVG(r.Rating) IS NULL THEN 1 ELSE 0 END,
-             CAST(AVG(r.Rating) AS DECIMAL(2,1)) DESC, COUNT(*) DESC, c.Title;
+             CAST(AVG(r.Rating) AS DECIMAL(2,1)) DESC, COUNT(*) DESC, c.Title, c.CourseID;
 END;
 GO

@@ -22,9 +22,12 @@ function blankToNull(value) {
   return text === '' ? null : text;
 }
 
-// course is null to add a course, or a row of GET /api/courses/:id to edit it. onSaved gets the row
-// that POST or PUT returned, or { deleted: id }. onError gets an error the API returned, so the list
+// course is null to add a course, or a row of GET /api/courses/:id to edit it. onSaved gets
+// { action, courseId } with action 'created', 'saved' or 'deleted', so the caller never has to guess
+// from its own state which request finished. onError gets an error the API returned, so the list
 // behind the dialog can reload (a course deleted in another tab gives 51020 or 51030, spec 9.4).
+// While a request runs the dialog cannot be closed and the other button stays locked, so the answer
+// always lands on the dialog it was sent from (review of 3 Dec 2026, finding U3).
 export default function CourseFormModal({ open, course: courseProp, onClose, onSaved, onError }) {
   // The caller may clear its course as it closes the dialog. Keeping the last one while the
   // dialog fades out stops "Edit course 8" from turning into "New course" on the way out.
@@ -38,6 +41,10 @@ export default function CourseFormModal({ open, course: courseProp, onClose, onS
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const editing = course !== null && course !== undefined;
+  const busy = saving || deleting;
+  const close = () => {
+    if (!busy) onClose?.();
+  };
 
   useEffect(() => {
     if (!open) return undefined;
@@ -89,7 +96,7 @@ export default function CourseFormModal({ open, course: courseProp, onClose, onS
       const result = editing
         ? await api(`/courses/${course.CourseID}`, { method: 'PUT', body: { ...body, status: values.status, actorInstructorId: instructorId } })
         : await api('/courses', { method: 'POST', body: { ...body, ownerInstructorId: instructorId } });
-      onSaved?.(result);
+      onSaved?.({ action: editing ? 'saved' : 'created', courseId: result.CourseID });
     } catch (err) {
       setSaveError(err);
       onError?.(err);
@@ -103,7 +110,7 @@ export default function CourseFormModal({ open, course: courseProp, onClose, onS
     setSaveError(null);
     try {
       await api(`/courses/${course.CourseID}`, { method: 'DELETE', query: { actorId: instructorId } });
-      onSaved?.({ deleted: course.CourseID });
+      onSaved?.({ action: 'deleted', courseId: course.CourseID });
     } catch (err) {
       setSaveError(err);
       onError?.(err);
@@ -122,15 +129,15 @@ export default function CourseFormModal({ open, course: courseProp, onClose, onS
             okText="Delete"
             okButtonProps={{ danger: true }}
             onConfirm={remove}
-            disabled={noActor}
+            disabled={noActor || busy}
           >
-            <Button danger disabled={noActor} loading={deleting}>Delete</Button>
+            <Button danger disabled={noActor || saving} loading={deleting}>Delete</Button>
           </Popconfirm>
         )}
       </span>
       <Space>
-        <Button onClick={onClose}>Cancel</Button>
-        <Button type="primary" onClick={save} loading={saving} disabled={noActor}>
+        <Button onClick={close} disabled={busy}>Cancel</Button>
+        <Button type="primary" onClick={save} loading={saving} disabled={noActor || deleting}>
           {editing ? 'Save changes' : 'Create course'}
         </Button>
       </Space>
@@ -143,7 +150,10 @@ export default function CourseFormModal({ open, course: courseProp, onClose, onS
       title={editing
         ? <Space size={12} wrap>{`Edit course ${course.CourseID}`}<StatusBadge status={course.Status} /></Space>
         : 'New course'}
-      onCancel={onClose}
+      onCancel={close}
+      closable={{ disabled: busy }}
+      mask={{ closable: !busy }}
+      keyboard={!busy}
       footer={footer}
       width={720}
       // The form stays mounted while hidden, so the reset on open never runs on a form that
@@ -169,7 +179,7 @@ export default function CourseFormModal({ open, course: courseProp, onClose, onS
       <ErrorAlert error={categoryError} style={{ marginBottom: 16 }} />
       {/* Three sections: the text a learner reads first, then the basic info, then who owns the
           course and where it stands. */}
-      <Form form={form} layout="vertical" requiredMark="optional" disabled={saving || deleting}>
+      <Form form={form} layout="vertical" requiredMark="optional" disabled={busy}>
         <div className="form-section">Course details</div>
         <Form.Item
           label="Title"

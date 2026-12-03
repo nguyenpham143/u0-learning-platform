@@ -584,13 +584,13 @@ BEGIN
     LEFT JOIN dbo.COURSE_REVIEW AS r ON r.EnrollmentID = e.EnrollmentID AND r.Status = 'Visible'
     WHERE c.Status IN ('Live', 'Unpublished')
       AND (@FromDate IS NULL OR e.EnrolledAt >= @FromDate)
-      AND (@ToDate IS NULL OR e.EnrolledAt < DATEADD(DAY, 1, CAST(@ToDate AS DATETIME2(0))))
+      AND (@ToDate IS NULL OR CAST(e.EnrolledAt AS DATE) <= @ToDate)
       AND (@CategoryID IS NULL OR c.CategoryID = @CategoryID OR cat.ParentCategoryID = @CategoryID)
     GROUP BY c.CourseID, c.Title, cat.Name, c.Status
     HAVING COUNT(*) >= @MinEnrollments
        AND (@MinAvgRating IS NULL OR CAST(AVG(r.Rating) AS DECIMAL(2,1)) >= @MinAvgRating)
     ORDER BY CASE WHEN AVG(r.Rating) IS NULL THEN 1 ELSE 0 END,
-             CAST(AVG(r.Rating) AS DECIMAL(2,1)) DESC, COUNT(*) DESC, c.Title;
+             CAST(AVG(r.Rating) AS DECIMAL(2,1)) DESC, COUNT(*) DESC, c.Title, c.CourseID;
 END;
 ```
 

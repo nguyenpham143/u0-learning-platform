@@ -10,15 +10,21 @@ GO
 -- | Rule | Table           | Statement that can break it                                  | Trigger                                    |
 -- | R13  | QUESTION_REPLY  | INSERT; UPDATE of AuthorID or QuestionID                      | trg_QUESTION_REPLY_R13_AuthorEligible      |
 -- | R14  | QUESTION_REPLY  | INSERT with IsTopAnswer = 1; UPDATE of IsTopAnswer from 0 to 1 | trg_QUESTION_REPLY_R14_MarkedByInstructor |
--- |      |                 | or of QuestionID that moves a top answer                      |                                            |
+-- |      |                 | or of QuestionID that moves a top answer. An UPDATE that      |                                            |
+-- |      |                 | writes QuestionID, or ReplyNo and IsTopAnswer, rechecks every |                                            |
+-- |      |                 | top answer it wrote                                           |                                            |
 -- | R25  | COURSE_QUESTION | INSERT; UPDATE of LessonID or EnrollmentID                    | trg_COURSE_QUESTION_R25_SameCourse         |
 -- | Keep | COURSE_QUESTION | UPDATE of EnrollmentID to an enrollment of another course     | trg_COURSE_QUESTION_KeepCourse             |
 --
 -- R13 is checked only when a reply is written (note C15 of the data dictionary): hiding an
 -- instructor or removing a TEACHES row later does not make an old reply wrong. Moving a reply to
 -- another question counts as writing it there, so R13 and R14 also run on UPDATE of QuestionID
--- (data dictionary v1.9). A moved row has no partner in deleted with the same key, so R14 treats a
--- moved top answer as newly marked.
+-- (data dictionary v1.9). R14 pairs inserted with deleted by key to tell a newly marked top answer
+-- from one that stayed, but one UPDATE can move a reply onto the key that another top answer has
+-- just left (a swap of two top answers, or of reply numbers while IsTopAnswer changes). So when a
+-- statement writes QuestionID, or ReplyNo together with IsTopAnswer, every top answer it wrote is
+-- checked again (review of 3 Dec 2026, finding S6). Renumbering replies without writing IsTopAnswer
+-- or QuestionID keeps the same reply as the top answer and is not checked.
 -- R14 needs to know who marks the top answer, and the schema has no column for it, so the
 -- application calls sp_set_session_context N'UserID' after it opens the connection and the trigger
 -- reads SESSION_CONTEXT(N'UserID') (decision D5). Any TEACHES row of the course counts, hidden or
@@ -63,6 +69,10 @@ BEGIN
     SET NOCOUNT ON;
     IF NOT (UPDATE(IsTopAnswer) OR UPDATE(QuestionID)) RETURN;
     DECLARE @ActorID INT = TRY_CAST(SESSION_CONTEXT(N'UserID') AS INT);
+    -- A statement that writes the key (QuestionID, or ReplyNo together with IsTopAnswer) can put a
+    -- reply on the key that a top answer has just left, so its row of inserted cannot be paired with
+    -- its own row of deleted. Then every top answer the statement wrote is checked (finding S6).
+    DECLARE @KeyWritten BIT = CASE WHEN UPDATE(QuestionID) OR UPDATE(ReplyNo) THEN 1 ELSE 0 END;
     DECLARE @QuestionID INT, @ReplyNo SMALLINT, @CourseID INT;
     SELECT TOP (1) @QuestionID = i.QuestionID, @ReplyNo = i.ReplyNo, @CourseID = e.CourseID
     FROM inserted AS i
@@ -70,7 +80,7 @@ BEGIN
     JOIN dbo.COURSE_QUESTION AS q ON q.QuestionID = i.QuestionID
     JOIN dbo.ENROLLMENT AS e ON e.EnrollmentID = q.EnrollmentID
     WHERE i.IsTopAnswer = 1
-      AND (d.QuestionID IS NULL OR d.IsTopAnswer = 0)
+      AND (@KeyWritten = 1 OR d.QuestionID IS NULL OR d.IsTopAnswer = 0)
       AND NOT EXISTS (SELECT 1 FROM dbo.TEACHES AS t WHERE t.InstructorID = @ActorID AND t.CourseID = e.CourseID)
     ORDER BY i.QuestionID, i.ReplyNo;
     IF @QuestionID IS NOT NULL

@@ -241,4 +241,42 @@ UPDATE dbo.COURSE_QUESTION SET EnrollmentID = 9004 WHERE QuestionID = 9003;';
 EXEC test.ExpectOk
     @Case = N'Keep passes: an UPDATE writes the same enrollment back into question 9002',
     @Sql = N'UPDATE dbo.COURSE_QUESTION SET EnrollmentID = 9002 WHERE QuestionID = 9002;';
+-- R14 when one UPDATE puts a reply on the key that a top answer has just left (added 3 Dec 2026,
+-- finding S6 of the project review of that day). inserted and deleted can only be paired by key,
+-- so the reply that arrived looked like the top answer that stayed and R14 skipped it. In the swap
+-- cases owner 7 joins course 9001 and owner 6 joins course 9002 as visible co-teachers, so R13
+-- passes for both moved replies and only R14 is left to decide. The renumbering cases touch neither
+-- AuthorID nor QuestionID, so R13 does not run.
+EXEC test.ExpectError
+    @Case = N'R14 blocked: learner 10 swaps the top answers of questions 9001 and 9002 (both reply 2) in one UPDATE',
+    @Sql = N'INSERT INTO dbo.TEACHES (InstructorID, CourseID, AssignedAt, IsOwner, IsVisible) VALUES
+    (7, 9001, ''2026-10-01 08:30:00'', 0, 1), (6, 9002, ''2026-10-01 09:30:00'', 0, 1);
+EXEC sys.sp_set_session_context @key = N''UserID'', @value = 6;
+UPDATE dbo.QUESTION_REPLY SET IsTopAnswer = 1 WHERE QuestionID = 9001 AND ReplyNo = 2;
+EXEC sys.sp_set_session_context @key = N''UserID'', @value = 10;
+UPDATE dbo.QUESTION_REPLY SET QuestionID = CASE QuestionID WHEN 9001 THEN 9002 ELSE 9001 END
+WHERE QuestionID IN (9001, 9002) AND ReplyNo = 2;',
+    @ErrorNumber = 50014, @MessageContains = N'R14: Only an instructor of course 9001 may mark reply 2 of question 9001 as the top answer, but user 10 does not teach it.';
+EXEC test.ExpectOk
+    @Case = N'R14 passes: owner 6, now also a co-teacher of course 9002, swaps the top answers of questions 9001 and 9002',
+    @Sql = N'INSERT INTO dbo.TEACHES (InstructorID, CourseID, AssignedAt, IsOwner, IsVisible) VALUES
+    (7, 9001, ''2026-10-01 08:30:00'', 0, 1), (6, 9002, ''2026-10-01 09:30:00'', 0, 1);
+EXEC sys.sp_set_session_context @key = N''UserID'', @value = 6;
+UPDATE dbo.QUESTION_REPLY SET IsTopAnswer = 1 WHERE QuestionID = 9001 AND ReplyNo = 2;
+UPDATE dbo.QUESTION_REPLY SET QuestionID = CASE QuestionID WHEN 9001 THEN 9002 ELSE 9001 END
+WHERE QuestionID IN (9001, 9002) AND ReplyNo = 2;';
+EXEC test.ExpectError
+    @Case = N'R14 blocked: with nobody signed in, one UPDATE swaps the numbers of replies 1 and 2 of question 9002 and makes the reply of learner 11 the top answer',
+    @Sql = N'EXEC sys.sp_set_session_context @key = N''UserID'', @value = NULL;
+UPDATE dbo.QUESTION_REPLY SET ReplyNo = 3 - ReplyNo, IsTopAnswer = CASE WHEN ReplyNo = 1 THEN 1 ELSE 0 END WHERE QuestionID = 9002;',
+    @ErrorNumber = 50014, @MessageContains = N'R14: Only an instructor of course 9002 may mark reply 2 of question 9002 as the top answer, but no user is set';
+EXEC test.ExpectOk
+    @Case = N'R14 passes: owner 7 swaps the numbers of replies 1 and 2 of question 9002 and makes the reply of learner 11 the top answer',
+    @Sql = N'EXEC sys.sp_set_session_context @key = N''UserID'', @value = 7;
+UPDATE dbo.QUESTION_REPLY SET ReplyNo = 3 - ReplyNo, IsTopAnswer = CASE WHEN ReplyNo = 1 THEN 1 ELSE 0 END WHERE QuestionID = 9002;';
+EXEC test.ExpectOk
+    @Case = N'R14 passes: with nobody signed in, replies 1 and 2 of question 9002 swap numbers only, so the top answer stays the same reply',
+    @Sql = N'EXEC sys.sp_set_session_context @key = N''UserID'', @value = NULL;
+UPDATE dbo.QUESTION_REPLY SET ReplyNo = 3 - ReplyNo WHERE QuestionID = 9002;';
+EXEC sys.sp_set_session_context @key = N'UserID', @value = NULL;
 GO

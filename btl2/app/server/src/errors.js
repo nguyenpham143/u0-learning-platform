@@ -65,6 +65,14 @@ export function toHttpError(err) {
   if (err?.type === 'entity.too.large') {
     return { status: 413, body: { code: 'PAYLOAD_TOO_LARGE', message: 'The request body is larger than the server accepts (100 kB).' } };
   }
+  // A body that express.json() cannot decode: a charset other than UTF-8, or a Content-Encoding it
+  // does not take. Both carry 415 and concern the body, not the address (review 3 Dec 2026, L5).
+  if (err?.type === 'charset.unsupported' || err?.type === 'encoding.unsupported') {
+    return {
+      status: 415,
+      body: { code: 'BAD_REQUEST', message: 'The request body must be JSON in UTF-8, without a content encoding the server does not accept.' },
+    };
+  }
   // Any other 4xx that Express raises before a route runs, for example a path parameter with a
   // broken percent escape, which the router tags with status 400.
   if (Number.isInteger(err?.status) && err.status >= 400 && err.status < 500) {

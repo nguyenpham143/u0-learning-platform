@@ -20,6 +20,13 @@ const DEFAULT_SORT = { by: 'CreatedAt', dir: 'DESC' };
 
 const NO_ACTOR = 'Choose an instructor in Acting as first.';
 
+// The toast for each action that the dialog of screen 3.1 reports through onSaved.
+const SAVED_MESSAGES = {
+  created: (id) => `Course ${id} was created as a Draft.`,
+  saved: (id) => `Course ${id} was saved.`,
+  deleted: (id) => `Course ${id} was deleted.`,
+};
+
 // The table pages the rows of usp_Course_Search in the browser (spec 9.4).
 const PAGE_SIZE = 10;
 
@@ -57,7 +64,11 @@ export default function CourseListPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [categories, setCategories] = useState([]);
+  // Its own state, so a later successful /courses call does not wipe it (review 3 Dec 2026, U4).
+  const [categoryError, setCategoryError] = useState(null);
   const [busyId, setBusyId] = useState(null);
+  // The row whose Edit is fetching the full course; apart from busyId, which the row actions use.
+  const [editLoadingId, setEditLoadingId] = useState(null);
   const [dialog, setDialog] = useState({ open: false, course: null });
 
   // Only the answer of the latest request is shown, whatever order the answers arrive in.
@@ -91,8 +102,8 @@ export default function CourseListPage() {
   useEffect(() => {
     let active = true;
     api('/lookups/categories')
-      .then((result) => { if (active) setCategories(result); })
-      .catch((err) => { if (active) setError(err); });
+      .then((result) => { if (active) { setCategories(result); setCategoryError(null); } })
+      .catch((err) => { if (active) setCategoryError(err); });
     return () => { active = false; };
   }, []);
 
@@ -140,25 +151,35 @@ export default function CourseListPage() {
     `Course ${row.CourseID} was deleted.`,
   );
 
-  // The list rows carry no Description, so the dialog gets the full row first.
+  // The list rows carry no Description, so the dialog gets the full row first. Only the latest Edit
+  // click may open the dialog: an older answer that arrives late is dropped, and so is one that
+  // arrives after New course opened the dialog (review of 3 Dec 2026, finding U6).
+  const lastEdit = useRef(0);
   const openEdit = async (row) => {
-    setBusyId(row.CourseID);
+    const request = ++lastEdit.current;
+    setEditLoadingId(row.CourseID);
     try {
       const course = await api(`/courses/${row.CourseID}`);
-      setDialog({ open: true, course });
+      if (request === lastEdit.current) setDialog({ open: true, course });
     } catch (err) {
-      showError(err);
-      load();
+      if (request === lastEdit.current) {
+        showError(err);
+        load();
+      }
     } finally {
-      setBusyId(null);
+      if (request === lastEdit.current) setEditLoadingId(null);
     }
   };
 
-  const onSaved = (result) => {
+  const openNew = () => {
+    lastEdit.current += 1;
+    setEditLoadingId(null);
+    setDialog({ open: true, course: null });
+  };
+
+  const onSaved = ({ action, courseId }) => {
     setDialog({ open: false, course: null });
-    if (result?.deleted) message.success(`Course ${result.deleted} was deleted.`);
-    else if (dialog.course) message.success(`Course ${result.CourseID} was saved.`);
-    else message.success(`Course ${result.CourseID} was created as a Draft.`);
+    message.success(SAVED_MESSAGES[action](courseId));
     load();
   };
 
@@ -226,7 +247,7 @@ export default function CourseListPage() {
       title: 'Actions',
       render: (_, row) => (
         <Space size={8} wrap={false}>
-          <Button size="small" onClick={() => openEdit(row)} loading={busyId === row.CourseID && !dialog.open}>Edit</Button>
+          <Button size="small" onClick={() => openEdit(row)} loading={editLoadingId === row.CourseID} disabled={busyId === row.CourseID}>Edit</Button>
           <Popconfirm
             title={`Delete course ${row.CourseID}?`}
             description={<div style={{ maxWidth: 320 }}>{DELETE_RULE}</div>}
@@ -251,7 +272,7 @@ export default function CourseListPage() {
       <Space wrap style={{ width: '100%', justifyContent: 'space-between', marginBottom: 8 }}>
         <Typography.Title level={3} style={{ margin: 0 }}>Courses</Typography.Title>
         <Tooltip title={noActor ? NO_ACTOR : undefined}>
-          <Button type="primary" disabled={noActor} onClick={() => setDialog({ open: true, course: null })}>
+          <Button type="primary" disabled={noActor} onClick={openNew}>
             New course
           </Button>
         </Tooltip>
@@ -312,6 +333,7 @@ export default function CourseListPage() {
         </Button>
       </div>
 
+      <ErrorAlert error={categoryError} style={{ marginBottom: 16 }} />
       <ErrorAlert error={error} style={{ marginBottom: 16 }} />
       <Table
         rowKey="CourseID"

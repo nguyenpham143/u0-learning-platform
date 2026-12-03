@@ -1,8 +1,11 @@
 // Tests of toHttpError (plan B12 step 4). Run with: npm test
-import { test } from 'node:test';
+import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import sql from 'mssql';
+import { createApp } from '../src/app.js';
 import { constraintName, toHttpError } from '../src/errors.js';
+
+const UNSUPPORTED_BODY = 'The request body must be JSON in UTF-8, without a content encoding the server does not accept.';
 
 // Builds the RequestError that mssql raises for a failed statement, with its SQL Server number.
 function requestError(number, message) {
@@ -66,4 +69,72 @@ test('a path that cannot be decoded (URIError tagged 400 by the router) becomes 
   const { status, body } = toHttpError(err);
   assert.equal(status, 400);
   assert.deepEqual(body, { code: 'BAD_REQUEST', message: 'The address of the request is not valid.' });
+});
+
+// Added 3 Dec 2026 after the project review of that day (findings L5 and L6): the error shapes that
+// had no direct case yet, each checked on toHttpError and, where Express raises it, through the app.
+test('a THROW of a trigger (50014) and of a procedure of 2.3 (52011) become 400 with the message word for word', () => {
+  for (const [number, message] of [
+    [50014, 'R14: Only an instructor of course 1 may mark reply 2 of question 4 as the top answer, but user 10 does not teach it.'],
+    [52011, 'FromDate 2026-10-20 is after ToDate 2026-10-10.'],
+  ]) {
+    assert.deepEqual(toHttpError(requestError(number, message)), { status: 400, body: { code: number, message } });
+  }
+});
+
+test('numbers just outside 50001 to 52099 are not passed through as messages of the group', () => {
+  for (const number of [50000, 52100]) {
+    assert.deepEqual(toHttpError(requestError(number, 'not ours')), { status: 500, body: { code: 'INTERNAL', message: 'Unexpected database error.' } });
+  }
+});
+
+test('2601 on the unique index UX_TEACHES_R03_OneOwner becomes 409 with the sentence of the table', () => {
+  const err = requestError(2601, "Cannot insert duplicate key row in object 'dbo.TEACHES' with unique index 'UX_TEACHES_R03_OneOwner'. The duplicate key value is (8).");
+  assert.deepEqual(toHttpError(err), { status: 409, body: { code: 2601, message: 'A course can have only one owner (rule 3).' } });
+});
+
+test('a body that is not valid JSON (entity.parse.failed) becomes 400', () => {
+  const err = Object.assign(new SyntaxError('Unexpected token'), { type: 'entity.parse.failed', status: 400, statusCode: 400 });
+  assert.deepEqual(toHttpError(err), { status: 400, body: { code: 'BAD_REQUEST', message: 'The request body is not valid JSON.' } });
+});
+
+test('a body in a charset or encoding express.json does not take becomes 415 with a sentence about the body', () => {
+  for (const type of ['charset.unsupported', 'encoding.unsupported']) {
+    const err = Object.assign(new Error('unsupported'), { type, status: 415, statusCode: 415 });
+    assert.deepEqual(toHttpError(err), { status: 415, body: { code: 'BAD_REQUEST', message: UNSUPPORTED_BODY } });
+  }
+});
+
+describe('through the app, before any route asks for a connection', () => {
+  let server;
+  let base;
+  before(async () => {
+    server = createApp().listen(0);
+    await new Promise((resolve) => server.once('listening', resolve));
+    base = `http://localhost:${server.address().port}/api`;
+  });
+  after(() => server.close());
+
+  const send = async (path, init) => {
+    const response = await fetch(`${base}${path}`, init);
+    return { status: response.status, body: await response.json() };
+  };
+
+  test('an unknown /api route answers 404 NOT_FOUND naming the method and path', async () => {
+    assert.deepEqual(await send('/no-such-route?x=1'), {
+      status: 404, body: { code: 'NOT_FOUND', message: 'No API route for GET /api/no-such-route?x=1.' },
+    });
+  });
+
+  test('a POST body that is not valid JSON answers 400', async () => {
+    assert.deepEqual(await send('/courses', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"title": ' }), {
+      status: 400, body: { code: 'BAD_REQUEST', message: 'The request body is not valid JSON.' },
+    });
+  });
+
+  test('a JSON body declared as latin1 answers 415 with the sentence about the body', async () => {
+    assert.deepEqual(await send('/courses', { method: 'POST', headers: { 'Content-Type': 'application/json; charset=latin1' }, body: '{}' }), {
+      status: 415, body: { code: 'BAD_REQUEST', message: UNSUPPORTED_BODY },
+    });
+  });
 });

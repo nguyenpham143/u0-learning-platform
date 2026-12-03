@@ -349,4 +349,30 @@ CREATE TABLE #s (Pos INT IDENTITY(1,1), CourseID INT, Title NVARCHAR(120), Categ
 INSERT INTO #s EXEC dbo.usp_Course_Statistics ;
 DECLARE @got NVARCHAR(1000) = COALESCE((SELECT STRING_AGG(CONCAT(CourseID, N'':'', EnrollmentCount, N''/'', CompletedCount, N''/'', CompletionRate, N''/'', ReviewCount, N''/'', COALESCE(CAST(AverageRating AS NVARCHAR(5)), N''NULL'')), N'' '') WITHIN GROUP (ORDER BY Pos) FROM #s), N'''');
 IF @got <> N''1:6/1/16.7/4/4.8 3:3/0/0.0/3/4.8 2:5/2/40.0/3/3.5 4:1/0/0.0/1/3.0 5:2/1/50.0/1/2.5'' THROW 59999, @got, 1;';
+-- Added 3 Dec 2026 after the project review of that day. L4: the widest period a DATE can hold
+-- must not overflow when the procedure works out the end of @ToDate. L3: a title that really holds
+-- %, _, [ and \ is found when the keyword holds them, the backslash case included, so dropping any
+-- REPLACE of the keyword makes a case fail. Course 9001 is built inside the case and rolled back.
+EXEC test.ExpectOk
+    @Case = N'2.3 Statistics: FromDate 1 Jan 0001 and ToDate 31 Dec 9999, the widest DATE range, keep every enrollment without an overflow',
+    @Sql = N'CREATE TABLE #s (Pos INT IDENTITY(1,1), CourseID INT, Title NVARCHAR(120), CategoryName NVARCHAR(100), Status VARCHAR(20),
+    EnrollmentCount INT, CompletedCount INT, CompletionRate DECIMAL(5,1), ReviewCount INT, AverageRating DECIMAL(2,1));
+INSERT INTO #s EXEC dbo.usp_Course_Statistics @FromDate = ''0001-01-01'', @ToDate = ''9999-12-31'';
+DECLARE @got NVARCHAR(1000) = COALESCE((SELECT STRING_AGG(CONCAT(CourseID, N'':'', EnrollmentCount, N''/'', CompletedCount, N''/'', CompletionRate, N''/'', ReviewCount, N''/'', COALESCE(CAST(AverageRating AS NVARCHAR(5)), N''NULL'')), N'' '') WITHIN GROUP (ORDER BY Pos) FROM #s), N'''');
+IF @got <> N''3:3/0/0.0/2/4.8 1:6/1/16.7/4/4.5 2:5/2/40.0/3/3.5 4:1/0/0.0/1/3.0 5:2/1/50.0/1/2.5'' THROW 59999, @got, 1;';
+EXEC test.ExpectOk
+    @Case = N'2.3 Search: the keywords 100%, a_b, [x], C:\t and C:\ find only course 9001, whose title holds them as text',
+    @Sql = N'SET IDENTITY_INSERT dbo.COURSE ON;
+INSERT INTO dbo.COURSE (CourseID, Title, Language, Status, CreatedAt, CategoryID) VALUES
+    (9001, N''Save 100% on a_b [x] in C:\temp or C:\'', N''English'', ''Draft'', ''2026-11-01 08:00:00'', 5);
+SET IDENTITY_INSERT dbo.COURSE OFF;
+CREATE TABLE #r (Pos INT IDENTITY(1,1), CourseID INT, Title NVARCHAR(120), Subtitle NVARCHAR(160), Level VARCHAR(20), Language NVARCHAR(40), Status VARCHAR(20),
+    CategoryID INT, CategoryName NVARCHAR(100), ParentCategoryName NVARCHAR(100), OwnerID INT, OwnerName NVARCHAR(110), CreatedAt DATETIME2(0), PublishedAt DATETIME2(0));
+INSERT INTO #r EXEC dbo.usp_Course_Search @Keyword = N''100%'';
+INSERT INTO #r EXEC dbo.usp_Course_Search @Keyword = N''a_b'';
+INSERT INTO #r EXEC dbo.usp_Course_Search @Keyword = N''[x]'';
+INSERT INTO #r EXEC dbo.usp_Course_Search @Keyword = N''C:\t'';
+INSERT INTO #r EXEC dbo.usp_Course_Search @Keyword = N''C:\'';
+DECLARE @got NVARCHAR(400) = COALESCE((SELECT STRING_AGG(CAST(CourseID AS NVARCHAR(10)), N'','') WITHIN GROUP (ORDER BY Pos) FROM #r), N'''');
+IF @got <> N''9001,9001,9001,9001,9001'' THROW 59999, @got, 1;';
 GO

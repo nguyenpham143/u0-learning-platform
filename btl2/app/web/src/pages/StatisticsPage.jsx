@@ -18,8 +18,11 @@ const day = (value) => (value ? value.format('YYYY-MM-DD') : null);
 
 const muted = (text) => <Typography.Text type="secondary">{text}</Typography.Text>;
 
-// Only the answer of the latest request is kept, whatever order the answers arrive in.
-function useLatest(load, deps) {
+// Only the answer of the latest request is kept, whatever order the answers arrive in. A new
+// request drops the old error and, unless keepData is set, the old data, so nothing is shown next
+// to inputs it was not computed for (review of 3 Dec 2026, finding U5). The course table keeps its
+// rows under the loading spinner, because they do not depend on any other input on screen.
+function useLatest(load, deps, { keepData = false } = {}) {
   const [state, setState] = useState({ data: null, loading: false, error: null });
   const last = useRef(0);
   useEffect(() => {
@@ -29,7 +32,7 @@ function useLatest(load, deps) {
       setState({ data: null, loading: false, error: null });
       return;
     }
-    setState((current) => ({ ...current, loading: true }));
+    setState((current) => ({ data: keepData ? current.data : null, loading: true, error: null }));
     run
       .then((data) => { if (request === last.current) setState({ data, loading: false, error: null }); })
       .catch((error) => { if (request === last.current) setState({ data: null, loading: false, error }); });
@@ -58,6 +61,7 @@ function CourseStatistics() {
   const { data, loading, error } = useLatest(
     () => (reversed ? null : api('/statistics/courses', { query: { categoryId, from, to, minEnrollments, minAvgRating } })),
     [categoryId, from, to, minEnrollments, minAvgRating, reversed],
+    { keepData: true },
   );
 
   const filtered = categoryId !== null || range !== null || minEnrollments !== null || minAvgRating !== null;
@@ -171,6 +175,8 @@ function CourseStatistics() {
 function streakSentence(value, asOf) {
   if (value === -1) return { type: 'error', text: 'This learner does not exist.' };
   if (value === -2) return { type: 'warning', text: 'Choose an As of date to count the streak.' };
+  // A count only makes sense next to the date it was counted for.
+  if (!asOf) return null;
   if (value === 0) return { type: 'info', text: `No streak: no lesson was completed on ${asOf} or the day before.` };
   return { type: 'success', text: `${value} ${value === 1 ? 'day' : 'days'} in a row with at least one completed lesson, up to ${asOf}.` };
 }
