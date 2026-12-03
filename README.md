@@ -5,11 +5,11 @@ Hai bài tập lớn môn Hệ cơ sở dữ liệu, HCMUT, học kỳ 261, trê
 | Bài | Trạng thái | Ở đâu |
 | --- | --- | --- |
 | BTL1: khảo sát Udemy, mô tả hệ thống, 25 ràng buộc ngữ nghĩa, EERD, lược đồ quan hệ | Đã nộp (bản chính là dự án Overleaf 17 trang) | `btl1/` |
-| BTL2: cài U0 trên SQL Server 2022, chín đối tượng SQL của phần 2, web app ba màn hình | Đang làm; tiến độ ở mục Tình hình hiện tại và bảng Tiến độ của `btl2/docs/ke-hoach-btl2.md` | `btl2/` |
+| BTL2: cài U0 trên SQL Server 2022, chín đối tượng SQL của phần 2, web app ba màn hình | Đang soát: mọi task đã lên `main` ngày 3/12/2026, hạn nộp 6/12/2026; tiến độ ở mục Tình hình hiện tại và bảng Tiến độ của `btl2/docs/ke-hoach-btl2.md` | `btl2/` |
 
 ## Bắt đầu
 
-Bạn mới trong nhóm làm theo mục "Lần đầu trên một máy" của [AGENTS.md](AGENTS.md): cài SQL Server, go-sqlcmd, Node.js, Python, Git và GitHub CLI, đăng nhập `gh`, clone repo, tạo `btl2/.env`, chạy `python tools/chay_btl2.py dung`. Sau đó chỉ cần nói với agent của mình (Claude Code, Codex, Copilot hay Cursor): "soát cụm Quiz", "soát mục 2.1", "chạy thử", "nộp bài". Từ 30/11/2026 vai A viết mọi task, vai B đến E soát cụm và mục của vai mình. Agent đọc `AGENTS.md` và tự lo nhánh, test, commit và pull request; không ai phải mở GitHub trên web. Bảng task, vai và file được sửa cũng nằm trong `AGENTS.md`.
+Bạn mới trong nhóm làm theo mục "Lần đầu trên một máy" của [AGENTS.md](AGENTS.md): cài SQL Server, go-sqlcmd, Node.js, Python, Git và GitHub CLI, đăng nhập `gh`, clone repo, tạo `btl2/.env`, chạy `python tools/chay_btl2.py dung`. Sau đó chỉ cần nói với agent của mình (Claude Code, Codex, Copilot, Cursor, Antigravity hay Gemini CLI): "soát phần của mình", "soát cụm Quiz", "soát mục 2.1", "chạy thử", "nộp bài". Từ 30/11/2026 vai A viết mọi task, vai B đến E soát cụm và mục của vai mình; từ 3/12/2026 mọi task đã lên `main` nên soát được ngay. Agent đọc `AGENTS.md` và tự lo nhánh, test, commit và pull request; không ai phải mở GitHub trên web. Bảng task, vai và file được sửa cũng nằm trong `AGENTS.md`.
 
 ## Cấu trúc thư mục
 
@@ -17,7 +17,9 @@ Bạn mới trong nhóm làm theo mục "Lần đầu trên một máy" của [A
 README.md            file này
 AGENTS.md            luật và quy trình cho mọi agent: bản đồ, việc từng vai, bắt đầu, soát cụm, chạy thử, nộp bài, ghép bài
 CLAUDE.md            phần riêng của người tích hợp cho Claude Code (nạp AGENTS.md)
-btl2/                BTL2, đang làm
+GEMINI.md            cho Gemini CLI, chỉ trỏ về AGENTS.md
+.github/             copilot-instructions.md cho Copilot, chỉ trỏ về AGENTS.md
+btl2/                BTL2, đang soát
 ├── .env.example     mẫu thông tin kết nối; mỗi máy chép thành btl2/.env (không lên repo)
 ├── sql/             00 đến 09 chạy theo tên file; tests/ và demo/
 ├── app/server/      API Express, cổng 3001

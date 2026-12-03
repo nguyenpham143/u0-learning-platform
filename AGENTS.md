@@ -1,10 +1,10 @@
 # AGENTS.md
 
-Hướng dẫn chung cho mọi agent lập trình (Claude Code, Codex, Copilot, Cursor) làm việc trong repo này. Người dùng của agent là một trong năm thành viên nhóm 5. Đọc hết file này trước khi sửa gì. Từ 30/11/2026 người tích hợp (vai A) cùng agent của mình làm mọi task; bốn thành viên còn lại chỉ soát. Người dùng chỉ nói việc bằng lời ("soát cụm Quiz", "soát mục 2.1", "chạy thử", "nộp bài"; riêng người tích hợp có thêm "bắt đầu B22" và "ghép bài"); agent tự lo git và GitHub theo các bảng dưới đây, không bắt người dùng mở GitHub trên web.
+Hướng dẫn chung cho mọi agent lập trình (Claude Code, Codex, Copilot, Cursor, Antigravity, Gemini CLI) làm việc trong repo này. Codex, Cursor và Antigravity đọc thẳng file này; Claude Code đọc qua `CLAUDE.md`, Gemini CLI qua `GEMINI.md`, Copilot qua `.github/copilot-instructions.md`, và ba file đó chỉ trỏ về đây. Người dùng của agent là một trong năm thành viên nhóm 5. Đọc hết file này trước khi sửa gì. Từ 30/11/2026 người tích hợp (vai A) cùng agent của mình làm mọi task; bốn thành viên còn lại chỉ soát. Người dùng chỉ nói việc bằng lời ("soát cụm Quiz", "soát mục 2.1", "chạy thử", "nộp bài"; riêng người tích hợp có thêm "bắt đầu B22" và "ghép bài"); agent tự lo git và GitHub theo các bảng dưới đây, không bắt người dùng mở GitHub trên web.
 
 ## Repo này là gì
 
-Bài tập lớn môn Hệ cơ sở dữ liệu (CO2014, HCMUT, học kỳ 261) của nhóm 5, đề Online Learning Platform. BTL1 đã nộp: thiết kế cơ sở dữ liệu U0 (EERD, lược đồ quan hệ, 25 ràng buộc ngữ nghĩa). BTL2 đang làm: cài U0 trên SQL Server 2022, viết chín đối tượng SQL của phần 2 và một web app ba màn hình nối cơ sở dữ liệu thật.
+Bài tập lớn môn Hệ cơ sở dữ liệu (CO2014, HCMUT, học kỳ 261) của nhóm 5, đề Online Learning Platform. BTL1 đã nộp: thiết kế cơ sở dữ liệu U0 (EERD, lược đồ quan hệ, 25 ràng buộc ngữ nghĩa). BTL2 đang làm: cài U0 trên SQL Server 2022, viết chín đối tượng SQL của phần 2 và một web app ba màn hình nối cơ sở dữ liệu thật. Từ 3/12/2026 mọi task viết của BTL2 đã lên `main` và nhóm đang ở giai đoạn soát (B30); hạn nộp là Chủ Nhật 6/12/2026, nên bài soát cần lên pull request sớm để người tích hợp kịp sửa lỗi tìm ra.
 
 ## Bản đồ thư mục
 
@@ -125,13 +125,13 @@ Người dùng là vai B đến E nói câu này thì agent không làm các bư
 
 | Bước | Việc | Đúng khi |
 | --- | --- | --- |
-| 1 | Hỏi người dùng giữ vai nào rồi tra bảng Soát để biết cụm. `git switch main`, `git pull`, `git switch -c soat-cum-quiz` (tên cụm không dấu như tên trang trong bảng; cụm Tài khoản dùng `soat-cum-tai-khoan`), rồi `python tools/chay_btl2.py dung` | Đang ở nhánh soát, `dung` chạy sạch |
-| 2 | Với từng ràng buộc của cụm, đặt câu chữ 1.3 cạnh mục 6 của đặc tả, vế khai báo trong `01-tables.sql` và trigger. Ghi lại chỗ cài đặt chặn ít hơn câu chữ (để lọt) hoặc chặn nhiều hơn (chặn điều 1.3 cho phép) | Mỗi ràng buộc có nhận xét khớp hoặc lệch |
+| 1 | Tìm vai của người dùng: lấy tài khoản GitHub bằng `gh api user --jq .login`, dò bảng tài khoản ở mục Vai và phân công gợi ý của `btl2/docs/ke-hoach-btl2.md`, rồi hỏi người dùng xác nhận. Tra bảng Soát để biết cụm. `git switch main`, `git pull`, `git switch -c soat-cum-quiz` (tên cụm không dấu như tên trang trong bảng; cụm Tài khoản dùng `soat-cum-tai-khoan`), rồi `python tools/chay_btl2.py dung` | Đang ở nhánh soát, `dung` chạy sạch |
+| 2 | Đọc trước bảng phát hiện và phần xử lý của hai bản rà soát dự án (mục 3 và 8 của `btl2/docs/ra-soat-du-an-2026-12-01.md`, mục 3 và 6 của `btl2/docs/ra-soat-du-an-2026-12-03.md`): lỗi đã sửa thì chỉ kiểm lại xem đã hết chưa, không báo lại như lỗi mới. Rồi với từng ràng buộc của cụm, đặt câu chữ 1.3 cạnh mục 6 của đặc tả, vế khai báo trong `01-tables.sql` và trigger. Ghi lại chỗ cài đặt chặn ít hơn câu chữ (để lọt) hoặc chặn nhiều hơn (chặn điều 1.3 cho phép) | Mỗi ràng buộc có nhận xét khớp hoặc lệch |
 | 3 | Tìm thao tác lọt: với mỗi bảng mà ràng buộc chạm tới, xét INSERT, UPDATE (kể cả đổi khóa ngoại sang dòng khác), DELETE ở bảng cha lẫn bảng con, và câu lệnh chạm nhiều dòng; so với các case đã có trong file test | Có danh sách thao tác chưa có case |
 | 4 | Biến mỗi chỗ lệch ở bước 2 và mỗi thao tác ở bước 3 thành một case ở cuối file test cụm, trước dòng `GO` cuối, theo mẫu các case sẵn có: dòng tự dựng thêm dùng khóa từ 9001 trở lên mà file chưa dùng, case chặn truyền `@MessageContains`, và mỗi case chặn chỉ phạm đúng một ràng buộc vì nhiều trigger trên một bảng chạy không theo thứ tự nào (chú thích đầu file test giải thích thêm) | `python tools/chay_btl2.py test test-03-quizzes.sql` chạy hết, không có lỗi SQL |
 | 5 | Case mới FAIL thì kiểm lại: case chỉ phạm đúng một ràng buộc, dữ liệu đúng như mình nghĩ. Vẫn FAIL thì đó là lỗi thật: giữ case, không sửa trigger | Mỗi case FAIL có một câu giải thích |
 | 6 | Soát dữ liệu mẫu của cụm: dòng nào vô lý so với nghiệp vụ, thiếu gì cho demo mục phần 2 mình soát | Có nhận xét |
-| 7 | Viết trang giải thích của cụm (tên ở bảng Soát): vế nào khai báo, vế nào trigger và vì sao, thao tác DML được kiểm, rồi mục "Kết quả soát" gom nhận xét của bước 2, 3, 5, 6. Soát cụm Tài khoản thì bỏ bước này | Trang đủ các phần |
+| 7 | Viết trang giải thích của cụm (tên ở bảng Soát), theo dàn mục của trang mẫu `btl2/docs/giai-thich/cum-tai-khoan.md`: vế nào khai báo, vế nào trigger và vì sao, thao tác DML được kiểm, rồi mục "Kết quả soát" gom nhận xét của bước 2, 3, 5, 6. Soát cụm Tài khoản thì bỏ bước này | Trang đủ các phần |
 | 8 | Nộp như mục Nộp bài, commit và tiêu đề dạng "Soát cụm Quiz: <một câu>". Dòng Test của thân pull request ghi dòng kết quả cuối và tên từng case FAIL kèm một câu lý do; soát cụm Tài khoản thì chép nhận xét vào dòng "Còn dở hoặc cần hỏi" | Có link pull request |
 
 Soát mục phần 2 đi đúng tám bước trên, chỉ khác ở các bước sau.
@@ -143,8 +143,10 @@ Soát mục phần 2 đi đúng tám bước trên, chỉ khác ở các bước
 | 3 | Tìm đầu vào chưa có case: tham số NULL, giá trị biên, mã không tồn tại, từng số lỗi của mục ở 5.4 và 8.x. Mục có trigger thì xét thêm các thao tác DML như soát cụm |
 | 4 | Case thêm vào cuối file test của mục (cột File được sửa) |
 | 6 | Chạy file demo của mục và đọc kết quả có đúng nghiệp vụ không. Mục có phần ứng dụng đi kèm đã lên `main` thì chạy ứng dụng (mục Chạy thử), thử các thao tác ở mục 9.x của đặc tả và các tình huống của bảng Điểm dễ hỏng cần chặn trong kế hoạch |
-| 7 | Viết trang `muc-2-x.md` theo bước 2 của B30 trong kế hoạch (mục đích nghiệp vụ, đối tượng SQL và bảng liên quan, thao tác DML ảnh hưởng, cách chạy demo, ba câu giảng viên có thể hỏi kèm câu trả lời), rồi mục "Kết quả soát" |
+| 7 | Viết trang `muc-2-x.md` theo bước 2 của B30 trong kế hoạch và dàn mục của trang mẫu `btl2/docs/giai-thich/muc-2-2-1.md` (mục đích nghiệp vụ, đối tượng SQL và bảng liên quan, thao tác DML ảnh hưởng, cách chạy demo, ba câu giảng viên có thể hỏi kèm câu trả lời), rồi mục "Kết quả soát" |
 | 8 | Commit và tiêu đề dạng "Soát mục 2.1: <một câu>" |
+
+Người dùng nói "soát phần của mình" thì agent làm lần lượt mọi dòng của vai đó trong hai bảng Soát, cụm trước rồi tới mục. Vai B có ba dòng (cụm Tài khoản kèm R06, cụm Khóa học, mục 2.1 cùng màn hình 3.1); vai C, D, E mỗi vai hai dòng. Mỗi dòng đi tám bước trên với một nhánh và một pull request riêng; xong dòng nào thì báo link pull request của dòng đó rồi mới quay về bước 1 cho dòng sau.
 
 ### Chạy thử (người dùng nói "chạy thử")
 
