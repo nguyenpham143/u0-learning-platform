@@ -1,6 +1,6 @@
 # Kịch bản demo BTL2 (bản nháp cho B31)
 
-Bản nháp này viết ở B33 ngày 1/12/2026, đi theo thứ tự phiếu chấm từ 1.1 đến 3.3. Lệnh SQL và kết quả lấy từ lần chạy trên `main` cùng ngày (`test` 12 file 499 PASS); thao tác ứng dụng lấy từ mười lăm tình huống của B29 và ảnh B26 đến B28, cũng chụp ngày 1/12. Ai trình bày phần nào, demo bao lâu và trên máy nào là việc của B31: anh chốt khi có H1 và H3. Diễn tập xong thì sửa file này theo những gì thấy thật.
+Bản nháp này viết ở B33 ngày 1/12/2026, đi theo thứ tự phiếu chấm từ 1.1 đến 3.3. Lệnh SQL và kết quả lấy từ lần chạy trên `main` cùng ngày (`test` 12 file 499 PASS). Ngày 2/12, sau lượt rà soát và hai trigger giữ, hai con số toàn cục đổi theo `main` ở 51fcc69: `test` 12 file 521 PASS và 38 trigger trong catalog (ảnh B05-1 đã chụp lại); sáu demo vẫn thoát 0 trên commit đó, còn chữ in ra ghi trong các bảng dưới là của lần chạy 1/12. Thao tác ứng dụng lấy từ mười lăm tình huống của B29 và ảnh B26 đến B28, cũng chụp ngày 1/12. Ai trình bày phần nào, demo bao lâu và trên máy nào là việc của B31: anh chốt khi có H1 và H3. Diễn tập xong thì sửa file này theo những gì thấy thật.
 
 Chữ trong cột "Kết quả đúng" là chữ máy in ra, để người trình bày đọc được ngay chỗ đáng chú ý. Mỗi bước chặn của SQL in một dòng `Blocked with error <số>: <thông báo>`; mỗi bước cho qua in bảng trước và sau.
 
@@ -20,7 +20,7 @@ Không chạy `test` trong buổi demo, vì nó dựng lại database cho từng
 
 | Phiếu chấm | Làm gì | Kết quả đúng |
 | --- | --- | --- |
-| 1.1 Bảng, kiểu dữ liệu, ràng buộc khai báo | Mở `01-tables.sql` ở bảng COURSE: kiểu cột, CHECK của Status và CK_COURSE_LivePublishedAt, khóa ngoại; rồi bảng TEACHES với mục lọc duy nhất `UX_TEACHES_R03_OneOwner` | Đọc mã, không chạy. Số liệu toàn database ở ảnh B05-1: 25 bảng, 25 khóa chính, 34 khóa ngoại, 40 CHECK, 8 UNIQUE, 4 mục lọc duy nhất, 36 trigger |
+| 1.1 Bảng, kiểu dữ liệu, ràng buộc khai báo | Mở `01-tables.sql` ở bảng COURSE: kiểu cột, CHECK của Status và CK_COURSE_LivePublishedAt, khóa ngoại; rồi bảng TEACHES với mục lọc duy nhất `UX_TEACHES_R03_OneOwner` | Đọc mã, không chạy. Số liệu toàn database ở ảnh B05-1: 25 bảng, 25 khóa chính, 34 khóa ngoại, 40 CHECK, 8 UNIQUE, 4 mục lọc duy nhất, 38 trigger (33 trigger ràng buộc, 5 trigger tính Score, Passed) |
 | 1.1 Ràng buộc ngữ nghĩa | `python3 tools/chay_btl2.py demo demo-constraints.sql` | Năm cụm, 17 bước chặn và 6 bước cho qua. Ví dụ `Blocked with error 50003: R03: Course 1 would have no owner.`, `Blocked with error 50005: R05: Course 4 has been Live since 2026-09-10 10:00, so its topics cannot change (topic 9).` Số lỗi là 50000 cộng số ràng buộc |
 | 1.2 Dữ liệu mẫu | `python3 tools/chay_btl2.py dem` | 25 dòng tên bảng kèm số dòng, cuối cùng `dem: 25 of 25 tables, 0 under 5 rows.` Tổng 496 dòng. Tám khóa học phủ đủ năm Status (Table 4.4 của báo cáo) |
 

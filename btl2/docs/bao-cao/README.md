@@ -187,10 +187,10 @@ Tình huống 8 mới giả lập trên máy anh; một máy Windows phải ch�
 
 ## Gói nộp (B33 bước 2)
 
-Gói gồm `btl2/sql/`, `btl2/app/`, `btl2/.env.example`, `tools/chay_btl2.py` và README tiếng Anh `btl2/README.md` đặt ở gốc gói. Gói dựng bằng `git archive` nên chỉ lấy file git đang theo dõi: `.env`, `node_modules`, `dist`, `.claude` và `.DS_Store` tự bị loại. `tools/` và `btl2/` giữ cạnh nhau vì `chay_btl2.py` tìm `btl2/` ở thư mục cha của nó. Sau mỗi lần sửa mã thì commit rồi dựng lại gói bằng đúng lệnh dưới, chạy từ thư mục gốc.
+Gói gồm `btl2/sql/`, `btl2/app/`, `btl2/.env.example`, `tools/chay_btl2.py` và README tiếng Anh `btl2/README.md` đặt ở gốc gói. Gói dựng bằng `git archive` nên chỉ lấy file git đang theo dõi: `.env`, `node_modules`, `dist`, `.claude` và `.DS_Store` tự bị loại. `tools/` và `btl2/` giữ cạnh nhau vì `chay_btl2.py` tìm `btl2/` ở thư mục cha của nó. Sau mỗi lần sửa mã thì commit rồi dựng lại gói bằng đúng lệnh dưới, chạy từ thư mục gốc. Từ 2/12 lệnh tự đặt ngày dựng vào tên file (`date +%F`, chạy trên macOS hay Linux), vì gói dựng lại từ commit 2/12 vẫn mang tên `group5-btl2-2026-12-01.zip`. Lần dựng cuối trước hạn 6/12 thì chỉ đưa gói mới nhất vào bài nộp. Từ 3/12 lệnh tạo `outputs/nop-bai/` trước, vì `git archive -o` không tự tạo thư mục cha và thư mục này bị `.gitignore` chặn nên không có trên bản clone mới (thiếu thì lệnh dừng với mã 128).
 
 ```bash
-git archive --format=zip --prefix=group5-btl2/ --add-file=btl2/README.md -o outputs/nop-bai/group5-btl2-2026-12-01.zip HEAD btl2/sql btl2/app btl2/.env.example tools/chay_btl2.py
+mkdir -p outputs/nop-bai && git archive --format=zip --prefix=group5-btl2/ --add-file=btl2/README.md -o "outputs/nop-bai/group5-btl2-$(date +%F).zip" HEAD btl2/sql btl2/app btl2/.env.example tools/chay_btl2.py
 ```
 
 Gói nằm ở `outputs/nop-bai/`, thư mục chỉ có trên máy anh (`.gitignore` chặn), nên không lên GitHub. Thử ngày 1/12 trên máy anh: bung gói ra một thư mục trống, `dung` không có `btl2/.env` thì dừng với câu hướng dẫn chép `.env.example`. Chép `.env` vào thì kết quả như bảng dưới. Xong thì xóa `.env` đã chép và chạy `dung` từ repo.
