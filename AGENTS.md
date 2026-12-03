@@ -4,7 +4,7 @@ Hướng dẫn chung cho mọi agent lập trình (Claude Code, Codex, Copilot, 
 
 ## Repo này là gì
 
-Bài tập lớn môn Hệ cơ sở dữ liệu (CO2014, HCMUT, học kỳ 261) của nhóm 5, đề Online Learning Platform. BTL1 đã nộp: thiết kế cơ sở dữ liệu U0 (EERD, lược đồ quan hệ, 25 ràng buộc ngữ nghĩa). BTL2 đang làm: cài U0 trên SQL Server 2022, viết chín đối tượng SQL của phần 2 và một web app ba màn hình nối cơ sở dữ liệu thật. Từ 3/12/2026 mọi task viết của BTL2 đã lên `main` và nhóm đang ở giai đoạn soát (B30); hạn nộp là Chủ Nhật 6/12/2026, nên bài soát cần lên pull request sớm để người tích hợp kịp sửa lỗi tìm ra.
+Bài tập lớn môn Hệ cơ sở dữ liệu (CO2014, HCMUT, học kỳ 261) của nhóm 5, đề Online Learning Platform. BTL1 đã nộp: thiết kế cơ sở dữ liệu U0 (EERD, lược đồ quan hệ, 25 ràng buộc ngữ nghĩa). BTL2 đang làm: cài U0 trên SQL Server 2022, viết chín đối tượng SQL của phần 2 và một web app ba màn hình nối cơ sở dữ liệu thật. Từ 3/12/2026 mọi task viết của BTL2 đã lên `main` và nhóm đang ở giai đoạn soát (B30); hạn nộp là Chủ Nhật 6/12/2026, nên bài soát cần lên pull request trước 12 giờ trưa thứ Bảy 5/12 để người tích hợp kịp sửa lỗi tìm ra. Mỗi việc soát là một issue nhãn `soat` trên GitHub gán cho người soát; issue số 20 theo dõi chung cả chín việc.
 
 ## Bản đồ thư mục
 
@@ -125,14 +125,14 @@ Người dùng là vai B đến E nói câu này thì agent không làm các bư
 
 | Bước | Việc | Đúng khi |
 | --- | --- | --- |
-| 1 | Tìm vai của người dùng: lấy tài khoản GitHub bằng `gh api user --jq .login`, dò bảng tài khoản ở mục Vai và phân công gợi ý của `btl2/docs/ke-hoach-btl2.md`, rồi hỏi người dùng xác nhận. Tra bảng Soát để biết cụm. `git switch main`, `git pull`, `git switch -c soat-cum-quiz` (tên cụm không dấu như tên trang trong bảng; cụm Tài khoản dùng `soat-cum-tai-khoan`), rồi `python tools/chay_btl2.py dung` | Đang ở nhánh soát, `dung` chạy sạch |
+| 1 | Tìm vai của người dùng: lấy tài khoản GitHub bằng `gh api user --jq .login`, dò bảng tài khoản ở mục Vai và phân công gợi ý của `btl2/docs/ke-hoach-btl2.md`, rồi hỏi người dùng xác nhận. Tra bảng Soát để biết cụm. Tìm issue soát của dòng đó bằng `gh issue list --label soat --assignee @me` (issue chưa gán ai thì bỏ `--assignee @me` và tìm theo tên cụm trong tiêu đề), rồi `gh issue view <số>` để đọc phạm vi, các phát hiện cũ chạm phần đó và điều kiện Xong khi. `git switch main`, `git pull`, `git switch -c soat-cum-quiz` (tên cụm không dấu như tên trang trong bảng; cụm Tài khoản dùng `soat-cum-tai-khoan`), rồi `python tools/chay_btl2.py dung` | Biết số issue, đang ở nhánh soát, `dung` chạy sạch |
 | 2 | Đọc trước bảng phát hiện và phần xử lý của hai bản rà soát dự án (mục 3 và 8 của `btl2/docs/ra-soat-du-an-2026-12-01.md`, mục 3 và 6 của `btl2/docs/ra-soat-du-an-2026-12-03.md`): lỗi đã sửa thì chỉ kiểm lại xem đã hết chưa, không báo lại như lỗi mới. Rồi với từng ràng buộc của cụm, đặt câu chữ 1.3 cạnh mục 6 của đặc tả, vế khai báo trong `01-tables.sql` và trigger. Ghi lại chỗ cài đặt chặn ít hơn câu chữ (để lọt) hoặc chặn nhiều hơn (chặn điều 1.3 cho phép) | Mỗi ràng buộc có nhận xét khớp hoặc lệch |
 | 3 | Tìm thao tác lọt: với mỗi bảng mà ràng buộc chạm tới, xét INSERT, UPDATE (kể cả đổi khóa ngoại sang dòng khác), DELETE ở bảng cha lẫn bảng con, và câu lệnh chạm nhiều dòng; so với các case đã có trong file test | Có danh sách thao tác chưa có case |
 | 4 | Biến mỗi chỗ lệch ở bước 2 và mỗi thao tác ở bước 3 thành một case ở cuối file test cụm, trước dòng `GO` cuối, theo mẫu các case sẵn có: dòng tự dựng thêm dùng khóa từ 9001 trở lên mà file chưa dùng, case chặn truyền `@MessageContains`, và mỗi case chặn chỉ phạm đúng một ràng buộc vì nhiều trigger trên một bảng chạy không theo thứ tự nào (chú thích đầu file test giải thích thêm) | `python tools/chay_btl2.py test test-03-quizzes.sql` chạy hết, không có lỗi SQL |
 | 5 | Case mới FAIL thì kiểm lại: case chỉ phạm đúng một ràng buộc, dữ liệu đúng như mình nghĩ. Vẫn FAIL thì đó là lỗi thật: giữ case, không sửa trigger | Mỗi case FAIL có một câu giải thích |
 | 6 | Soát dữ liệu mẫu của cụm: dòng nào vô lý so với nghiệp vụ, thiếu gì cho demo mục phần 2 mình soát | Có nhận xét |
 | 7 | Viết trang giải thích của cụm (tên ở bảng Soát), theo dàn mục của trang mẫu `btl2/docs/giai-thich/cum-tai-khoan.md`: vế nào khai báo, vế nào trigger và vì sao, thao tác DML được kiểm, rồi mục "Kết quả soát" gom nhận xét của bước 2, 3, 5, 6. Soát cụm Tài khoản thì bỏ bước này | Trang đủ các phần |
-| 8 | Nộp như mục Nộp bài, commit và tiêu đề dạng "Soát cụm Quiz: <một câu>". Dòng Test của thân pull request ghi dòng kết quả cuối và tên từng case FAIL kèm một câu lý do; soát cụm Tài khoản thì chép nhận xét vào dòng "Còn dở hoặc cần hỏi" | Có link pull request |
+| 8 | Nộp như mục Nộp bài, commit và tiêu đề dạng "Soát cụm Quiz: <một câu>". Dòng Test của thân pull request ghi dòng kết quả cuối và tên từng case FAIL kèm một câu lý do; soát cụm Tài khoản thì chép nhận xét vào dòng "Còn dở hoặc cần hỏi". Dòng cuối của thân là `Closes #<số issue>` để issue tự đóng khi pull request được ghép | Có link pull request, issue hiện pull request đó |
 
 Soát mục phần 2 đi đúng tám bước trên, chỉ khác ở các bước sau.
 
@@ -146,7 +146,7 @@ Soát mục phần 2 đi đúng tám bước trên, chỉ khác ở các bước
 | 7 | Viết trang `muc-2-x.md` theo bước 2 của B30 trong kế hoạch và dàn mục của trang mẫu `btl2/docs/giai-thich/muc-2-2-1.md` (mục đích nghiệp vụ, đối tượng SQL và bảng liên quan, thao tác DML ảnh hưởng, cách chạy demo, ba câu giảng viên có thể hỏi kèm câu trả lời), rồi mục "Kết quả soát" |
 | 8 | Commit và tiêu đề dạng "Soát mục 2.1: <một câu>" |
 
-Người dùng nói "soát phần của mình" thì agent làm lần lượt mọi dòng của vai đó trong hai bảng Soát, cụm trước rồi tới mục. Vai B có ba dòng (cụm Tài khoản kèm R06, cụm Khóa học, mục 2.1 cùng màn hình 3.1); vai C, D, E mỗi vai hai dòng. Mỗi dòng đi tám bước trên với một nhánh và một pull request riêng; xong dòng nào thì báo link pull request của dòng đó rồi mới quay về bước 1 cho dòng sau.
+Mỗi dòng của hai bảng Soát có một issue nhãn `soat` gán cho người soát, cùng milestone "B30: soát BTL2" (hạn mở pull request 12 giờ trưa thứ Bảy 5/12/2026); issue số 20 có bảng cả chín issue. Người dùng nói "soát phần của mình" thì agent làm lần lượt mọi dòng của vai đó trong hai bảng Soát, cụm trước rồi tới mục. Vai B có ba dòng (cụm Tài khoản kèm R06, cụm Khóa học, mục 2.1 cùng màn hình 3.1); vai C, D, E mỗi vai hai dòng. Mỗi dòng đi tám bước trên với một nhánh và một pull request riêng; xong dòng nào thì báo link pull request của dòng đó rồi mới quay về bước 1 cho dòng sau.
 
 ### Chạy thử (người dùng nói "chạy thử")
 
@@ -182,7 +182,10 @@ File: btl2/sql/tests/test-05-score.sql, btl2/docs/giai-thich/muc-2-2-2.md
 File dùng chung đã đụng: không
 Test: test: 9 files, 345 PASS, 1 FAIL, 0 with SQL errors. FAIL: "<tên case>", vì <một câu>
 Còn dở hoặc cần hỏi: không
+Closes #15
 ```
+
+Dòng `Closes` trỏ về issue soát của dòng đó trong bảng Soát; task của vai A không có issue thì bỏ dòng này.
 
 ### Ghép bài (chỉ người tích hợp, vai A, nói "ghép bài B22")
 

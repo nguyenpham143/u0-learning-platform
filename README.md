@@ -9,7 +9,7 @@ Hai bài tập lớn môn Hệ cơ sở dữ liệu, HCMUT, học kỳ 261, trê
 
 ## Bắt đầu
 
-Bạn mới trong nhóm làm theo mục "Lần đầu trên một máy" của [AGENTS.md](AGENTS.md): cài SQL Server, go-sqlcmd, Node.js, Python, Git và GitHub CLI, đăng nhập `gh`, clone repo, tạo `btl2/.env`, chạy `python tools/chay_btl2.py dung`. Sau đó chỉ cần nói với agent của mình (Claude Code, Codex, Copilot, Cursor, Antigravity hay Gemini CLI): "soát phần của mình", "soát cụm Quiz", "soát mục 2.1", "chạy thử", "nộp bài". Từ 30/11/2026 vai A viết mọi task, vai B đến E soát cụm và mục của vai mình; từ 3/12/2026 mọi task đã lên `main` nên soát được ngay. Agent đọc `AGENTS.md` và tự lo nhánh, test, commit và pull request; không ai phải mở GitHub trên web. Bảng task, vai và file được sửa cũng nằm trong `AGENTS.md`.
+Bạn mới trong nhóm làm theo mục "Lần đầu trên một máy" của [AGENTS.md](AGENTS.md): cài SQL Server, go-sqlcmd, Node.js, Python, Git và GitHub CLI, đăng nhập `gh`, clone repo, tạo `btl2/.env`, chạy `python tools/chay_btl2.py dung`. Sau đó chỉ cần nói với agent của mình (Claude Code, Codex, Copilot, Cursor, Antigravity hay Gemini CLI): "soát phần của mình", "soát cụm Quiz", "soát mục 2.1", "chạy thử", "nộp bài". Từ 30/11/2026 vai A viết mọi task, vai B đến E soát cụm và mục của vai mình; từ 3/12/2026 mọi task đã lên `main` nên soát được ngay. Mỗi việc soát là một issue nhãn `soat` gán cho người soát, hạn mở pull request 12 giờ trưa thứ Bảy 5/12/2026; issue số 20 có bảng cả chín việc. Agent đọc `AGENTS.md` và tự lo nhánh, test, commit và pull request; không ai phải mở GitHub trên web. Bảng task, vai và file được sửa cũng nằm trong `AGENTS.md`.
 
 ## Cấu trúc thư mục
 
