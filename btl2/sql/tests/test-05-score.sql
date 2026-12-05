@@ -371,4 +371,92 @@ BEGIN
     DECLARE @m NVARCHAR(400) = (SELECT STRING_AGG(CONCAT(N''attempt '', AttemptID, N'' has Score '', Score, N'', Passed '', COALESCE(CAST(CAST(Passed AS INT) AS NVARCHAR(4)), N''NULL'')), N''; '') FROM dbo.QUIZ_ATTEMPT WHERE AttemptID IN (4));
     THROW 59999, @m, 1;
 END';
+
+-- Review of section 2.2.2 by role C (B30 step 2, issue 15, 3 Dec 2026). Each case below covers a
+-- statement of the DML table of spec 8.3 that the cases above did not try, or a boundary of the
+-- Passed formula: a statement that touches two quizzes at once, a key change across quizzes, an
+-- attempt moved to another quiz or reopened, PassingScore 0 and 100, the exact edge of
+-- 100 * Score >= PassingScore * total, and a plain quiz turned into a practice test.
+EXEC test.ExpectOk
+    @Case = N'2.2.2 review: one INSERT adds rows for two attempts on two quizzes (attempt 2 on quiz 3 gets question 3 right, attempt 9002 on quiz 9001 gets question 2 right), both are recomputed',
+    @Sql = N'INSERT INTO dbo.SELECTS (AttemptID, QuizID, QuestionNo, OptionNo) VALUES (2, 3, 3, 2), (9002, 9001, 2, 1);
+IF EXISTS (SELECT 1 FROM (VALUES (2, 6, CAST(1 AS INT)), (9002, 1, CAST(NULL AS INT))) AS e(AttemptID, Score, Passed)
+           LEFT JOIN dbo.QUIZ_ATTEMPT AS a ON a.AttemptID = e.AttemptID
+           WHERE a.AttemptID IS NULL OR a.Score <> e.Score OR COALESCE(CAST(a.Passed AS INT), -1) <> COALESCE(e.Passed, -1))
+BEGIN
+    DECLARE @m NVARCHAR(400) = (SELECT STRING_AGG(CONCAT(N''attempt '', AttemptID, N'' has Score '', Score, N'', Passed '', COALESCE(CAST(CAST(Passed AS INT) AS NVARCHAR(4)), N''NULL'')), N''; '') FROM dbo.QUIZ_ATTEMPT WHERE AttemptID IN (2, 9002));
+    THROW 59999, @m, 1;
+END';
+EXEC test.ExpectOk
+    @Case = N'2.2.2 review: ANSWER_OPTION UPDATE of QuizID: the unselected correct option 1.3 of quiz 9001 moves to question 3 of quiz 3, and the attempts of both quizzes are recomputed',
+    @Sql = N'UPDATE dbo.ANSWER_OPTION SET QuizID = 3, QuestionNo = 3, OptionNo = 5 WHERE QuizID = 9001 AND QuestionNo = 1 AND OptionNo = 3;
+IF EXISTS (SELECT 1 FROM (VALUES (1, 4, CAST(0 AS INT)), (2, 4, CAST(0 AS INT)), (3, 2, CAST(NULL AS INT)), (9001, 3, CAST(1 AS INT)), (9002, 2, CAST(NULL AS INT))) AS e(AttemptID, Score, Passed)
+           LEFT JOIN dbo.QUIZ_ATTEMPT AS a ON a.AttemptID = e.AttemptID
+           WHERE a.AttemptID IS NULL OR a.Score <> e.Score OR COALESCE(CAST(a.Passed AS INT), -1) <> COALESCE(e.Passed, -1))
+BEGIN
+    DECLARE @m NVARCHAR(400) = (SELECT STRING_AGG(CONCAT(N''attempt '', AttemptID, N'' has Score '', Score, N'', Passed '', COALESCE(CAST(CAST(Passed AS INT) AS NVARCHAR(4)), N''NULL'')), N''; '') FROM dbo.QUIZ_ATTEMPT WHERE AttemptID IN (1, 2, 3, 9001, 9002));
+    THROW 59999, @m, 1;
+END';
+EXEC test.ExpectOk
+    @Case = N'2.2.2 review: QUIZ_ATTEMPT UPDATE of QuizID: attempt 9003, submitted and without selections, moves from the empty quiz 9002 to quiz 9001',
+    @Sql = N'UPDATE dbo.QUIZ_ATTEMPT SET QuizID = 9001 WHERE AttemptID = 9003;
+IF EXISTS (SELECT 1 FROM (VALUES (9003, 0, CAST(0 AS INT))) AS e(AttemptID, Score, Passed)
+           LEFT JOIN dbo.QUIZ_ATTEMPT AS a ON a.AttemptID = e.AttemptID
+           WHERE a.AttemptID IS NULL OR a.Score <> e.Score OR COALESCE(CAST(a.Passed AS INT), -1) <> COALESCE(e.Passed, -1))
+BEGIN
+    DECLARE @m NVARCHAR(400) = (SELECT STRING_AGG(CONCAT(N''attempt '', AttemptID, N'' has Score '', Score, N'', Passed '', COALESCE(CAST(CAST(Passed AS INT) AS NVARCHAR(4)), N''NULL'')), N''; '') FROM dbo.QUIZ_ATTEMPT WHERE AttemptID IN (9003));
+    THROW 59999, @m, 1;
+END';
+EXEC test.ExpectOk
+    @Case = N'2.2.2 review: QUIZ_ATTEMPT UPDATE SubmittedAt back to NULL: attempt 2 is reopened, Score stays 4 and Passed goes back to NULL',
+    @Sql = N'UPDATE dbo.QUIZ_ATTEMPT SET SubmittedAt = NULL WHERE AttemptID = 2;
+IF EXISTS (SELECT 1 FROM (VALUES (2, 4, CAST(NULL AS INT))) AS e(AttemptID, Score, Passed)
+           LEFT JOIN dbo.QUIZ_ATTEMPT AS a ON a.AttemptID = e.AttemptID
+           WHERE a.AttemptID IS NULL OR a.Score <> e.Score OR COALESCE(CAST(a.Passed AS INT), -1) <> COALESCE(e.Passed, -1))
+BEGIN
+    DECLARE @m NVARCHAR(400) = (SELECT STRING_AGG(CONCAT(N''attempt '', AttemptID, N'' has Score '', Score, N'', Passed '', COALESCE(CAST(CAST(Passed AS INT) AS NVARCHAR(4)), N''NULL'')), N''; '') FROM dbo.QUIZ_ATTEMPT WHERE AttemptID IN (2));
+    THROW 59999, @m, 1;
+END';
+EXEC test.ExpectOk
+    @Case = N'2.2.2 review: QUIZ UPDATE PassingScore 100: attempt 1 with exactly 6 of 6 passes (100 * Score equals PassingScore * total), attempt 2 fails',
+    @Sql = N'UPDATE dbo.QUIZ SET PassingScore = 100 WHERE QuizID = 3;
+IF EXISTS (SELECT 1 FROM (VALUES (1, 6, CAST(1 AS INT)), (2, 4, CAST(0 AS INT)), (3, 2, CAST(NULL AS INT))) AS e(AttemptID, Score, Passed)
+           LEFT JOIN dbo.QUIZ_ATTEMPT AS a ON a.AttemptID = e.AttemptID
+           WHERE a.AttemptID IS NULL OR a.Score <> e.Score OR COALESCE(CAST(a.Passed AS INT), -1) <> COALESCE(e.Passed, -1))
+BEGIN
+    DECLARE @m NVARCHAR(400) = (SELECT STRING_AGG(CONCAT(N''attempt '', AttemptID, N'' has Score '', Score, N'', Passed '', COALESCE(CAST(CAST(Passed AS INT) AS NVARCHAR(4)), N''NULL'')), N''; '') FROM dbo.QUIZ_ATTEMPT WHERE AttemptID IN (1, 2, 3));
+    THROW 59999, @m, 1;
+END';
+EXEC test.ExpectOk
+    @Case = N'2.2.2 review: QUIZ UPDATE PassingScore 0: every submitted attempt passes, the open attempt keeps Passed NULL',
+    @Sql = N'UPDATE dbo.QUIZ SET PassingScore = 0 WHERE QuizID = 3;
+IF EXISTS (SELECT 1 FROM (VALUES (1, 6, CAST(1 AS INT)), (2, 4, CAST(1 AS INT)), (3, 2, CAST(NULL AS INT))) AS e(AttemptID, Score, Passed)
+           LEFT JOIN dbo.QUIZ_ATTEMPT AS a ON a.AttemptID = e.AttemptID
+           WHERE a.AttemptID IS NULL OR a.Score <> e.Score OR COALESCE(CAST(a.Passed AS INT), -1) <> COALESCE(e.Passed, -1))
+BEGIN
+    DECLARE @m NVARCHAR(400) = (SELECT STRING_AGG(CONCAT(N''attempt '', AttemptID, N'' has Score '', Score, N'', Passed '', COALESCE(CAST(CAST(Passed AS INT) AS NVARCHAR(4)), N''NULL'')), N''; '') FROM dbo.QUIZ_ATTEMPT WHERE AttemptID IN (1, 2, 3));
+    THROW 59999, @m, 1;
+END';
+EXEC test.ExpectOk
+    @Case = N'2.2.2 review: QUIZ UPDATE PassingScore on the edge of quiz 9001 (total 8): 12 lets attempt 9001 with 1 point pass, 13 does not',
+    @Sql = N'UPDATE dbo.QUIZ SET PassingScore = 12 WHERE QuizID = 9001;
+IF (SELECT Passed FROM dbo.QUIZ_ATTEMPT WHERE AttemptID = 9001) <> 1 THROW 59999, N''attempt 9001 does not pass with PassingScore 12'', 1;
+UPDATE dbo.QUIZ SET PassingScore = 13 WHERE QuizID = 9001;
+IF EXISTS (SELECT 1 FROM (VALUES (9001, 1, CAST(0 AS INT))) AS e(AttemptID, Score, Passed)
+           LEFT JOIN dbo.QUIZ_ATTEMPT AS a ON a.AttemptID = e.AttemptID
+           WHERE a.AttemptID IS NULL OR a.Score <> e.Score OR COALESCE(CAST(a.Passed AS INT), -1) <> COALESCE(e.Passed, -1))
+BEGIN
+    DECLARE @m NVARCHAR(400) = (SELECT STRING_AGG(CONCAT(N''attempt '', AttemptID, N'' has Score '', Score, N'', Passed '', COALESCE(CAST(CAST(Passed AS INT) AS NVARCHAR(4)), N''NULL'')), N''; '') FROM dbo.QUIZ_ATTEMPT WHERE AttemptID IN (9001));
+    THROW 59999, @m, 1;
+END';
+EXEC test.ExpectOk
+    @Case = N'2.2.2 review: QUIZ UPDATE QuizType: plain quiz 1 becomes a practice test with PassingScore 50, so its submitted attempts get Passed',
+    @Sql = N'UPDATE dbo.QUIZ SET QuizType = ''Practice Test'', PassingScore = 50, TimeLimitMinutes = 10 WHERE QuizID = 1;
+IF EXISTS (SELECT 1 FROM (VALUES (4, 3, CAST(1 AS INT)), (5, 0, CAST(0 AS INT)), (6, 3, CAST(1 AS INT))) AS e(AttemptID, Score, Passed)
+           LEFT JOIN dbo.QUIZ_ATTEMPT AS a ON a.AttemptID = e.AttemptID
+           WHERE a.AttemptID IS NULL OR a.Score <> e.Score OR COALESCE(CAST(a.Passed AS INT), -1) <> COALESCE(e.Passed, -1))
+BEGIN
+    DECLARE @m NVARCHAR(400) = (SELECT STRING_AGG(CONCAT(N''attempt '', AttemptID, N'' has Score '', Score, N'', Passed '', COALESCE(CAST(CAST(Passed AS INT) AS NVARCHAR(4)), N''NULL'')), N''; '') FROM dbo.QUIZ_ATTEMPT WHERE AttemptID IN (4, 5, 6));
+    THROW 59999, @m, 1;
+END';
 GO
