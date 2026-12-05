@@ -283,4 +283,116 @@ EXEC test.ExpectOk
     @Case = N'R24 passes: question 3 drops its related lesson, then moves to quiz 9002',
     @Sql = N'UPDATE dbo.QUIZ_QUESTION SET RelatedLessonID = NULL WHERE QuizID = 9001 AND QuestionNo = 3;
 UPDATE dbo.QUIZ_QUESTION SET QuizID = 9002, QuestionNo = 2 WHERE QuizID = 9001 AND QuestionNo = 3;';
+
+-- Review of the Quiz cluster by role C (B30 step 1, issue 14, 3 Dec 2026). Each case below covers a
+-- statement the cases above did not try: key changes seen from the target row, statements that
+-- touch several questions or attempts, the other side of R24, and the declared halves R19 and R23.
+-- Every foreign key of the cluster is NO ACTION, so a parent key cannot change while child rows
+-- point to it; the cases that rely on this check the constraint name.
+
+-- R08, key change seen from the target question: question 2 first gets a third correct option, so
+-- moving one of its correct options away leaves it valid, but question 4 then has two correct ones.
+EXEC test.ExpectError
+    @Case = N'R08 review: a correct option moved from question 2 makes Multiple Choice question 4 have two correct options',
+    @Sql = N'INSERT INTO dbo.ANSWER_OPTION (QuizID, QuestionNo, OptionNo, OptionText, IsCorrect) VALUES (9001, 2, 4, N''Option 4'', 1);
+UPDATE dbo.ANSWER_OPTION SET QuestionNo = 4, OptionNo = 3 WHERE QuizID = 9001 AND QuestionNo = 2 AND OptionNo = 4;',
+    @ErrorNumber = 50008, @MessageContains = N'R08: Question 4 of quiz 9001';
+EXEC test.ExpectError
+    @Case = N'R08 review: one DELETE clears question 4 (allowed) and correct option 2 of question 2 (not allowed)',
+    @Sql = N'DELETE FROM dbo.ANSWER_OPTION WHERE QuizID = 9001 AND (QuestionNo = 4 OR (QuestionNo = 2 AND OptionNo = 2));',
+    @ErrorNumber = 50008, @MessageContains = N'R08: Question 2 of quiz 9001';
+EXEC test.ExpectError
+    @Case = N'R08 review: one INSERT gives question 3 a valid set and question 1 a second correct option',
+    @Sql = N'INSERT INTO dbo.ANSWER_OPTION (QuizID, QuestionNo, OptionNo, OptionText, IsCorrect) VALUES (9001, 3, 1, N''Option 1'', 1), (9001, 3, 2, N''Option 2'', 0), (9001, 1, 4, N''Option 4'', 1);',
+    @ErrorNumber = 50008, @MessageContains = N'R08: Question 1 of quiz 9001';
+EXEC test.ExpectError
+    @Case = N'R08 review: question 4 cannot change its key while it has options, so its options never lose their question',
+    @Sql = N'UPDATE dbo.QUIZ_QUESTION SET QuestionNo = 6 WHERE QuizID = 9001 AND QuestionNo = 4;',
+    @ErrorNumber = 547, @MessageContains = N'FK_ANSWER_OPTION_QUIZ_QUESTION';
+EXEC test.ExpectOk
+    @Case = N'R08 review passes: wrong option 3 of question 5, chosen by nobody, moves to question 1 of quiz 9002',
+    @Sql = N'UPDATE dbo.ANSWER_OPTION SET QuizID = 9002, QuestionNo = 1, OptionNo = 3 WHERE QuizID = 9001 AND QuestionNo = 5 AND OptionNo = 3;';
+
+-- R09, key change of the attempt: the answer of attempt 9001 to question 1 is moved to attempt
+-- 9002, which has already answered question 1 with another option.
+EXEC test.ExpectError
+    @Case = N'R09 review: the selection of attempt 9001 on question 1 moves to attempt 9002, which already chose option 2',
+    @Sql = N'INSERT INTO dbo.SELECTS (AttemptID, QuizID, QuestionNo, OptionNo) VALUES (9002, 9001, 1, 2);
+UPDATE dbo.SELECTS SET AttemptID = 9002 WHERE AttemptID = 9001 AND QuestionNo = 1;',
+    @ErrorNumber = 50009, @MessageContains = N'R09: Attempt 9002';
+EXEC test.ExpectError
+    @Case = N'R09 review: a selected option cannot be moved to another question, so the selection never changes question silently',
+    @Sql = N'UPDATE dbo.ANSWER_OPTION SET QuestionNo = 4, OptionNo = 3 WHERE QuizID = 9001 AND QuestionNo = 1 AND OptionNo = 1;',
+    @ErrorNumber = 547, @MessageContains = N'FK_SELECTS_ANSWER_OPTION';
+
+-- R15, statements that touch several rows of one module.
+EXEC test.ExpectError
+    @Case = N'R15 review: one UPDATE shifts lessons 9001 and 9002 down by one, so lesson 9002 lands on the position of quiz 9001',
+    @Sql = N'UPDATE dbo.LESSON SET DisplayOrder = DisplayOrder + 1 WHERE CourseID = 9001 AND ModuleNo = 1;',
+    @ErrorNumber = 50015, @MessageContains = N'R15: Lesson 9002';
+EXEC test.ExpectOk
+    @Case = N'R15 review passes: one UPDATE swaps the positions of lessons 9001 and 9002',
+    @Sql = N'UPDATE dbo.LESSON SET DisplayOrder = CASE LessonID WHEN 9001 THEN 2 ELSE 1 END WHERE LessonID IN (9001, 9002);';
+EXEC test.ExpectOk
+    @Case = N'R15 review passes: lesson 9002 leaves position 2 first, then quiz 9001 takes it',
+    @Sql = N'UPDATE dbo.LESSON SET DisplayOrder = 4 WHERE LessonID = 9002;
+UPDATE dbo.QUIZ SET DisplayOrder = 2 WHERE QuizID = 9001;';
+
+-- R24 from the side of LESSON, QUIZ and the parent row. The keep course triggers of the Learning
+-- cluster (error 50099) and the foreign key on RelatedLessonID close these paths.
+EXEC test.ExpectError
+    @Case = N'R24 review: lesson 9001, related to questions of quiz 9001, cannot move to course 9002',
+    @Sql = N'UPDATE dbo.LESSON SET CourseID = 9002, ModuleNo = 1, DisplayOrder = 9 WHERE LessonID = 9001;',
+    @ErrorNumber = 50099, @MessageContains = N'R21 to R25: Lesson 9001';
+EXEC test.ExpectError
+    @Case = N'R24 review: quiz 9002, whose question relates to lesson 9004 of course 9002, cannot move to course 9001',
+    @Sql = N'UPDATE dbo.QUIZ SET CourseID = 9001, ModuleNo = 2, DisplayOrder = 9 WHERE QuizID = 9002;',
+    @ErrorNumber = 50099, @MessageContains = N'R21 to R25: Quiz 9002';
+EXEC test.ExpectError
+    @Case = N'R24 review: lesson 9001 cannot be deleted while questions relate to it',
+    @Sql = N'DELETE FROM dbo.LESSON WHERE LessonID = 9001;',
+    @ErrorNumber = 547, @MessageContains = N'FK_QUIZ_QUESTION_LESSON_Related';
+EXEC test.ExpectError
+    @Case = N'R24 review: one UPDATE points question 1 of both quizzes to lesson 9004, only quiz 9001 breaks the rule',
+    @Sql = N'UPDATE dbo.QUIZ_QUESTION SET RelatedLessonID = 9004 WHERE QuestionNo = 1 AND QuizID IN (9001, 9002);',
+    @ErrorNumber = 50024, @MessageContains = N'R24: Question 1 of quiz 9001';
+
+-- R19, declared half: the cases of test-01-tables.sql use INSERT only; these use UPDATE on quiz
+-- 9001, which is a plain quiz with two attempts.
+EXEC test.ExpectError
+    @Case = N'R19 review: plain quiz 9001 gets a time limit only',
+    @Sql = N'UPDATE dbo.QUIZ SET TimeLimitMinutes = 20 WHERE QuizID = 9001;',
+    @ErrorNumber = 547, @MessageContains = N'CK_QUIZ_R19_PracticeTestFields';
+EXEC test.ExpectError
+    @Case = N'R19 review: quiz 9001 becomes a practice test without setting its two fields',
+    @Sql = N'UPDATE dbo.QUIZ SET QuizType = ''Practice Test'' WHERE QuizID = 9001;',
+    @ErrorNumber = 547, @MessageContains = N'CK_QUIZ_R19_PracticeTestFields';
+EXEC test.ExpectError
+    @Case = N'R19 review: a practice test with passing score -1',
+    @Sql = N'UPDATE dbo.QUIZ SET QuizType = ''Practice Test'', PassingScore = -1, TimeLimitMinutes = 20 WHERE QuizID = 9001;',
+    @ErrorNumber = 547, @MessageContains = N'CK_QUIZ_R19_PracticeTestFields';
+EXEC test.ExpectError
+    @Case = N'R19 review: a practice test turns back into a plain quiz but keeps its passing score and time limit',
+    @Sql = N'UPDATE dbo.QUIZ SET QuizType = ''Practice Test'', PassingScore = 70, TimeLimitMinutes = 20 WHERE QuizID = 9001;
+UPDATE dbo.QUIZ SET QuizType = ''Quiz'' WHERE QuizID = 9001;',
+    @ErrorNumber = 547, @MessageContains = N'CK_QUIZ_R19_PracticeTestFields';
+EXEC test.ExpectError
+    @Case = N'R19 review: a practice test with time limit 0 (stricter than the text of R19, which says nothing about the time limit)',
+    @Sql = N'UPDATE dbo.QUIZ SET QuizType = ''Practice Test'', PassingScore = 70, TimeLimitMinutes = 0 WHERE QuizID = 9001;',
+    @ErrorNumber = 547, @MessageContains = N'CK_QUIZ_R19_PracticeTestFields';
+EXEC test.ExpectOk
+    @Case = N'R19 review passes: quiz 9001 becomes a practice test with passing score 0, then a plain quiz again with both fields cleared',
+    @Sql = N'UPDATE dbo.QUIZ SET QuizType = ''Practice Test'', PassingScore = 0, TimeLimitMinutes = 1 WHERE QuizID = 9001;
+UPDATE dbo.QUIZ SET QuizType = ''Quiz'', PassingScore = NULL, TimeLimitMinutes = NULL WHERE QuizID = 9001;';
+
+-- R23, declared half: the case of test-01-tables.sql inserts a wrong selection; these change the
+-- quiz of an existing selection or of an attempt that has selections.
+EXEC test.ExpectError
+    @Case = N'R23 review: the selection of attempt 9001 on question 1 is moved to option 1 of question 1 of quiz 9002',
+    @Sql = N'UPDATE dbo.SELECTS SET QuizID = 9002 WHERE AttemptID = 9001 AND QuestionNo = 1;',
+    @ErrorNumber = 547, @MessageContains = N'FK_SELECTS_QUIZ_ATTEMPT_R23';
+EXEC test.ExpectError
+    @Case = N'R23 review: attempt 9001, which has selections of quiz 9001, cannot change its quiz to 9002',
+    @Sql = N'UPDATE dbo.QUIZ_ATTEMPT SET QuizID = 9002 WHERE AttemptID = 9001;',
+    @ErrorNumber = 547, @MessageContains = N'FK_SELECTS_QUIZ_ATTEMPT_R23';
 GO
