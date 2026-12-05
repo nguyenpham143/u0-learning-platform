@@ -39,7 +39,7 @@ Copy `btl2/.env.example` to `btl2/.env` and fill in the sa password. The other t
 | --- | --- | --- |
 | Build the database with its sample data | `python3 tools/chay_btl2.py dung` | `dung: 20 files ran without error.` |
 | Count the rows of every table | `python3 tools/chay_btl2.py dem` | `dem: 25 of 25 tables, 0 under 5 rows.` |
-| Run every test file | `python3 tools/chay_btl2.py test` | `test: 12 files, 528 PASS, 0 FAIL, 0 with SQL errors.` |
+| Run every test file | `python3 tools/chay_btl2.py test` | `test: 12 files, 589 PASS, 0 FAIL, 0 with SQL errors.` |
 | Run one demonstration | `python3 tools/chay_btl2.py demo demo-2-1.sql` | The output of each step |
 
 `dung` drops and creates the database `U0Learning`, so every run starts from the same sample data. `test` rebuilds the database before each test file and leaves the data of the last file behind. Run `dung` again after `test`.
