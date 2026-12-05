@@ -174,7 +174,7 @@ Câu hỏi 1 (thêm CHECK nối Status với PublishedAt để ràng buộc 5 kh
 | Update và Delete không kiểm tài khoản của người thao tác còn Active (Insert thì có, 51011) | Đúng mục 8.1 của đặc tả; không phải ràng buộc của 1.3 |
 | Sắp theo Level đi theo chữ cái (All Levels, Beginner, Expert, Intermediate) | Đặc tả chỉ ghi cột được sắp; muốn sắp theo bậc thì cần một CASE và sửa case `2.3 Search: SortBy Level ASC, ties by CourseID` |
 | Đổi Status nhanh đọc dòng rồi mới gọi `usp_Course_Update`, không bọc giao dịch; một lần sửa lưu đúng giữa hai bước sẽ bị ghi đè | Cửa sổ rất ngắn, không xảy ra khi demo một người |
-| `@Keyword` khai báo NVARCHAR(100) như chữ ký ở 8.4, khác luật chung "tham số chữ NVARCHAR(4000)" của kế hoạch; từ khóa dài hơn 100 ký tự bị cắt rồi mới tìm | Chỉ làm kết quả rộng hơn, không ghi gì vào database; sửa thì đổi cả chữ ký trong đặc tả |
+| `@Keyword` khai báo NVARCHAR(100) như chữ ký ở 8.4, khác luật chung "tham số chữ NVARCHAR(4000)" của kế hoạch; từ khóa dài hơn 100 ký tự bị cắt rồi mới tìm | Lúc B29 để lại vì chỉ làm kết quả rộng hơn. Đã sửa ngày 5/12/2026 sau khi vai D soát mục 2.3 và chứng minh bằng case FAIL: `@Keyword` nay là NVARCHAR(4000), chữ ký ở 8.4 đổi theo |
 | Tiêu đề dài hơn 4000 ký tự báo `(got 4000)` vì tham số NVARCHAR(4000) cắt trước khi đếm | Vẫn bị chặn đúng số lỗi 51002, chỉ con số trong câu sai |
 | Bốn trigger của 2.2.1 và ba trigger tính Score của 2.2.2 có thân gần giống nhau | Mỗi cái nằm trên một bảng và đọc chung một view; chuẩn bị câu trả lời cho mức phạt "logic giống nhau" |
 | R21, R22, R24, R25 cài bằng trigger trong khi R23 dùng khóa ngoại ghép | Mục 6 của đặc tả đã giải thích (không thêm cột CourseID thừa); chuẩn bị câu trả lời |

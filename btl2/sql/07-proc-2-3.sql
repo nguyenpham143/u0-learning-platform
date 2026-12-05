@@ -20,13 +20,18 @@ GO
 -- and date columns fails on type conversion. So each pair of column and direction has its own CASE,
 -- only one of them is not NULL, and CourseID breaks ties. No dynamic SQL is used.
 -- @SortDir is wider than its values need, so a longer wrong value is not cut down to DESC.
+-- @Keyword is NVARCHAR(4000) for the same reason: a narrower parameter cuts a long keyword without
+-- a word and then finds courses that hold only its first part. A keyword longer than 1000
+-- characters finds nothing and LIKE is not run for it: Subtitle, the longest column searched, has
+-- 160 characters, and LIKE refuses a pattern longer than 4000 (error 8152), which a long keyword
+-- with every character escaped would reach.
 CREATE OR ALTER PROCEDURE dbo.usp_Course_Search
-    @Keyword NVARCHAR(100) = NULL, @CategoryID INT = NULL, @Level VARCHAR(50) = NULL,
+    @Keyword NVARCHAR(4000) = NULL, @CategoryID INT = NULL, @Level VARCHAR(50) = NULL,
     @Status VARCHAR(50) = NULL, @SortBy VARCHAR(20) = 'CreatedAt', @SortDir VARCHAR(20) = 'DESC'
 AS
 BEGIN
     SET NOCOUNT ON;
-    DECLARE @Msg NVARCHAR(2048), @Pattern NVARCHAR(420);
+    DECLARE @Msg NVARCHAR(2048), @Pattern NVARCHAR(2010), @KeywordTooLong BIT = 0;
     SET @SortBy = COALESCE(@SortBy, 'CreatedAt');
     SET @SortDir = COALESCE(@SortDir, 'DESC');
 
@@ -55,7 +60,9 @@ BEGIN
     END
 
     SET @Keyword = NULLIF(TRIM(@Keyword), N'');
-    IF @Keyword IS NOT NULL
+    IF LEN(@Keyword) > 1000
+        SET @KeywordTooLong = 1;
+    ELSE IF @Keyword IS NOT NULL
         SET @Pattern = N'%' + REPLACE(REPLACE(REPLACE(REPLACE(@Keyword, N'\', N'\\'), N'%', N'\%'), N'_', N'\_'), N'[', N'\[') + N'%';
 
     SELECT c.CourseID, c.Title, c.Subtitle, c.Level, c.Language, c.Status, c.CategoryID,
@@ -67,7 +74,8 @@ BEGIN
     LEFT JOIN dbo.CATEGORY AS parent ON parent.CategoryID = cat.ParentCategoryID
     LEFT JOIN dbo.TEACHES AS t ON t.CourseID = c.CourseID AND t.IsOwner = 1
     LEFT JOIN dbo.USER_ACCOUNT AS u ON u.UserID = t.InstructorID
-    WHERE (@Pattern IS NULL OR c.Title LIKE @Pattern ESCAPE N'\' OR c.Subtitle LIKE @Pattern ESCAPE N'\')
+    WHERE @KeywordTooLong = 0
+      AND (@Pattern IS NULL OR c.Title LIKE @Pattern ESCAPE N'\' OR c.Subtitle LIKE @Pattern ESCAPE N'\')
       AND (@CategoryID IS NULL OR c.CategoryID = @CategoryID OR cat.ParentCategoryID = @CategoryID)
       AND (@Level IS NULL OR c.Level = @Level)
       AND (@Status IS NULL OR c.Status = @Status)
@@ -96,6 +104,9 @@ GO
 -- column shows it (4.75 shows 4.8 and passes 4.8). ORDER BY puts the best average, again as
 -- shown, first and a course without any visible review last, so two courses that both show 4.8
 -- are ordered by their number of enrollments, then by Title and CourseID so equal rows keep one order.
+-- @MinAvgRating is DECIMAL(38,2), much wider than the 1.0 to 5.0 it allows. With DECIMAL(2,1) a value
+-- such as 10 stopped on the type conversion (error 8114) before the range check could raise 52013,
+-- and 5.01 was rounded to 5.0 and accepted.
 -- COURSE_REVIEW is joined with LEFT JOIN and is 1:1 with ENROLLMENT, so a review never repeats an
 -- enrollment row and COUNT(*) stays the number of enrollments. ENROLLMENT is joined with an inner
 -- join, so a course without enrollments has no row, and @MinEnrollments = 0 returns the same rows as 1.
@@ -103,7 +114,7 @@ GO
 -- enrollments without a visible review, which COUNT(r.ReviewID) and AVG(r.Rating) must skip.
 CREATE OR ALTER PROCEDURE dbo.usp_Course_Statistics
     @CategoryID INT = NULL, @FromDate DATE = NULL, @ToDate DATE = NULL,
-    @MinEnrollments INT = 1, @MinAvgRating DECIMAL(2,1) = NULL
+    @MinEnrollments INT = 1, @MinAvgRating DECIMAL(38,2) = NULL
 AS
 BEGIN
     SET NOCOUNT ON;

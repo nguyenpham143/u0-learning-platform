@@ -375,4 +375,120 @@ INSERT INTO #r EXEC dbo.usp_Course_Search @Keyword = N''C:\t'';
 INSERT INTO #r EXEC dbo.usp_Course_Search @Keyword = N''C:\'';
 DECLARE @got NVARCHAR(400) = COALESCE((SELECT STRING_AGG(CAST(CourseID AS NVARCHAR(10)), N'','') WITHIN GROUP (ORDER BY Pos) FROM #r), N'''');
 IF @got <> N''9001,9001,9001,9001,9001'' THROW 59999, @got, 1;';
+
+-- Review of section 2.3 by role D (B30 step 2, 3 Dec 2026). Each case below tries an input the cases
+-- above did not. Two of them fail on purpose as evidence (see btl2/docs/giai-thich/muc-2-3.md):
+-- a keyword longer than 100 characters is cut without a word, and MinAvgRating 10 or more stops with
+-- a type conversion error instead of 52013.
+
+-- Search: @Keyword is NVARCHAR(100). A longer keyword is cut to its first 100 characters before
+-- the procedure sees it, the same silent cut that @SortDir VARCHAR(20) was widened to avoid. Course
+-- 9001 holds only those first 100 characters, so it must not match the whole keyword.
+EXEC test.ExpectOk
+    @Case = N'2.3 Search: a keyword of 101 characters is not cut to 100, so a title holding only its first 100 characters is not found',
+    @Sql = N'SET IDENTITY_INSERT dbo.COURSE ON;
+INSERT INTO dbo.COURSE (CourseID, Title, Language, Status, CreatedAt, CategoryID) VALUES
+    (9001, REPLICATE(N''Database '', 12), N''English'', ''Draft'', ''2026-11-01 08:00:00'', 5);
+SET IDENTITY_INSERT dbo.COURSE OFF;
+DECLARE @k NVARCHAR(200) = LEFT(REPLICATE(N''Database '', 12), 100) + N''#'';
+CREATE TABLE #r (Pos INT IDENTITY(1,1), CourseID INT, Title NVARCHAR(120), Subtitle NVARCHAR(160), Level VARCHAR(20), Language NVARCHAR(40), Status VARCHAR(20),
+    CategoryID INT, CategoryName NVARCHAR(100), ParentCategoryName NVARCHAR(100), OwnerID INT, OwnerName NVARCHAR(110), CreatedAt DATETIME2(0), PublishedAt DATETIME2(0));
+INSERT INTO #r EXEC dbo.usp_Course_Search @Keyword = @k;
+DECLARE @got NVARCHAR(400) = COALESCE((SELECT STRING_AGG(CAST(CourseID AS NVARCHAR(10)), N'','') WITHIN GROUP (ORDER BY Pos) FROM #r), N'''');
+IF @got <> N'''' THROW 59999, @got, 1;';
+
+-- Search: inputs not tried above.
+EXEC test.ExpectOk
+    @Case = N'2.3 Search: category 2 (Business) returns courses 4 and 8 of its subcategory 7',
+    @Sql = N'CREATE TABLE #r (Pos INT IDENTITY(1,1), CourseID INT, Title NVARCHAR(120), Subtitle NVARCHAR(160), Level VARCHAR(20), Language NVARCHAR(40), Status VARCHAR(20),
+    CategoryID INT, CategoryName NVARCHAR(100), ParentCategoryName NVARCHAR(100), OwnerID INT, OwnerName NVARCHAR(110), CreatedAt DATETIME2(0), PublishedAt DATETIME2(0));
+INSERT INTO #r EXEC dbo.usp_Course_Search @CategoryID = 2;
+DECLARE @got NVARCHAR(400) = COALESCE((SELECT STRING_AGG(CAST(CourseID AS NVARCHAR(10)), N'','') WITHIN GROUP (ORDER BY CourseID) FROM #r), N'''');
+IF @got <> N''4,8'' THROW 59999, @got, 1;';
+EXEC test.ExpectOk
+    @Case = N'2.3 Search: lower case values (status live, sortBy title, sortDir asc) are taken as Live, Title, ASC',
+    @Sql = N'CREATE TABLE #r (Pos INT IDENTITY(1,1), CourseID INT, Title NVARCHAR(120), Subtitle NVARCHAR(160), Level VARCHAR(20), Language NVARCHAR(40), Status VARCHAR(20),
+    CategoryID INT, CategoryName NVARCHAR(100), ParentCategoryName NVARCHAR(100), OwnerID INT, OwnerName NVARCHAR(110), CreatedAt DATETIME2(0), PublishedAt DATETIME2(0));
+INSERT INTO #r EXEC dbo.usp_Course_Search @Status = ''live'', @SortBy = ''title'', @SortDir = ''asc'';
+DECLARE @got NVARCHAR(400) = COALESCE((SELECT STRING_AGG(CAST(CourseID AS NVARCHAR(10)), N'','') WITHIN GROUP (ORDER BY Pos) FROM #r), N'''');
+IF @got <> N''4,2,3,1'' THROW 59999, @got, 1;';
+EXEC test.ExpectOk
+    @Case = N'2.3 Search: a Draft course without an owner row is listed with OwnerID NULL (LEFT JOIN of TEACHES)',
+    @Sql = N'SET IDENTITY_INSERT dbo.COURSE ON;
+INSERT INTO dbo.COURSE (CourseID, Title, Language, Status, CreatedAt, CategoryID) VALUES
+    (9001, N''Ownerless test course'', N''English'', ''Draft'', ''2026-11-01 08:00:00'', 5);
+SET IDENTITY_INSERT dbo.COURSE OFF;
+CREATE TABLE #r (Pos INT IDENTITY(1,1), CourseID INT, Title NVARCHAR(120), Subtitle NVARCHAR(160), Level VARCHAR(20), Language NVARCHAR(40), Status VARCHAR(20),
+    CategoryID INT, CategoryName NVARCHAR(100), ParentCategoryName NVARCHAR(100), OwnerID INT, OwnerName NVARCHAR(110), CreatedAt DATETIME2(0), PublishedAt DATETIME2(0));
+INSERT INTO #r EXEC dbo.usp_Course_Search @Keyword = N''Ownerless'';
+IF NOT EXISTS (SELECT 1 FROM #r WHERE CourseID = 9001 AND OwnerID IS NULL AND OwnerName IS NULL AND CategoryName = N''Databases'')
+    THROW 59999, N''Course 9001 is missing or has an owner.'', 1;';
+
+-- Statistics: @MinAvgRating is DECIMAL(2,1), so it holds -9.9 to 9.9. A value of 10 or more fails
+-- while the value is converted, before the check that raises 52013 can run. The API refuses such a
+-- value with 400 first, so only a direct EXEC (a demo, a question at the oral exam) meets it.
+EXEC test.ExpectError
+    @Case = N'2.3 Statistics blocked: MinAvgRating 10 is above 5.0 and gets 52013, not a conversion error',
+    @Sql = N'EXEC dbo.usp_Course_Statistics @MinAvgRating = 10;',
+    @ErrorNumber = 52013, @MessageContains = N'MinAvgRating must be between 1.0 and 5.0.';
+
+-- Statistics: edges not tried above.
+EXEC test.ExpectOk
+    @Case = N'2.3 Statistics: MinAvgRating at the edges, 1.0 keeps the five courses and 5.0 keeps none',
+    @Sql = N'CREATE TABLE #s (Pos INT IDENTITY(1,1), CourseID INT, Title NVARCHAR(120), CategoryName NVARCHAR(100), Status VARCHAR(20),
+    EnrollmentCount INT, CompletedCount INT, CompletionRate DECIMAL(5,1), ReviewCount INT, AverageRating DECIMAL(2,1));
+INSERT INTO #s EXEC dbo.usp_Course_Statistics @MinAvgRating = 1.0;
+DECLARE @low NVARCHAR(400) = COALESCE((SELECT STRING_AGG(CAST(CourseID AS NVARCHAR(10)), N'','') WITHIN GROUP (ORDER BY Pos) FROM #s), N'''');
+DELETE FROM #s;
+INSERT INTO #s EXEC dbo.usp_Course_Statistics @MinAvgRating = 5.0;
+DECLARE @high NVARCHAR(400) = COALESCE((SELECT STRING_AGG(CAST(CourseID AS NVARCHAR(10)), N'','') WITHIN GROUP (ORDER BY Pos) FROM #s), N'''');
+IF @low <> N''3,1,2,4,5'' OR @high <> N'''' THROW 59999, @low, 1;';
+EXEC test.ExpectOk
+    @Case = N'2.3 Statistics: FromDate equal to ToDate (20 Oct) keeps the one enrollment of that day',
+    @Sql = N'CREATE TABLE #s (Pos INT IDENTITY(1,1), CourseID INT, Title NVARCHAR(120), CategoryName NVARCHAR(100), Status VARCHAR(20),
+    EnrollmentCount INT, CompletedCount INT, CompletionRate DECIMAL(5,1), ReviewCount INT, AverageRating DECIMAL(2,1));
+INSERT INTO #s EXEC dbo.usp_Course_Statistics @FromDate = ''2026-10-20'', @ToDate = ''2026-10-20'';
+DECLARE @got NVARCHAR(1000) = COALESCE((SELECT STRING_AGG(CONCAT(CourseID, N'':'', EnrollmentCount, N''/'', CompletedCount, N''/'', CompletionRate, N''/'', ReviewCount, N''/'', COALESCE(CAST(AverageRating AS NVARCHAR(5)), N''NULL'')), N'' '') WITHIN GROUP (ORDER BY Pos) FROM #s), N'''');
+IF @got <> N''2:1/0/0.0/0/NULL'' THROW 59999, @got, 1;';
+EXEC test.ExpectOk
+    @Case = N'2.3 Statistics: MinEnrollments NULL is taken as 1',
+    @Sql = N'CREATE TABLE #s (Pos INT IDENTITY(1,1), CourseID INT, Title NVARCHAR(120), CategoryName NVARCHAR(100), Status VARCHAR(20),
+    EnrollmentCount INT, CompletedCount INT, CompletionRate DECIMAL(5,1), ReviewCount INT, AverageRating DECIMAL(2,1));
+INSERT INTO #s EXEC dbo.usp_Course_Statistics @MinEnrollments = NULL;
+DECLARE @got NVARCHAR(400) = COALESCE((SELECT STRING_AGG(CAST(CourseID AS NVARCHAR(10)), N'','') WITHIN GROUP (ORDER BY Pos) FROM #s), N'''');
+IF @got <> N''3,1,2,4,5'' THROW 59999, @got, 1;';
+-- Cases added by role A on 5 Dec 2026 with the fix of the two FAIL cases above (@Keyword widened to
+-- NVARCHAR(4000), @MinAvgRating to DECIMAL(38,2)). They guard the edges the fix itself creates: LIKE
+-- refuses a pattern longer than 4000 characters with error 8152, and the wider keyword must still
+-- find a course that really holds it.
+EXEC test.ExpectOk
+    @Case = N'2.3 Search: a keyword of 1000 and one of 2500 characters, every one escaped, return no course and no error',
+    @Sql = N'CREATE TABLE #r (Pos INT IDENTITY(1,1), CourseID INT, Title NVARCHAR(120), Subtitle NVARCHAR(160), Level VARCHAR(20), Language NVARCHAR(40), Status VARCHAR(20),
+    CategoryID INT, CategoryName NVARCHAR(100), ParentCategoryName NVARCHAR(100), OwnerID INT, OwnerName NVARCHAR(110), CreatedAt DATETIME2(0), PublishedAt DATETIME2(0));
+DECLARE @k NVARCHAR(4000) = REPLICATE(N''_'', 1000);
+INSERT INTO #r EXEC dbo.usp_Course_Search @Keyword = @k;
+SET @k = REPLICATE(N''_'', 2500);
+INSERT INTO #r EXEC dbo.usp_Course_Search @Keyword = @k;
+DECLARE @got NVARCHAR(400) = COALESCE((SELECT STRING_AGG(CAST(CourseID AS NVARCHAR(10)), N'','') WITHIN GROUP (ORDER BY Pos) FROM #r), N'''');
+IF @got <> N'''' THROW 59999, @got, 1;';
+EXEC test.ExpectOk
+    @Case = N'2.3 Search: a keyword of 120 characters that the subtitle of course 9002 holds finds that course',
+    @Sql = N'SET IDENTITY_INSERT dbo.COURSE ON;
+INSERT INTO dbo.COURSE (CourseID, Title, Subtitle, Language, Status, CreatedAt, CategoryID) VALUES
+    (9002, N''Long subtitle test course'', REPLICATE(N''Keyword '', 18), N''English'', ''Draft'', ''2026-11-01 08:00:00'', 5);
+SET IDENTITY_INSERT dbo.COURSE OFF;
+DECLARE @k NVARCHAR(4000) = LEFT(REPLICATE(N''Keyword '', 18), 119);
+CREATE TABLE #r (Pos INT IDENTITY(1,1), CourseID INT, Title NVARCHAR(120), Subtitle NVARCHAR(160), Level VARCHAR(20), Language NVARCHAR(40), Status VARCHAR(20),
+    CategoryID INT, CategoryName NVARCHAR(100), ParentCategoryName NVARCHAR(100), OwnerID INT, OwnerName NVARCHAR(110), CreatedAt DATETIME2(0), PublishedAt DATETIME2(0));
+INSERT INTO #r EXEC dbo.usp_Course_Search @Keyword = @k;
+DECLARE @got NVARCHAR(400) = COALESCE((SELECT STRING_AGG(CAST(CourseID AS NVARCHAR(10)), N'','') WITHIN GROUP (ORDER BY Pos) FROM #r), N'''');
+IF LEN(@k) <> 119 OR @got <> N''9002'' THROW 59999, @got, 1;';
+EXEC test.ExpectError
+    @Case = N'2.3 Statistics blocked: MinAvgRating -10 is below 1.0 and gets 52013, not a conversion error',
+    @Sql = N'EXEC dbo.usp_Course_Statistics @MinAvgRating = -10;',
+    @ErrorNumber = 52013, @MessageContains = N'MinAvgRating must be between 1.0 and 5.0.';
+EXEC test.ExpectError
+    @Case = N'2.3 Statistics blocked: MinAvgRating 5.01 is above 5.0 and is not rounded down to it',
+    @Sql = N'EXEC dbo.usp_Course_Statistics @MinAvgRating = 5.01;',
+    @ErrorNumber = 52013, @MessageContains = N'MinAvgRating must be between 1.0 and 5.0.';
 GO

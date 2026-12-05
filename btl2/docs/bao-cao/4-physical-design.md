@@ -528,7 +528,7 @@ Listing 4.10: The query of `usp_Course_Search` in `07-proc-2-3.sql`
 
 ```sql
 CREATE OR ALTER PROCEDURE dbo.usp_Course_Search
-    @Keyword NVARCHAR(100) = NULL, @CategoryID INT = NULL, @Level VARCHAR(50) = NULL,
+    @Keyword NVARCHAR(4000) = NULL, @CategoryID INT = NULL, @Level VARCHAR(50) = NULL,
     @Status VARCHAR(50) = NULL, @SortBy VARCHAR(20) = 'CreatedAt', @SortDir VARCHAR(20) = 'DESC'
 AS
 BEGIN
@@ -568,7 +568,7 @@ Listing 4.11: The query of `usp_Course_Statistics` in `07-proc-2-3.sql`
 ```sql
 CREATE OR ALTER PROCEDURE dbo.usp_Course_Statistics
     @CategoryID INT = NULL, @FromDate DATE = NULL, @ToDate DATE = NULL,
-    @MinEnrollments INT = 1, @MinAvgRating DECIMAL(2,1) = NULL
+    @MinEnrollments INT = 1, @MinAvgRating DECIMAL(38,2) = NULL
 AS
 BEGIN
     -- parameter checks are omitted here
