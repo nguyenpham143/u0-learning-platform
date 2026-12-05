@@ -20,6 +20,8 @@ Bài tập lớn môn Hệ cơ sở dữ liệu (CO2014, HCMUT, học kỳ 261) 
 | `btl2/docs/giai-thich/` | Trang giải thích từng cụm ràng buộc và từng mục phần 2 (B30), kèm kết quả soát | Người soát cụm hoặc mục đó; vai A với cụm Tài khoản, câu hỏi chung và mục 2.2.1 |
 | `design/` | Từ điển dữ liệu U0, nguồn duy nhất của mọi tên bảng, cột, quan hệ; hồ sơ thiết kế | Người tích hợp |
 | `tools/chay_btl2.py` | Dựng database, chạy test, đếm dòng, chạy demo | Người tích hợp |
+| `tools/theo_doi_github.py` | Người tích hợp xem pull request nào của các bạn mới mở hay vừa đổi, issue nào vừa bị đóng, và chạy `test` trên một nhánh mà không đụng thư mục làm việc | Người tích hợp |
+| `.github/workflows/btl2-test.yml` | GitHub Actions tự dựng SQL Server 2022, chạy `dung`, `test`, `npm test` và build giao diện cho mỗi pull request vào `main` | Người tích hợp |
 | `tools/` (các file còn lại) | Script sinh hình và soát nhất quán của BTL1 | Không sửa |
 | `btl1/` | Toàn bộ BTL1 đã nộp: kế hoạch, EERD, lược đồ, báo cáo, tài liệu ôn tập, slide | Không sửa |
 | `materials/` | Đề BTL1, đề BTL2 kèm phiếu chấm, bài mẫu 9 điểm | Không sửa |
@@ -187,11 +189,13 @@ Closes #15
 
 Dòng `Closes` trỏ về issue soát của dòng đó trong bảng Soát; task của vai A không có issue thì bỏ dòng này.
 
+Từ 5/12/2026 mỗi pull request vào `main` được GitHub Actions tự kiểm (workflow `BTL2 test`): mỗi lần mở hay đẩy thêm commit, nó dựng database trên một SQL Server mới rồi chạy `dung`, `test`, `npm test` của máy chủ và build giao diện, mất khoảng hai phút. Xem kết quả bằng `gh pr checks`. Bài soát có case FAIL đã khai thì dấu kiểm đỏ là đúng: phần tóm tắt của lần chạy liệt kê từng dòng FAIL để so với tên case trong thân pull request. Dấu đỏ vì lý do khác thì sửa rồi đẩy lại. Việc này không thay bước 3: vẫn chạy `test` trên máy mình trước khi nộp.
+
 ### Ghép bài (chỉ người tích hợp, vai A, nói "ghép bài B22")
 
 | Bước | Lệnh | Đúng khi |
 | --- | --- | --- |
-| 1 | `gh pr list` | Thấy pull request của task |
+| 1 | `gh pr list`, rồi `gh pr checks <số>` để xem kết quả GitHub Actions | Thấy pull request của task; dấu kiểm xanh, hoặc đỏ đúng ở các case FAIL đã khai |
 | 2 | `gh pr checkout <số>` | Đang ở nhánh của task |
 | 3 | `gh pr diff <số> --name-only` | Chỉ có file của task (hoặc của dòng Soát) và phần dùng chung đã khai |
 | 4 | `python3 tools/chay_btl2.py dung` rồi `python3 tools/chay_btl2.py test`; task ứng dụng chạy thêm hai lệnh npm | 0 FAIL; bài soát chỉ FAIL ở case mới đã kể tên |

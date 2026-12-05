@@ -1,0 +1,128 @@
+# Builds the BTL2 database on a fresh SQL Server 2022 and runs what "Chay thu" of AGENTS.md runs:
+# the SQL test suite, the server tests and the web build. It runs for every pull request to main.
+#
+# A review pull request (branch soat-...) is allowed to FAIL at exactly the new cases named in its
+# body (AGENTS.md, Luat cung). Such a run ends red on purpose: the job summary lists every FAIL line
+# so the integrator can compare them with the names in the pull request body.
+#
+# The sa password is random per run, lives only in the runner, and is masked in the log.
+name: BTL2 test
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Pull request number to test. Leave empty to test the chosen branch.
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: btl2-test-${{ github.event.pull_request.number || inputs.pr || github.ref }}
+  cancel-in-progress: true
+
+env:
+  GO_SQLCMD_VERSION: v1.10.0
+
+jobs:
+  test:
+    name: dung, test, npm test, build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Check out the pull request merged into main
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.pr && format('refs/pull/{0}/merge', inputs.pr) || '' }}
+
+      - name: Start SQL Server 2022 and write btl2/.env
+        run: |
+          set -euo pipefail
+          password="Ci$(openssl rand -hex 16)_9a"
+          echo "::add-mask::$password"
+          docker run -d --name btl2-sql \
+            -e ACCEPT_EULA=Y -e MSSQL_PID=Developer -e MSSQL_SA_PASSWORD="$password" \
+            -p 1433:1433 mcr.microsoft.com/mssql/server:2022-latest
+          printf 'BTL2_DB_SERVER=localhost,1433\nBTL2_DB_NAME=U0Learning\nBTL2_DB_USER=sa\nBTL2_DB_PASSWORD=%s\n' \
+            "$password" > btl2/.env
+
+      - name: Install go-sqlcmd
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/sqlcmd"
+          curl -fsSL -o "$RUNNER_TEMP/sqlcmd.tar.bz2" \
+            "https://github.com/microsoft/go-sqlcmd/releases/download/$GO_SQLCMD_VERSION/sqlcmd-linux-amd64.tar.bz2"
+          tar -xjf "$RUNNER_TEMP/sqlcmd.tar.bz2" -C "$RUNNER_TEMP/sqlcmd"
+          echo "$RUNNER_TEMP/sqlcmd" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/sqlcmd/sqlcmd" --version
+
+      - name: Wait for SQL Server
+        run: |
+          set -euo pipefail
+          set -a; . btl2/.env; set +a
+          for attempt in $(seq 1 40); do
+            if SQLCMDPASSWORD="$BTL2_DB_PASSWORD" sqlcmd -S "$BTL2_DB_SERVER" -U "$BTL2_DB_USER" -C -b \
+                -Q "SELECT 1" > /dev/null 2>&1; then
+              echo "SQL Server answered after $attempt attempts."
+              exit 0
+            fi
+            sleep 3
+          done
+          docker logs btl2-sql | tail -40
+          exit 1
+
+      - name: Build the database (dung)
+        run: python3 tools/chay_btl2.py dung
+
+      - name: SQL tests (test)
+        run: |
+          set -o pipefail
+          python3 tools/chay_btl2.py test | tee "$RUNNER_TEMP/test.log"
+
+      - name: List FAIL lines in the job summary
+        if: ${{ !cancelled() }}
+        run: |
+          log="$RUNNER_TEMP/test.log"
+          {
+            echo "### SQL tests"
+            echo
+            if [ -f "$log" ]; then
+              echo '```text'
+              grep -E '^(FAIL:|ERROR:|test: )' "$log" || echo "No summary line found."
+              echo '```'
+            else
+              echo "The SQL tests did not run."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # The test mode leaves the data of the last test file behind, and the server tests read the
+      # sample data, so the database is rebuilt first. These steps also run when a SQL case fails.
+      - name: Rebuild the database for the server tests
+        if: ${{ !cancelled() }}
+        run: python3 tools/chay_btl2.py dung > /dev/null
+
+      - name: Set up Node.js 24
+        if: ${{ !cancelled() }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            btl2/app/server/package-lock.json
+            btl2/app/web/package-lock.json
+
+      - name: Server tests (npm test)
+        if: ${{ !cancelled() }}
+        run: |
+          npm ci --prefix btl2/app/server
+          npm test --prefix btl2/app/server
+
+      - name: Web build (npm run build)
+        if: ${{ !cancelled() }}
+        run: |
+          npm ci --prefix btl2/app/web
+          npm run build --prefix btl2/app/web
