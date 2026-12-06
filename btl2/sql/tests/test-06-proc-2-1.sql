@@ -409,4 +409,102 @@ EXEC dbo.usp_Course_Insert N''Created by mistake'', NULL, NULL, NULL, N''English
 EXEC dbo.usp_Course_Delete @id, 7;
 IF EXISTS (SELECT 1 FROM dbo.COURSE WHERE CourseID = @id) OR EXISTS (SELECT 1 FROM dbo.TEACHES WHERE CourseID = @id)
     THROW 59999, N''The new course was not deleted.'', 1;';
+
+-- Review of section 2.1 by role B (B30 step 2, issue 13, 6 Dec 2026). Each case below covers an
+-- input boundary, NULL value, status transition or trigger error path not tried above.
+
+-- usp_Course_Insert: trim boundaries, NULL/blank language, nonexistent/Deactivated owner, exact max lengths.
+EXEC test.ExpectError
+    @Case = N'2.1 Insert review blocked: title with spaces around 4 characters fails 51002 after trim',
+    @Sql = N'DECLARE @id INT;
+EXEC dbo.usp_Course_Insert N''   abcd   '', NULL, NULL, NULL, N''English'', 5, 6, @id OUTPUT;',
+    @ErrorNumber = 51002, @MessageContains = N'(got 4)';
+EXEC test.ExpectError
+    @Case = N'2.1 Insert review blocked: language is NULL',
+    @Sql = N'DECLARE @id INT;
+EXEC dbo.usp_Course_Insert N''Valid title'', NULL, NULL, NULL, NULL, 5, 6, @id OUTPUT;',
+    @ErrorNumber = 51005, @MessageContains = N'Course language is required.';
+EXEC test.ExpectError
+    @Case = N'2.1 Insert review blocked: language is only spaces',
+    @Sql = N'DECLARE @id INT;
+EXEC dbo.usp_Course_Insert N''Valid title'', NULL, NULL, NULL, N''     '', 5, 6, @id OUTPUT;',
+    @ErrorNumber = 51005, @MessageContains = N'Course language is required.';
+EXEC test.ExpectError
+    @Case = N'2.1 Insert review blocked: nonexistent user 999 cannot own a course',
+    @Sql = N'DECLARE @id INT;
+EXEC dbo.usp_Course_Insert N''Valid title'', NULL, NULL, NULL, N''English'', 5, 999, @id OUTPUT;',
+    @ErrorNumber = 51010, @MessageContains = N'User 999 is not an instructor.';
+EXEC test.ExpectError
+    @Case = N'2.1 Insert review blocked: Deactivated instructor 6 cannot create a course',
+    @Sql = N'UPDATE dbo.USER_ACCOUNT SET Status = ''Deactivated'' WHERE UserID = 6;
+DECLARE @id INT;
+EXEC dbo.usp_Course_Insert N''Valid title'', NULL, NULL, NULL, N''English'', 5, 6, @id OUTPUT;',
+    @ErrorNumber = 51011, @MessageContains = N'Instructor 6 cannot create courses while the account is Deactivated.';
+EXEC test.ExpectError
+    @Case = N'2.1 Insert review blocked: duplicate title with spaces around it is caught by 51008 after trim',
+    @Sql = N'DECLARE @id INT;
+EXEC dbo.usp_Course_Insert N''   existing title   '', NULL, NULL, NULL, N''English'', 5, 6, @id OUTPUT;',
+    @ErrorNumber = 51008, @MessageContains = N'Instructor 6 already owns a course titled ''existing title''.';
+EXEC test.ExpectOk
+    @Case = N'2.1 Insert review passes: subtitle of 160 characters, language of 40 characters and canonical Level spelling',
+    @Sql = N'DECLARE @s NVARCHAR(4000) = REPLICATE(N''s'', 160), @l NVARCHAR(4000) = REPLICATE(N''l'', 40), @id INT;
+EXEC dbo.usp_Course_Insert N''Boundary test course'', @s, NULL, ''intermediate'', @l, 5, 6, @id OUTPUT;
+IF NOT EXISTS (SELECT 1 FROM dbo.COURSE WHERE CourseID = @id AND LEN(Subtitle) = 160 AND LEN(Language) = 40 AND Level = ''Intermediate'' COLLATE Latin1_General_BIN2)
+    THROW 59999, N''Boundary lengths or canonical Level spelling did not match.'', 1;';
+EXEC test.ExpectOk
+    @Case = N'2.1 Insert review passes: title with spaces around 5 characters is accepted and stored trimmed',
+    @Sql = N'DECLARE @id INT;
+EXEC dbo.usp_Course_Insert N''  Abcde  '', NULL, NULL, NULL, N''  English  '', 5, 6, @id OUTPUT;
+IF NOT EXISTS (SELECT 1 FROM dbo.COURSE WHERE CourseID = @id AND Title = N''Abcde'' AND Language = N''English'')
+    THROW 59999, N''Trimmed title or language was not stored as expected.'', 1;';
+
+-- usp_Course_Update: trim/length/NULL checks, Needs Fixes transition, trigger R20 and R06 propagation, hidden co-teacher, Unpublished edit.
+EXEC test.ExpectError
+    @Case = N'2.1 Update review blocked: title has 4 characters after trim',
+    @Sql = N'EXEC dbo.usp_Course_Update 9001, 6, N''  abcd  '', NULL, NULL, NULL, N''English'', 5, ''Draft'';',
+    @ErrorNumber = 51002, @MessageContains = N'(got 4)';
+EXEC test.ExpectError
+    @Case = N'2.1 Update review blocked: language has 41 characters',
+    @Sql = N'DECLARE @l NVARCHAR(4000) = REPLICATE(N''x'', 41);
+EXEC dbo.usp_Course_Update 9001, 6, N''Valid title'', NULL, NULL, NULL, @l, 5, ''Draft'';',
+    @ErrorNumber = 51005, @MessageContains = N'(got 41)';
+EXEC test.ExpectError
+    @Case = N'2.1 Update review blocked: category is NULL',
+    @Sql = N'EXEC dbo.usp_Course_Update 9001, 6, N''Valid title'', NULL, NULL, NULL, N''English'', NULL, ''Draft'';',
+    @ErrorNumber = 51006, @MessageContains = N'Course category is required. Choose a subcategory.';
+EXEC test.ExpectError
+    @Case = N'2.1 Update review blocked: Needs Fixes cannot move straight to Live',
+    @Sql = N'EXEC dbo.usp_Course_Update 7, 8, N''Mobile Apps with Flutter'', NULL, NULL, NULL, N''English'', 6, ''Live'';',
+    @ErrorNumber = 51023, @MessageContains = N'Course 7 cannot move from Needs Fixes to Live. Allowed: Needs Fixes, In Review.';
+EXEC test.ExpectError
+    @Case = N'2.1 Update review blocked: Unpublished course 5 with a newer Needs Fixes review cannot go Live (R20 propagates)',
+    @Sql = N'INSERT INTO dbo.PUBLICATION_REVIEW (SubmittedAt, Decision, ReviewedAt, CourseID, ReviewerID) VALUES (''2026-10-20 09:00:00'', ''Needs Fixes'', ''2026-10-21 09:00:00'', 5, 1);
+EXEC dbo.usp_Course_Update 5, 7, N''Node.js REST APIs'', NULL, NULL, NULL, N''English'', 3, ''Live'';',
+    @ErrorNumber = 50020, @MessageContains = N'R20: Course 5';
+EXEC test.ExpectError
+    @Case = N'2.1 Update review blocked: Unpublished course 5 that drops to 3 outcomes cannot go Live (R06 propagates)',
+    @Sql = N'DELETE TOP (1) FROM dbo.COURSE_LEARNING_OUTCOME WHERE CourseID = 5;
+EXEC dbo.usp_Course_Update 5, 7, N''Node.js REST APIs'', NULL, NULL, NULL, N''English'', 3, ''Live'';',
+    @ErrorNumber = 50006, @MessageContains = N'R06: Course 5';
+EXEC test.ExpectOk
+    @Case = N'2.1 Update review passes: hidden co-teacher 9 (IsVisible = 0) edits content of Live course 2 while keeping status',
+    @Sql = N'EXEC dbo.usp_Course_Update 2, 9, N''Python Data Analysis'', N''Updated by hidden co-teacher'', NULL, ''Intermediate'', N''English'', 4, ''Live'';
+IF NOT EXISTS (SELECT 1 FROM dbo.COURSE WHERE CourseID = 2 AND Subtitle = N''Updated by hidden co-teacher'' AND Status = ''Live'')
+    THROW 59999, N''Hidden co-teacher edit did not persist.'', 1;';
+EXEC test.ExpectOk
+    @Case = N'2.1 Update review passes: owner 7 edits Unpublished course 5 while keeping status and PublishedAt',
+    @Sql = N'DECLARE @before DATETIME2(0) = (SELECT PublishedAt FROM dbo.COURSE WHERE CourseID = 5);
+EXEC dbo.usp_Course_Update 5, 7, N''Node.js REST APIs'', N''Revised subtitle'', NULL, ''Intermediate'', N''English'', 3, ''Unpublished'';
+IF NOT EXISTS (SELECT 1 FROM dbo.COURSE WHERE CourseID = 5 AND Subtitle = N''Revised subtitle'' AND Status = ''Unpublished'' AND PublishedAt = @before)
+    THROW 59999, N''Unpublished edit did not keep status and PublishedAt.'', 1;';
+
+-- usp_Course_Delete: nonexistent actor and error priority on Unpublished course with enrollments and reviews.
+EXEC test.ExpectError
+    @Case = N'2.1 Delete review blocked: nonexistent instructor 999 cannot delete course 8',
+    @Sql = N'EXEC dbo.usp_Course_Delete 8, 999;',
+    @ErrorNumber = 51034, @MessageContains = N'Only the owner of course 8 can delete it.';
+EXEC test.ExpectError
+    @Case = N'2.1 Delete review blocked: owner 7 deleting Unpublished course 5 gets enrollment error 51032 before 51033 and 51031',
+    @Sql = N'EXEC dbo.usp_Course_Delete 5, 7;',
+    @ErrorNumber = 51032, @MessageContains = N'Course 5 has 2 enrollments.';
 GO
