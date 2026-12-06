@@ -209,4 +209,98 @@ EXEC test.ExpectOk
     @Case = N'R06 passes: the Live course 9003 gets a fifth outcome, then loses one',
     @Sql = N'INSERT INTO dbo.COURSE_LEARNING_OUTCOME (CourseID, LearningOutcome) VALUES (9003, N''Live outcome 5'');
 DELETE FROM dbo.COURSE_LEARNING_OUTCOME WHERE CourseID = 9003 AND LearningOutcome = N''Live outcome 1'';';
+
+-- Review of R06 (section 2.2.1) by role B (B30 step 1, issue 11, 6 Dec 2026). Each case below
+-- checks a boundary or path not covered above: failing each of the three thresholds alone, the
+-- exact 5/15/4 boundary, In Review updates on lessons and outcomes, deleting all lessons or all
+-- outcomes (0 counts via COALESCE), article duration 0, cross-course lesson move, and MODULE FK.
+
+-- Single-criterion threshold checks and exact 5/15/4 minimum.
+EXEC test.ExpectError
+    @Case = N'R06 review blocked: course 9001 with 5 lessons and 17 video minutes but only 3 outcomes goes In Review',
+    @Sql = N'DELETE FROM dbo.COURSE_LEARNING_OUTCOME WHERE CourseID = 9001 AND LearningOutcome = N''Ready outcome 4'';
+UPDATE dbo.COURSE SET Status = ''In Review'' WHERE CourseID = 9001;',
+    @ErrorNumber = 50006, @MessageContains = N'5 lessons (minimum 5), 17 video minutes (minimum 15), 3 learning outcomes (minimum 4)';
+EXEC test.ExpectError
+    @Case = N'R06 review blocked: course 9001 with 5 lessons and 4 outcomes but only 14 video minutes goes In Review',
+    @Sql = N'UPDATE dbo.LESSON SET DurationMinutes = 2 WHERE LessonID = 9001;
+UPDATE dbo.COURSE SET Status = ''In Review'' WHERE CourseID = 9001;',
+    @ErrorNumber = 50006, @MessageContains = N'5 lessons (minimum 5), 14 video minutes (minimum 15), 4 learning outcomes (minimum 4)';
+EXEC test.ExpectError
+    @Case = N'R06 review blocked: course 9001 with 4 lessons, 17 video minutes and 4 outcomes is submitted in PUBLICATION_REVIEW',
+    @Sql = N'DELETE FROM dbo.LESSON WHERE LessonID = 9004;
+INSERT INTO dbo.PUBLICATION_REVIEW (SubmittedAt, CourseID) VALUES (''2026-10-05 09:00:00'', 9001);',
+    @ErrorNumber = 50006, @MessageContains = N'4 lessons (minimum 5), 17 video minutes (minimum 15), 4 learning outcomes (minimum 4)';
+EXEC test.ExpectOk
+    @Case = N'R06 review passes: course 9001 at exact minimum 5 lessons, 15 video minutes and 4 outcomes is submitted and goes In Review',
+    @Sql = N'UPDATE dbo.LESSON SET DurationMinutes = 3 WHERE LessonID = 9001;
+INSERT INTO dbo.PUBLICATION_REVIEW (SubmittedAt, CourseID) VALUES (''2026-10-05 09:00:00'', 9001);
+UPDATE dbo.COURSE SET Status = ''In Review'' WHERE CourseID = 9001;';
+
+-- In Review course protection (decision D4) on LESSON UPDATE and COURSE_LEARNING_OUTCOME DELETE/UPDATE.
+EXEC test.ExpectError
+    @Case = N'R06 review blocked: video of In Review course 9001 turns into an article (12 video minutes left)',
+    @Sql = N'UPDATE dbo.COURSE SET Status = ''In Review'' WHERE CourseID = 9001;
+UPDATE dbo.LESSON SET ContentType = ''Article'' WHERE LessonID = 9001;',
+    @ErrorNumber = 50006, @MessageContains = N'5 lessons (minimum 5), 12 video minutes (minimum 15)';
+EXEC test.ExpectError
+    @Case = N'R06 review blocked: video of In Review course 9001 is shortened to 1 minute (13 video minutes left)',
+    @Sql = N'UPDATE dbo.COURSE SET Status = ''In Review'' WHERE CourseID = 9001;
+UPDATE dbo.LESSON SET DurationMinutes = 1 WHERE LessonID = 9001;',
+    @ErrorNumber = 50006, @MessageContains = N'5 lessons (minimum 5), 13 video minutes (minimum 15)';
+EXEC test.ExpectError
+    @Case = N'R06 review blocked: an outcome of In Review course 9001 is deleted (3 left)',
+    @Sql = N'UPDATE dbo.COURSE SET Status = ''In Review'' WHERE CourseID = 9001;
+DELETE FROM dbo.COURSE_LEARNING_OUTCOME WHERE CourseID = 9001 AND LearningOutcome = N''Ready outcome 1'';',
+    @ErrorNumber = 50006, @MessageContains = N'3 learning outcomes (minimum 4)';
+EXEC test.ExpectError
+    @Case = N'R06 review blocked: an outcome of In Review course 9001 is moved to course 9002',
+    @Sql = N'UPDATE dbo.COURSE SET Status = ''In Review'' WHERE CourseID = 9001;
+UPDATE dbo.COURSE_LEARNING_OUTCOME SET CourseID = 9002 WHERE CourseID = 9001 AND LearningOutcome = N''Ready outcome 1'';',
+    @ErrorNumber = 50006, @MessageContains = N'Course 9001';
+
+-- Zero-row boundary (COALESCE in vw_CoursePublicationCheck) and Article duration or type changes.
+EXEC test.ExpectError
+    @Case = N'R06 review blocked: deleting all lessons of Live course 9003 leaves 0 lessons and 0 video minutes',
+    @Sql = N'DELETE FROM dbo.LESSON WHERE CourseID = 9003;',
+    @ErrorNumber = 50006, @MessageContains = N'0 lessons (minimum 5), 0 video minutes (minimum 15)';
+EXEC test.ExpectError
+    @Case = N'R06 review blocked: deleting all outcomes of Live course 9003 leaves 0 outcomes',
+    @Sql = N'DELETE FROM dbo.COURSE_LEARNING_OUTCOME WHERE CourseID = 9003;',
+    @ErrorNumber = 50006, @MessageContains = N'0 learning outcomes (minimum 4)';
+EXEC test.ExpectOk
+    @Case = N'R06 review passes: article duration of Live course 9003 drops to 0 minutes while video minutes stay 16',
+    @Sql = N'UPDATE dbo.LESSON SET DurationMinutes = 0 WHERE LessonID = 9012;';
+EXEC test.ExpectOk
+    @Case = N'R06 review passes: article of Live course 9003 turns into a video (video minutes rise to 20)',
+    @Sql = N'UPDATE dbo.LESSON SET ContentType = ''Video'' WHERE LessonID = 9012;';
+
+-- LESSON cross-course move (isolated from trg_LESSON_KeepCourse) and MODULE parent protection.
+EXEC test.ExpectError
+    @Case = N'R06 review blocked: lesson 9009 of Live course 9003 moves to course 9002 (keep course trigger disabled in this case only)',
+    @Sql = N'DISABLE TRIGGER dbo.trg_LESSON_KeepCourse ON dbo.LESSON;
+UPDATE dbo.LESSON SET CourseID = 9002, ModuleNo = 1, DisplayOrder = 9 WHERE LessonID = 9009;',
+    @ErrorNumber = 50006, @MessageContains = N'Course 9003';
+EXEC test.ExpectError
+    @Case = N'R06 review blocked: deleting non-empty module 2 of Live course 9003 is stopped by FK_LESSON_MODULE',
+    @Sql = N'DELETE FROM dbo.MODULE WHERE CourseID = 9003 AND ModuleNo = 2;',
+    @ErrorNumber = 547, @MessageContains = N'FK_LESSON_MODULE';
+EXEC test.ExpectOk
+    @Case = N'R06 review passes: deleting an empty module of Live course 9003 leaves lessons unchanged',
+    @Sql = N'INSERT INTO dbo.MODULE (CourseID, ModuleNo, Title, DisplayOrder) VALUES (9003, 3, N''Empty module'', 3);
+DELETE FROM dbo.MODULE WHERE CourseID = 9003 AND ModuleNo = 3;';
+
+-- Needs Fixes status and multi-row PUBLICATION_REVIEW UPDATE.
+EXEC test.ExpectOk
+    @Case = N'R06 review passes: Needs Fixes course 9001 may drop below threshold while being reworked',
+    @Sql = N'UPDATE dbo.COURSE SET Status = ''In Review'' WHERE CourseID = 9001;
+UPDATE dbo.COURSE SET Status = ''Needs Fixes'' WHERE CourseID = 9001;
+DELETE FROM dbo.LESSON WHERE LessonID = 9004;';
+EXEC test.ExpectError
+    @Case = N'R06 review blocked: one UPDATE moves two submissions to courses 9001 and 9002, only 9002 fails R06',
+    @Sql = N'SET IDENTITY_INSERT dbo.PUBLICATION_REVIEW ON;
+INSERT INTO dbo.PUBLICATION_REVIEW (PublicationReviewID, SubmittedAt, CourseID) VALUES (9010, ''2026-10-05 09:00:00'', 9001), (9011, ''2026-10-05 09:05:00'', 9001);
+SET IDENTITY_INSERT dbo.PUBLICATION_REVIEW OFF;
+UPDATE dbo.PUBLICATION_REVIEW SET CourseID = CASE PublicationReviewID WHEN 9011 THEN 9002 ELSE 9001 END WHERE PublicationReviewID IN (9010, 9011);',
+    @ErrorNumber = 50006, @MessageContains = N'Course 9002';
 GO

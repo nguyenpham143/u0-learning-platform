@@ -185,4 +185,133 @@ EXEC test.ExpectOk
     @Case = N'R16 passes: instructor 7 gets a second approved application, then application 3 is deleted',
     @Sql = N'INSERT INTO dbo.INSTRUCTOR_APPLICATION (SubmittedAt, Status, DecisionAt, ApplicantID, DeciderID) VALUES (''2026-10-10 09:00:00'', ''Approved'', ''2026-10-11 09:00:00'', 7, 1);
 DELETE FROM dbo.INSTRUCTOR_APPLICATION WHERE ApplicationID = 3;';
+
+-- Review of the Accounts cluster by role B (B30 step 1, issue 11, 6 Dec 2026). Each case below
+-- covers a statement the existing cases did not try: declared rules R01, R02 and R17 on UPDATE and
+-- multi-row paths, R07 for an owner or hidden co-instructor and on DELETE, and R16 for reverting
+-- to Pending, deleting or rejecting all approved applications at once, and atomic status swaps.
+
+-- R01, declared side: UPDATE of DeciderID or ApplicantID and multi-row UPDATE.
+EXEC test.ExpectError
+    @Case = N'R01 review blocked: administrator 5 decides their own pending application by UPDATE',
+    @Sql = N'INSERT INTO dbo.INSTRUCTOR_APPLICATION (SubmittedAt, Status, ApplicantID) VALUES (''2026-10-20 09:00:00'', ''Pending'', 5);
+UPDATE dbo.INSTRUCTOR_APPLICATION SET Status = ''Approved'', DecisionAt = ''2026-10-21 09:00:00'', DeciderID = 5 WHERE ApplicationID = SCOPE_IDENTITY();',
+    @ErrorNumber = 547, @MessageContains = N'CK_INSTRUCTOR_APPLICATION_R01_NotSelfDecided';
+EXEC test.ExpectError
+    @Case = N'R01 review blocked: applicant of decided application 7 is changed to its decider 4',
+    @Sql = N'UPDATE dbo.INSTRUCTOR_APPLICATION SET ApplicantID = 4 WHERE ApplicationID = 7;',
+    @ErrorNumber = 547, @MessageContains = N'CK_INSTRUCTOR_APPLICATION_R01_NotSelfDecided';
+EXEC test.ExpectError
+    @Case = N'R01 review blocked: one UPDATE gives two pending applications to administrator 5, one is their own',
+    @Sql = N'INSERT INTO dbo.INSTRUCTOR_APPLICATION (SubmittedAt, Status, ApplicantID) VALUES (''2026-10-20 09:00:00'', ''Pending'', 5), (''2026-10-20 09:05:00'', ''Pending'', 13);
+UPDATE dbo.INSTRUCTOR_APPLICATION SET Status = ''Rejected'', DecisionAt = ''2026-10-21 09:00:00'', DeciderID = 5 WHERE ApplicantID IN (5, 13) AND Status = ''Pending'';',
+    @ErrorNumber = 547, @MessageContains = N'CK_INSTRUCTOR_APPLICATION_R01_NotSelfDecided';
+EXEC test.ExpectOk
+    @Case = N'R01 review passes: administrator 1 decides the pending application of administrator 5 by UPDATE',
+    @Sql = N'INSERT INTO dbo.INSTRUCTOR_APPLICATION (SubmittedAt, Status, ApplicantID) VALUES (''2026-10-20 09:00:00'', ''Pending'', 5);
+UPDATE dbo.INSTRUCTOR_APPLICATION SET Status = ''Rejected'', DecisionAt = ''2026-10-21 09:00:00'', DeciderID = 1 WHERE ApplicationID = SCOPE_IDENTITY();';
+
+-- R02, declared side: reverting to Pending, moving Pending to an account that has one, multi-row INSERT.
+EXEC test.ExpectError
+    @Case = N'R02 review blocked: rejected application of user 12 is reverted to Pending while application 9 is still Pending',
+    @Sql = N'INSERT INTO dbo.INSTRUCTOR_APPLICATION (SubmittedAt, Status, DecisionAt, ApplicantID, DeciderID) VALUES (''2026-10-01 09:00:00'', ''Rejected'', ''2026-10-02 09:00:00'', 12, 1);
+UPDATE dbo.INSTRUCTOR_APPLICATION SET Status = ''Pending'', DecisionAt = NULL, DeciderID = NULL WHERE ApplicationID = SCOPE_IDENTITY();',
+    @ErrorNumber = 2601, @MessageContains = N'UX_INSTRUCTOR_APPLICATION_R02_OnePending';
+EXEC test.ExpectError
+    @Case = N'R02 review blocked: pending application of user 13 is moved to user 12, who already has pending application 9',
+    @Sql = N'INSERT INTO dbo.INSTRUCTOR_APPLICATION (SubmittedAt, Status, ApplicantID) VALUES (''2026-10-20 09:00:00'', ''Pending'', 13);
+UPDATE dbo.INSTRUCTOR_APPLICATION SET ApplicantID = 12 WHERE ApplicationID = SCOPE_IDENTITY();',
+    @ErrorNumber = 2601, @MessageContains = N'UX_INSTRUCTOR_APPLICATION_R02_OnePending';
+EXEC test.ExpectError
+    @Case = N'R02 review blocked: one INSERT submits two pending applications for user 13',
+    @Sql = N'INSERT INTO dbo.INSTRUCTOR_APPLICATION (SubmittedAt, Status, ApplicantID) VALUES (''2026-10-20 09:00:00'', ''Pending'', 13), (''2026-10-20 09:05:00'', ''Pending'', 13);',
+    @ErrorNumber = 2601, @MessageContains = N'UX_INSTRUCTOR_APPLICATION_R02_OnePending';
+EXEC test.ExpectOk
+    @Case = N'R02 review passes: user 12 has pending application 9 rejected, then submits a new pending application',
+    @Sql = N'UPDATE dbo.INSTRUCTOR_APPLICATION SET Status = ''Rejected'', DecisionAt = ''2026-10-29 10:00:00'', DeciderID = 1 WHERE ApplicationID = 9;
+INSERT INTO dbo.INSTRUCTOR_APPLICATION (SubmittedAt, Status, ApplicantID) VALUES (''2026-10-30 10:00:00'', ''Pending'', 12);';
+EXEC test.ExpectOk
+    @Case = N'R02 review passes: user 10 with rejected application 7 submits a new pending application and another rejected one',
+    @Sql = N'INSERT INTO dbo.INSTRUCTOR_APPLICATION (SubmittedAt, Status, DecisionAt, ApplicantID, DeciderID) VALUES (''2026-10-01 09:00:00'', ''Rejected'', ''2026-10-02 09:00:00'', 10, 1);
+INSERT INTO dbo.INSTRUCTOR_APPLICATION (SubmittedAt, Status, ApplicantID) VALUES (''2026-10-29 10:00:00'', ''Pending'', 10);';
+
+-- R17, declared side: Pending with DecisionAt, Approved missing fields, UPDATE SubmittedAt, 1-second edge.
+EXEC test.ExpectError
+    @Case = N'R17 review blocked: pending application 9 gets a DecisionAt without a decider',
+    @Sql = N'UPDATE dbo.INSTRUCTOR_APPLICATION SET DecisionAt = ''2026-10-29 10:00:00'' WHERE ApplicationID = 9;',
+    @ErrorNumber = 547, @MessageContains = N'CK_INSTRUCTOR_APPLICATION_R17_Decision';
+EXEC test.ExpectError
+    @Case = N'R17 review blocked: pending application 9 becomes Approved without a decider',
+    @Sql = N'UPDATE dbo.INSTRUCTOR_APPLICATION SET Status = ''Approved'', DecisionAt = ''2026-10-29 10:00:00'' WHERE ApplicationID = 9;',
+    @ErrorNumber = 547, @MessageContains = N'CK_INSTRUCTOR_APPLICATION_R17_Decision';
+EXEC test.ExpectError
+    @Case = N'R17 review blocked: pending application 9 becomes Approved without DecisionAt',
+    @Sql = N'UPDATE dbo.INSTRUCTOR_APPLICATION SET Status = ''Approved'', DeciderID = 1 WHERE ApplicationID = 9;',
+    @ErrorNumber = 547, @MessageContains = N'CK_INSTRUCTOR_APPLICATION_R17_Decision';
+EXEC test.ExpectError
+    @Case = N'R17 review blocked: SubmittedAt of decided application 7 is moved to equal DecisionAt',
+    @Sql = N'UPDATE dbo.INSTRUCTOR_APPLICATION SET SubmittedAt = DecisionAt WHERE ApplicationID = 7;',
+    @ErrorNumber = 547, @MessageContains = N'CK_INSTRUCTOR_APPLICATION_R17_Decision';
+EXEC test.ExpectOk
+    @Case = N'R17 review passes: application approved exactly one second after SubmittedAt',
+    @Sql = N'INSERT INTO dbo.INSTRUCTOR_APPLICATION (SubmittedAt, Status, DecisionAt, ApplicantID, DeciderID) VALUES (''2026-10-29 10:00:00'', ''Approved'', ''2026-10-29 10:00:01'', 13, 1);';
+
+-- R07: hidden co-instructor, course owner, multi-row INSERT/UPDATE, and DELETE clearing conflict.
+EXEC test.ExpectError
+    @Case = N'R07 review blocked: hidden co-instructor 5 (IsVisible = 0) of course 9001 decides review 9001',
+    @Sql = N'UPDATE dbo.TEACHES SET IsVisible = 0 WHERE InstructorID = 5 AND CourseID = 9001;
+UPDATE dbo.PUBLICATION_REVIEW SET Decision = ''Approved'', ReviewedAt = ''2026-10-03 09:00:00'', ReviewerID = 5 WHERE PublicationReviewID = 9001;',
+    @ErrorNumber = 50007, @MessageContains = N'R07: ';
+EXEC test.ExpectError
+    @Case = N'R07 review blocked: administrator 5 becomes owner of course 9001 and decides review 9001',
+    @Sql = N'UPDATE dbo.TEACHES SET IsOwner = CASE WHEN InstructorID = 5 THEN 1 ELSE 0 END WHERE CourseID = 9001 AND InstructorID IN (5, 6);
+UPDATE dbo.PUBLICATION_REVIEW SET Decision = ''Approved'', ReviewedAt = ''2026-10-03 09:00:00'', ReviewerID = 5 WHERE PublicationReviewID = 9001;',
+    @ErrorNumber = 50007, @MessageContains = N'R07: ';
+EXEC test.ExpectError
+    @Case = N'R07 review blocked: one INSERT adds processed reviews of courses 9002 and 9001 by administrator 5, only 9001 breaks the rule',
+    @Sql = N'INSERT INTO dbo.PUBLICATION_REVIEW (SubmittedAt, Decision, ReviewedAt, CourseID, ReviewerID) VALUES
+(''2026-10-05 09:00:00'', ''Approved'', ''2026-10-05 10:00:00'', 9002, 5),
+(''2026-10-05 09:00:00'', ''Approved'', ''2026-10-05 10:00:00'', 9001, 5);',
+    @ErrorNumber = 50007, @MessageContains = N'course 9001';
+EXEC test.ExpectError
+    @Case = N'R07 review blocked: one UPDATE moves co-instructors 8 and 5 from course 9001 to course 9002, only 5 breaks the rule',
+    @Sql = N'INSERT INTO dbo.TEACHES (InstructorID, CourseID, AssignedAt, IsOwner, IsVisible) VALUES (8, 9001, ''2026-10-05 08:00:00'', 0, 1);
+UPDATE dbo.TEACHES SET CourseID = 9002 WHERE CourseID = 9001 AND InstructorID IN (5, 8);',
+    @ErrorNumber = 50007, @MessageContains = N'Administrator 5';
+EXEC test.ExpectOk
+    @Case = N'R07 review passes: pending review with ReviewerID NULL is inserted for course 9001 taught by administrator 5',
+    @Sql = N'INSERT INTO dbo.PUBLICATION_REVIEW (SubmittedAt, CourseID) VALUES (''2026-10-05 09:00:00'', 9001);';
+EXEC test.ExpectOk
+    @Case = N'R07 review passes: administrator 5 leaves course 9001, then decides review 9001',
+    @Sql = N'DELETE FROM dbo.TEACHES WHERE InstructorID = 5 AND CourseID = 9001;
+UPDATE dbo.PUBLICATION_REVIEW SET Decision = ''Approved'', ReviewedAt = ''2026-10-03 09:00:00'', ReviewerID = 5 WHERE PublicationReviewID = 9001;';
+EXEC test.ExpectOk
+    @Case = N'R07 review passes: review 9002 by administrator 5 is deleted, then administrator 5 joins course 9002',
+    @Sql = N'DELETE FROM dbo.PUBLICATION_REVIEW WHERE PublicationReviewID = 9002;
+INSERT INTO dbo.TEACHES (InstructorID, CourseID, AssignedAt, IsOwner, IsVisible) VALUES (5, 9002, ''2026-10-06 08:00:00'', 0, 1);';
+
+-- R16: reverting to Pending, removing all approved applications at once, atomic status swap, DELETE INSTRUCTOR.
+EXEC test.ExpectError
+    @Case = N'R16 review blocked: the only approved application 3 of instructor 7 is reverted to Pending',
+    @Sql = N'UPDATE dbo.INSTRUCTOR_APPLICATION SET Status = ''Pending'', DecisionAt = NULL, DeciderID = NULL WHERE ApplicationID = 3;',
+    @ErrorNumber = 50016, @MessageContains = N'Instructor 7';
+EXEC test.ExpectError
+    @Case = N'R16 review blocked: one DELETE removes both approved applications of instructor 7',
+    @Sql = N'INSERT INTO dbo.INSTRUCTOR_APPLICATION (SubmittedAt, Status, DecisionAt, ApplicantID, DeciderID) VALUES (''2026-10-10 09:00:00'', ''Approved'', ''2026-10-11 09:00:00'', 7, 1);
+DELETE FROM dbo.INSTRUCTOR_APPLICATION WHERE ApplicantID = 7 AND Status = ''Approved'';',
+    @ErrorNumber = 50016, @MessageContains = N'Instructor 7';
+EXEC test.ExpectError
+    @Case = N'R16 review blocked: one UPDATE rejects both approved applications of instructor 7',
+    @Sql = N'INSERT INTO dbo.INSTRUCTOR_APPLICATION (SubmittedAt, Status, DecisionAt, ApplicantID, DeciderID) VALUES (''2026-10-10 09:00:00'', ''Approved'', ''2026-10-11 09:00:00'', 7, 1);
+UPDATE dbo.INSTRUCTOR_APPLICATION SET Status = ''Rejected'' WHERE ApplicantID = 7 AND Status = ''Approved'';',
+    @ErrorNumber = 50016, @MessageContains = N'Instructor 7';
+EXEC test.ExpectOk
+    @Case = N'R16 review passes: one UPDATE swaps application 2 to Approved and application 6 to Rejected for instructor 6',
+    @Sql = N'UPDATE dbo.INSTRUCTOR_APPLICATION SET Status = CASE ApplicationID WHEN 2 THEN ''Approved'' ELSE ''Rejected'' END WHERE ApplicationID IN (2, 6);';
+EXEC test.ExpectOk
+    @Case = N'R16 review passes: fresh instructor 13 is deleted, then their only approved application is deleted',
+    @Sql = N'INSERT INTO dbo.INSTRUCTOR_APPLICATION (SubmittedAt, Status, DecisionAt, ApplicantID, DeciderID) VALUES (''2026-10-10 09:00:00'', ''Approved'', ''2026-10-11 09:00:00'', 13, 1);
+INSERT INTO dbo.INSTRUCTOR (UserID, Headline) VALUES (13, N''Temporary instructor'');
+DELETE FROM dbo.INSTRUCTOR WHERE UserID = 13;
+DELETE FROM dbo.INSTRUCTOR_APPLICATION WHERE ApplicantID = 13;';
 GO
