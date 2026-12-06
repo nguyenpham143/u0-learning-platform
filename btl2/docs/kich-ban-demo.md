@@ -59,7 +59,7 @@ Trình bày 3.1 trước như một màn hình riêng: mở hộp thoại New co
 | 3.2 Lỗi cụ thể | Acting as 9 (đồng dạy khóa 2), ô Change của khóa 2 chọn Unpublished | `Only the owner of course 2 can change its status.` kèm `Code: 51013`, Status vẫn Live | Không có |
 | 3.2 Không có kết quả | Gõ `%` vào ô tìm kiếm | `No course matches these filters.` | B27-6 |
 | 3.3 Thủ tục thống kê | Trang Statistics, Min enrollments 3 | Ba khóa 3 (4.8), 1 (4.5), 2 (3.5) | B28-1 |
-| 3.3 Lọc ngày | Khoảng 2026-10-02 đến 2026-10-20 (khớp ảnh B28-2 và Figure 5.10) | Ghi danh lúc 18:00 ngày 20/10 vẫn được đếm; khóa 2 và 3 hiện `No ratings` | B28-2 |
+| 3.3 Lọc ngày | Khoảng 2026-10-02 đến 2026-10-20 (khớp ảnh B28-2 và Figure 5.11) | Ghi danh lúc 18:00 ngày 20/10 vẫn được đếm; khóa 2 và 3 hiện `No ratings` | B28-2 |
 | 3.3 Chặn đầu vào | Ngày bắt đầu sau ngày kết thúc | Trang báo lỗi, không gọi thủ tục | B28-3 |
 | 3.3 Hàm 1 và hàm 2, đạt | Đặt As of là 2026-10-30 trước, chọn học viên 10 và ghi danh 1 | Chuỗi 4 ngày, kết quả Eligible màu xanh | B28-4 |
 | 3.3 Hàm 2, chưa đạt | Chọn học viên 11 (Trương Mỹ Linh) và ghi danh 2 | `Not eligible` màu vàng, liệt kê module 2 và module 3 còn thiếu | B28-5 |

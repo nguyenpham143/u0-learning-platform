@@ -18,12 +18,12 @@ This report continues the numbering of the Assignment 1 report, which ended with
 
 ## Task assignment
 
-The table below lists the members of the group and their main tasks. One member implemented the database, the stored objects and the application. The other four each reviewed a group of constraints and one section against the assignment, added test cases and wrote an explanation page.
+The table below lists the members of the group and their main tasks. Each member implemented the sample data and the constraints of one group of tables, and one item of Part 4. Four members also implemented the matching part of the application. One member created the tables, integrated the work and wrote this report.
 
 | No. | Full name | Student ID | Main tasks |
 | --- | --- | --- | --- |
-| 1 | Phạm Vũ Khôi Nguyên | 2412372 | Review of the account and course constraints, the procedures of Section 4.3 and the screen of Section 5.1 |
-| 2 | Nguyễn Đình Đăng Khoa | 2411630 | Implementation of the database, the triggers, procedures and functions of Part 4, the application of Part 5, and this report |
-| 3 | Kiều Gia Bảo | 2410236 | Review of the quiz constraints, the triggers of Section 4.4.2 and the course API |
-| 4 | Lê Bảo Huy | 2452385 | Review of the learning constraints, the procedures of Section 4.5 and the screen of Section 5.2 |
-| 5 | Nguyễn Hồng Huy Hoàng | 2452357 | Review of the interaction constraints, the functions of Section 4.6, the statistics API and the screen of Section 5.3 |
+| 1 | Phạm Vũ Khôi Nguyên | 2412372 | Sample data and constraints of the course tables, the procedures of Section 4.3 and the screen of Section 5.1 |
+| 2 | Nguyễn Đình Đăng Khoa | 2411630 | Creation of the tables, sample data and constraints of the account tables, the triggers of Section 4.4.1, integration of the application, and this report |
+| 3 | Kiều Gia Bảo | 2410236 | Sample data and constraints of the quiz tables, the triggers of Section 4.4.2 and the course API |
+| 4 | Lê Bảo Huy | 2452385 | Sample data and constraints of the learning tables, the procedures of Section 4.5 and the screen of Section 5.2 |
+| 5 | Nguyễn Hồng Huy Hoàng | 2452357 | Sample data and constraints of the interaction tables, the functions of Section 4.6, and the screen of Section 5.3 with its API |

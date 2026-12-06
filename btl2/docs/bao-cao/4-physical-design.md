@@ -65,7 +65,7 @@ CREATE TABLE dbo.TEACHES (
 
 The 25 tables declare 25 primary keys, 34 foreign keys, 40 CHECK constraints, 8 UNIQUE constraints and 4 filtered unique indexes. Every value set of Section 1.2.2 is a CHECK constraint on its column. Further CHECK constraints keep dates in order, numbers positive and the email format valid.
 
-Foreign keys take no action on delete, so a row that other rows still reference cannot be deleted. Four tables depend only on COURSE and cascade instead. They are COURSE_LEARNING_OUTCOME, COURSE_REQUIREMENT, TAGGED_WITH and TEACHES.
+Foreign keys take no action on delete, so a row that other rows still reference cannot be deleted. Four foreign keys to COURSE cascade instead, because their rows have no meaning without the course. They belong to COURSE_LEARNING_OUTCOME, COURSE_REQUIREMENT, TAGGED_WITH and TEACHES.
 
 ### 4.1.3 Semantic constraints
 
@@ -168,7 +168,7 @@ UPDATE dbo.PUBLICATION_REVIEW SET Decision = 'Approved', Feedback = N'Clear and 
 UPDATE dbo.COURSE SET Status = 'Live', PublishedAt = '2026-09-07 10:00:00' WHERE CourseID = 1;
 ```
 
-All dates are fixed values between September and October 2026, so every rebuild gives the same data. Surrogate keys are inserted explicitly, so tests and demonstrations can refer to known rows.
+Apart from the dates of birth, all dates are fixed values between September and October 2026, so every rebuild gives the same data. Surrogate keys are inserted explicitly, so tests and demonstrations can refer to known rows.
 
 ### 4.2.2 Execution results
 
@@ -340,7 +340,7 @@ Table 4.7: Statements that can violate constraint 6
 
 Three statements need no trigger. An INSERT on LESSON or COURSE_LEARNING_OUTCOME only increases the numbers. A DELETE on MODULE is blocked by a foreign key while the module still has lessons. An UPDATE of other COURSE columns does not change the three numbers.
 
-The view in Listing 4.6 computes the three numbers once, and all four triggers read it. Listing 4.7 shows the trigger on COURSE. The other three triggers have the same body and differ only in the rows they start from.
+The view in Listing 4.6 computes the three numbers once, and all four triggers read it. Listing 4.7 shows the trigger on COURSE. The other three triggers follow the same pattern and start from the rows of their own table. The trigger on PUBLICATION_REVIEW does not filter on Status, because a submission is checked whatever the status of its course.
 
 Listing 4.6: The view `vw_CoursePublicationCheck` in `02-view-2-2-1.sql`
 
@@ -522,7 +522,7 @@ Table 4.10: Test scenario for the Score and Passed triggers
 
 Two stored procedures contain only queries. Each parameter is a value used in the WHERE or HAVING clause or selects the ORDER BY, and a parameter left NULL switches its condition off. The two procedures differ in kind: one returns a filtered list, and the other returns grouped statistics.
 
-`usp_Course_Search` returns the course list of the application and reads COURSE, the table of Section 4.3. It joins COURSE with CATEGORY twice, for the category and its parent, and with TEACHES and USER_ACCOUNT for the owner. Its WHERE clause has four optional conditions. The keyword is searched in the title and subtitle, and the category matches the course category or its parent. The level and the status are compared directly. The wildcard characters of the keyword are escaped, so LIKE searches them as plain text. ORDER BY follows `@SortBy` and `@SortDir` through one CASE expression for each pair, without dynamic SQL.
+`usp_Course_Search` returns the course list of the application and reads COURSE, the table of Section 4.3. It joins COURSE with CATEGORY twice, for the category and its parent, and with TEACHES and USER_ACCOUNT for the owner. Its WHERE clause has four optional conditions. The keyword is searched in the title and subtitle, and the category matches the course category or its parent. The level and the status are compared directly. The wildcard characters of the keyword are escaped, so LIKE searches them as plain text. A keyword longer than 1000 characters cannot match a title or a subtitle, so the flag `@KeywordTooLong` makes the query return no rows. ORDER BY follows `@SortBy` and `@SortDir` through one CASE expression for each pair, without dynamic SQL.
 
 Listing 4.10: The query of `usp_Course_Search` in `07-proc-2-3.sql`
 
@@ -532,7 +532,8 @@ CREATE OR ALTER PROCEDURE dbo.usp_Course_Search
     @Status VARCHAR(50) = NULL, @SortBy VARCHAR(20) = 'CreatedAt', @SortDir VARCHAR(20) = 'DESC'
 AS
 BEGIN
-    -- parameter checks and the escaping of @Keyword into @Pattern are omitted here
+    -- parameter checks, the escaping of @Keyword into @Pattern and the setting of
+    -- @KeywordTooLong for a keyword longer than 1000 characters are omitted here
     SELECT c.CourseID, c.Title, c.Subtitle, c.Level, c.Language, c.Status, c.CategoryID,
            cat.Name AS CategoryName, parent.Name AS ParentCategoryName,
            t.InstructorID AS OwnerID, u.LastName + N' ' + u.FirstName AS OwnerName,
@@ -542,7 +543,8 @@ BEGIN
     LEFT JOIN dbo.CATEGORY AS parent ON parent.CategoryID = cat.ParentCategoryID
     LEFT JOIN dbo.TEACHES AS t ON t.CourseID = c.CourseID AND t.IsOwner = 1
     LEFT JOIN dbo.USER_ACCOUNT AS u ON u.UserID = t.InstructorID
-    WHERE (@Pattern IS NULL OR c.Title LIKE @Pattern ESCAPE N'\' OR c.Subtitle LIKE @Pattern ESCAPE N'\')
+    WHERE @KeywordTooLong = 0
+      AND (@Pattern IS NULL OR c.Title LIKE @Pattern ESCAPE N'\' OR c.Subtitle LIKE @Pattern ESCAPE N'\')
       AND (@CategoryID IS NULL OR c.CategoryID = @CategoryID OR cat.ParentCategoryID = @CategoryID)
       AND (@Level IS NULL OR c.Level = @Level)
       AND (@Status IS NULL OR c.Status = @Status)

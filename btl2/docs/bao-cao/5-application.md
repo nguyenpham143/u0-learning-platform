@@ -53,32 +53,36 @@ Each row has an Edit button that opens the dialog of Section 5.1, and a Delete b
 
 The list rows do not carry the description, so the server reads the stored row before it calls `usp_Course_Update`. Only the status changes, and the description stays as it was.
 
-When an action fails, the page shows the message of the procedure and reloads the list. Figure 5.8 shows a delete refused because the course has learners. A course deleted in another browser tab gives error 51020 when it is saved, and the list then drops it.
+Deleting from the list calls `usp_Course_Delete` after a confirmation that states the deletion rules. Figure 5.8 shows the list after the owner deleted course 9, a Draft with no enrollment and no publication review. The Delete button of the dialog reports success with the same message.
 
-![Figure 5.8: Error 51032 shown after a delete from the list](../hinh/B27-3-xoa-bi-chan-51032.png)
+![Figure 5.8: Course 9 deleted from the list by its owner](../hinh/B27-7-xoa-thanh-cong.png)
+
+When an action fails, the page shows the message of the procedure and reloads the list. Figure 5.9 shows a delete refused because the course has learners. A course deleted in another browser tab gives error 51020 when it is saved, and the list then drops it.
+
+![Figure 5.9: Error 51032 shown after a delete from the list](../hinh/B27-3-xoa-bi-chan-51032.png)
 
 ## 5.3 Procedure and function demonstration
 
-The Statistics page has two parts. The first part shows `usp_Course_Statistics` of Section 4.5 as a table. Its filters are a category, an enrollment period, a minimum number of enrollments and a minimum average rating. Figure 5.9 shows the courses with at least three enrollments.
+The Statistics page has two parts. The first part shows `usp_Course_Statistics` of Section 4.5 as a table. Its filters are a category, an enrollment period, a minimum number of enrollments and a minimum average rating. Figure 5.10 shows the courses with at least three enrollments.
 
-![Figure 5.9: Course statistics for courses with at least three enrollments](../hinh/B28-1-min-enrollments-3.png)
+![Figure 5.10: Course statistics for courses with at least three enrollments](../hinh/B28-1-min-enrollments-3.png)
 
-The enrollment period counts every enrollment up to the end of its last day. Figure 5.10 ends on 20 October, the day of the last sample enrollment, and that enrollment is counted. A course whose learners have written no visible review shows "No ratings".
+The enrollment period counts every enrollment up to the end of its last day. Figure 5.11 ends on 20 October, the day of the last sample enrollment, and that enrollment is counted. A course whose learners have written no visible review shows "No ratings".
 
-![Figure 5.10: Course statistics for 2 to 20 October 2026](../hinh/B28-2-loc-ngay-no-ratings.png)
+The page checks the input before it calls the procedure. A start date after the end date is not sent, and the page asks for the dates again, as Figure 5.12 shows. The procedure would refuse the same range with error 52011.
 
-The page checks the input before it calls the procedure. A start date after the end date is not sent, and the page asks for the dates again, as Figure 5.11 shows. The procedure would refuse the same range with error 52011.
+![Figure 5.11: Course statistics for 2 to 20 October 2026](../hinh/B28-2-loc-ngay-no-ratings.png)
 
-![Figure 5.11: A reversed enrollment period stopped by the page](../hinh/B28-3-chan-khoang-ngay-nguoc.png)
+![Figure 5.12: A reversed enrollment period stopped by the page](../hinh/B28-3-chan-khoang-ngay-nguoc.png)
 
 The second part follows one learner. After a learner and an "As of" date are chosen, the page calls `fn_LearningStreakDays` and states the streak in a sentence. Choosing one of the learner's enrollments calls `fn_EnrollmentCompletionCheck`.
 
-The result of the completion check is coloured by its prefix: green for Eligible, yellow for Not eligible and red for Invalid input. Figure 5.12 shows learner 10, whose streak is four days as of 30 October and whose enrollment 1 is eligible.
+The result of the completion check is coloured by its prefix: green for Eligible, yellow for Not eligible and red for Invalid input. Figure 5.13 shows learner 10, whose streak is four days as of 30 October and whose enrollment 1 is eligible.
 
-![Figure 5.12: A four day streak and an eligible enrollment](../hinh/B28-4-chuoi-ngay-eligible.png)
+![Figure 5.13: A four day streak and an eligible enrollment](../hinh/B28-4-chuoi-ngay-eligible.png)
 
-Figure 5.13 shows an enrollment that is not eligible yet. Each module that still misses lessons or practice tests is listed on its own line.
+Figure 5.14 shows an enrollment that is not eligible yet. Each module that still misses lessons or practice tests is listed on its own line.
 
-![Figure 5.13: An enrollment that is not eligible, with the missing parts of each module](../hinh/B28-5-not-eligible.png)
+![Figure 5.14: An enrollment that is not eligible, with the missing parts of each module](../hinh/B28-5-not-eligible.png)
 
 A function cannot raise an error, so it reports a bad input through its result. The page turns the value -1 into "This learner does not exist." and -2 into a request to choose a date.

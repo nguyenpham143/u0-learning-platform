@@ -48,7 +48,7 @@ Bảng này chép bảng Tiến độ ngày 30/11/2026, sau khi anh đổi cách
 | Lê Bảo Huy | D | 2.3 | Vai A viết 30/11 (B23), vai D soát 3/12 (pull request 24) | Soát cụm Học tập, mục 2.3 và màn hình 3.2 |
 | Nguyễn Hồng Huy Hoàng | E | 2.4 | Vai A viết 30/11 (B24), vai E soát 5/12 (gửi file, vai A chép vào `giai-thich/muc-2-4.md`) | Soát cụm Tương tác, mục 2.4, API thống kê và màn hình 3.3 |
 
-Bảng phân công đưa vào báo cáo ghi thế nào là việc anh quyết; em không tự điền.
+Bảng phân công đưa vào báo cáo ghi thế nào là việc anh quyết; em không tự điền. Anh chốt 6/12/2026: cột Main tasks của `0-introduction.md` ghi "Implementation of" cho cả năm thành viên theo mục phần 2 của từng vai (bảng trên vẫn là ghi nhận ai viết, ai soát); cụm Tài khoản và mục 4.4.1 nằm ở dòng của vai A. Cùng ngày anh bảo chia lại cho đều: mỗi dòng gồm dữ liệu mẫu và ràng buộc của một cụm bảng, một mục của Part 4 và một phần ứng dụng; dòng vai A giữ thêm việc tạo bảng, tích hợp và báo cáo.
 
 ## Bằng chứng theo phiếu chấm
 
@@ -68,7 +68,7 @@ Bảng phân công đưa vào báo cáo ghi thế nào là việc anh quyết; e
 | 2.4 Hàm 1 | 4.6 | `08-func-2-4.sql`, `demo/demo-2-4.sql` | B24-1 (32 case), B24-2 (fn_LearningStreakDays) | Không | Vai A |
 | 2.4 Hàm 2 | 4.6 | Như trên | B24-3 (fn_EnrollmentCompletionCheck) | Không | Vai A |
 | 3.1 Giao diện thêm, sửa, xóa | 5.1 | `CourseFormModal.jsx`, `routes/courses.js` của B25 | B26-2 (kiểm tra đầu vào), B26-1 (thêm), B26-5 (sửa), B26-3 (lỗi 51002 của thủ tục), B26-4 (xóa bị chặn 51032) | Không | Vai A |
-| 3.2 Giao diện danh sách | 5.2 | `CourseListPage.jsx` | B27-1 (sắp theo Title), B27-2 (đổi Status nhanh), B27-3 (xóa bị chặn 51032), B27-4 (hai tab, 51020), B27-5 (đang tải), B27-6 (không có kết quả) | Không | Vai A |
+| 3.2 Giao diện danh sách | 5.2 | `CourseListPage.jsx` | B27-1 (sắp theo Title), B27-2 (đổi Status nhanh), B27-3 (xóa bị chặn 51032), B27-4 (hai tab, 51020), B27-5 (đang tải), B27-6 (không có kết quả), B27-7 (xóa thành công) | Không | Vai A |
 | 3.3 Giao diện hàm, thủ tục | 5.3 | `StatisticsPage.jsx`, `routes/statistics.js` của B32 | B28-1 (Min enrollments 3), B28-2 (lọc ngày, No ratings), B28-3 (chặn khoảng ngày ngược), B28-4 (chuỗi 4 ngày, Eligible), B28-5 (Not eligible), B28-6 (-1 và Invalid input, thử bằng lựa chọn tạm) | Không | Vai A |
 
 Ảnh B13-1 (trang danh mục của khung giao diện) không gắn với dòng phiếu chấm nào và sẽ lỗi thời khi 3.2 xong, nên báo cáo không dùng.
