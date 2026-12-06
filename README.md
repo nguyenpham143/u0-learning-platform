@@ -92,10 +92,10 @@ Cần Python 3 có PyMuPDF (`fitz`) và `markdown`, draw.io desktop ở `/Applic
 | `python3 tools/chay_btl2.py test` (thêm tên một file để chỉ chạy file đó) | BTL2: trước khi mở pull request, và khi người tích hợp ghép bản mới | Với mỗi file trong `btl2/sql/tests/`: dựng lại database, nạp harness, chạy file; in tổng PASS và FAIL, thoát mã 1 khi có FAIL hoặc lỗi SQL |
 | `python3 tools/chay_btl2.py dem` | BTL2: sau khi thêm dữ liệu mẫu | Số dòng của từng bảng; thoát mã 1 khi chưa đủ 25 bảng hoặc có bảng dưới 5 dòng |
 | `python3 tools/chay_btl2.py demo <file>` | BTL2: khi diễn tập hoặc demo | Chạy một file trong `btl2/sql/demo/` trên database hiện có và in kết quả |
-| `npm install --prefix btl2/app/server` | BTL2: lần đầu, hoặc khi `package.json` của máy chủ đổi | Cài express, mssql, dotenv vào `btl2/app/server/node_modules` (thư mục này không đưa lên repo) |
+| `npm ci --prefix btl2/app/server` | BTL2: lần đầu, hoặc khi `package-lock.json` của máy chủ đổi; cài đúng bản đã khóa | Cài express, mssql, dotenv vào `btl2/app/server/node_modules` (thư mục này không đưa lên repo) |
 | `npm run dev --prefix btl2/app/server` | BTL2: khi làm hoặc demo ứng dụng | Chạy API Express ở cổng 3001, tự khởi động lại khi sửa code; `http://localhost:3001/api/health` trả `{"status":"ok"}` khi nối được database |
 | `npm test --prefix btl2/app/server` | BTL2: sau khi sửa `btl2/app/server/src/` | Chạy test `node --test` của máy chủ, không cần database |
-| `npm install --prefix btl2/app/web` | BTL2: lần đầu, hoặc khi `package.json` của giao diện đổi | Cài react, antd, dayjs, vite vào `btl2/app/web/node_modules` (không đưa lên repo) |
+| `npm ci --prefix btl2/app/web` | BTL2: lần đầu, hoặc khi `package-lock.json` của giao diện đổi; cài đúng bản đã khóa | Cài react, antd, dayjs, vite vào `btl2/app/web/node_modules` (không đưa lên repo) |
 | `npm run dev --prefix btl2/app/web` | BTL2: khi làm hoặc demo ứng dụng, sau khi API đã chạy | Mở giao diện ở `http://localhost:5173`; mọi lời gọi `/api` được chuyển sang cổng 3001 |
 
 Bốn lệnh `chay_btl2.py` của BTL2 cần SQL Server đang chạy, go-sqlcmd và file `btl2/.env` chép từ `btl2/.env.example` (mục 3 của `btl2/docs/dac-ta-btl2.md`). Trên Windows, nếu không có lệnh `python3` thì gõ `py` thay cho `python3`.

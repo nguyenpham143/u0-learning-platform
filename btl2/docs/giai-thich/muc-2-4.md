@@ -56,5 +56,6 @@ Vai E (Nguyễn Hồng Huy Hoàng) soát ngày 5/12/2026 trên bản ZIP của `
 | Màn hình 3.3 khi tải danh mục hay học viên thất bại | Hai khối `catch` đổi lỗi thành mảng rỗng, ô chọn chỉ hiện `No data` | Đã sửa 6/12: `StatisticsPage.jsx` giữ lỗi trong `categoryError` và `learnerError` rồi hiện bằng `ErrorAlert`, cùng mẫu với `CourseListPage.jsx` |
 | Nghĩa của số liệu thống kê | Khoảng ngày lọc theo ngày ghi danh; điểm trung bình chỉ tính review Visible trong khoảng, nên khóa 2 và 3 hiện `No ratings` ở khoảng 2/10 đến 20/10 | Đã thêm một câu vào `btl2/README.md` và `btl2/docs/kich-ban-demo.md` |
 | README gói nộp | Coi sqlcmd ODBC là lỗi dù script hỗ trợ; thiếu cách đặt cổng khác 1433, thiếu `GET /api/health`, cảnh báo xóa database nằm sau lệnh | Đã sửa cả bốn ý trong `btl2/README.md` |
+| README của API và README gốc | Lệnh cài chưa đổi sang `npm ci`; thiếu ví dụ completion-check và câu nói khi nào trả 200, khi nào 400 | Đã sửa 6/12 trong `btl2/app/server/README.md` và `README.md`; các câu trả lời trong ví dụ thử lại bằng curl trên API chạy thật |
 
 **Kết luận.** Hai hàm đạt yêu cầu của đề, không có case FAIL. Một lỗi giao diện ở màn hình 3.3 đã sửa. Lần chạy của bạn trên Windows qua nhánh ODBC của `tools/chay_btl2.py` là bằng chứng đầu tiên cho Cổng 0, dù chưa phải SQL Server 2022 với tài khoản sa như máy demo.

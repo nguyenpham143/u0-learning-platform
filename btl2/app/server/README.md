@@ -6,7 +6,7 @@ Run every command from the root of the repository.
 
 | Task | Command |
 | --- | --- |
-| Install packages | `npm install --prefix btl2/app/server` |
+| Install packages, exactly the versions of `package-lock.json` | `npm ci --prefix btl2/app/server` |
 | Start the server, restarting on file changes | `npm run dev --prefix btl2/app/server` |
 | Run the tests (no database needed) | `npm test --prefix btl2/app/server` |
 
@@ -89,5 +89,7 @@ Both function routes answer `{ "Value": ... }` with 200, also when the function 
 | `GET /api/statistics/courses` | 200 | Rows of usp_Course_Statistics |
 | `GET /api/learners/:id/streak?asOf=` | 200 | `{ "Value": <days, -1 or -2> }` from fn_LearningStreakDays |
 | `GET /api/enrollments/:id/completion-check` | 200 | `{ "Value": "<text>" }` from fn_EnrollmentCompletionCheck |
+
+The two functions cannot raise an error, so an id in the right format that names no learner or enrollment still gives 200, with the value of the function: `{"Value":-1}` for the streak, a text starting with `Invalid input: ` for the completion check. An id in the wrong format or a date that is not `YYYY-MM-DD` gives 400 before the database is asked. For example `GET /api/enrollments/1/completion-check` gives `Eligible: 7/7 lessons completed, 1/1 practice tests passed.` and `GET /api/enrollments/2/completion-check` lists modules 2 and 3 as unfinished.
 
 Errors use the body `{ code, message }` of spec 9.6. A THROW of a procedure or trigger gives 400 with the SQL Server error number as `code`, for example 51020 when `PUT` or `PATCH` names a course that does not exist. A body that is not valid JSON gives 400, a body over 100 kB gives 413 with code `PAYLOAD_TOO_LARGE`, and a path with a broken percent escape gives 400.
