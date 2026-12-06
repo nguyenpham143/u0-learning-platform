@@ -350,4 +350,138 @@ EXEC test.ExpectOk
 EXEC test.ExpectOk
     @Case = N'R05 passes: an UPDATE writes the same PublishedAt back into course 9004',
     @Sql = N'UPDATE dbo.COURSE SET PublishedAt = ''2026-10-03 10:00:00'', Title = N''Test course four, edited'' WHERE CourseID = 9004;';
+
+-- Review of the Courses cluster by role B (B30 step 1, issue 12, 6 Dec 2026). Each case below
+-- covers a statement or boundary not tried above: declared halves of R03, R04 and R18, S4 checks
+-- on Unpublished courses, moving topics out of a Live course, R20 timestamp manipulation and
+-- tie-break on Approved, and multi-row updates.
+
+-- R03: declared unique index on UPDATE and multi-row INSERT, S4 check on Unpublished, multi-row UPDATE, direct owner reassignment.
+EXEC test.ExpectError
+    @Case = N'R03 review blocked: co-teacher 8 of course 9001 becomes a second owner by UPDATE',
+    @Sql = N'UPDATE dbo.TEACHES SET IsOwner = 1 WHERE InstructorID = 8 AND CourseID = 9001;',
+    @ErrorNumber = 2601, @MessageContains = N'UX_TEACHES_R03_OneOwner';
+EXEC test.ExpectError
+    @Case = N'R03 review blocked: one INSERT adds two owners to ownerless course 9003',
+    @Sql = N'INSERT INTO dbo.TEACHES (InstructorID, CourseID, AssignedAt, IsOwner, IsVisible) VALUES (6, 9003, ''2026-10-05 08:00:00'', 1, 1), (7, 9003, ''2026-10-05 08:05:00'', 1, 1);',
+    @ErrorNumber = 2601, @MessageContains = N'UX_TEACHES_R03_OneOwner';
+EXEC test.ExpectError
+    @Case = N'R03 review blocked: ownerless Draft course 9003 is updated to Unpublished with PublishedAt',
+    @Sql = N'UPDATE dbo.COURSE SET Status = ''Unpublished'', PublishedAt = ''2026-10-05 09:00:00'' WHERE CourseID = 9003;',
+    @ErrorNumber = 50003, @MessageContains = N'R03: Course 9003';
+EXEC test.ExpectError
+    @Case = N'R03 review blocked: one UPDATE hides co-teacher 8 on course 9001 and clears owner 7 on course 9002',
+    @Sql = N'UPDATE dbo.TEACHES
+SET IsVisible = CASE WHEN CourseID = 9001 THEN 0 ELSE IsVisible END,
+    IsOwner = CASE WHEN CourseID = 9002 THEN 0 ELSE IsOwner END
+WHERE (InstructorID = 8 AND CourseID = 9001) OR (InstructorID = 7 AND CourseID = 9002);',
+    @ErrorNumber = 50003, @MessageContains = N'R03: Course 9002';
+EXEC test.ExpectOk
+    @Case = N'R03 review passes: owner of course 9002 is reassigned directly from instructor 7 to instructor 8 in one UPDATE',
+    @Sql = N'UPDATE dbo.TEACHES SET InstructorID = 8 WHERE InstructorID = 7 AND CourseID = 9002;';
+
+-- R04: declared unique index on INSERT, moving a non-primary topic into an empty course, multi-row DELETE and UPDATE, replacing TopicID.
+EXEC test.ExpectError
+    @Case = N'R04 review blocked: inserting a second primary topic into course 9002',
+    @Sql = N'INSERT INTO dbo.TAGGED_WITH (TopicID, CourseID, IsPrimary) VALUES (4, 9002, 1);',
+    @ErrorNumber = 2601, @MessageContains = N'UX_TAGGED_WITH_R04_OnePrimary';
+EXEC test.ExpectError
+    @Case = N'R04 review blocked: one INSERT adds two primary topics to empty course 9003',
+    @Sql = N'INSERT INTO dbo.TAGGED_WITH (TopicID, CourseID, IsPrimary) VALUES (4, 9003, 1), (5, 9003, 1);',
+    @ErrorNumber = 2601, @MessageContains = N'UX_TAGGED_WITH_R04_OnePrimary';
+EXEC test.ExpectError
+    @Case = N'R04 review blocked: non-primary topic 2 of course 9001 moves to empty course 9003, leaving 9003 without a primary',
+    @Sql = N'UPDATE dbo.TAGGED_WITH SET CourseID = 9003 WHERE TopicID = 2 AND CourseID = 9001;',
+    @ErrorNumber = 50004, @MessageContains = N'R04: Course 9003';
+EXEC test.ExpectError
+    @Case = N'R04 review blocked: one DELETE clears all topics of course 9002 (allowed) and only the primary topic of course 9001',
+    @Sql = N'DELETE FROM dbo.TAGGED_WITH WHERE CourseID = 9002 OR (CourseID = 9001 AND TopicID = 1);',
+    @ErrorNumber = 50004, @MessageContains = N'R04: Course 9001';
+EXEC test.ExpectError
+    @Case = N'R04 review blocked: one UPDATE swaps primary on course 9001 and clears primary on course 9002',
+    @Sql = N'UPDATE dbo.TAGGED_WITH SET IsPrimary = CASE WHEN CourseID = 9001 AND TopicID = 2 THEN 1 ELSE 0 END WHERE CourseID IN (9001, 9002);',
+    @ErrorNumber = 50004, @MessageContains = N'R04: Course 9002';
+EXEC test.ExpectOk
+    @Case = N'R04 review passes: primary topic 1 of course 9001 is replaced by topic 4 in one UPDATE',
+    @Sql = N'UPDATE dbo.TAGGED_WITH SET TopicID = 4 WHERE TopicID = 1 AND CourseID = 9001;';
+
+-- R05: moving a topic out of a Live course, swapping TopicID on a Live course, Unpublished checks, In Review course still editable.
+EXEC test.ExpectError
+    @Case = N'R05 review blocked: non-primary topic 2 of Live course 9004 moves out to Draft course 9002',
+    @Sql = N'UPDATE dbo.TAGGED_WITH SET CourseID = 9002 WHERE TopicID = 2 AND CourseID = 9004;',
+    @ErrorNumber = 50005, @MessageContains = N'R05: Course 9004';
+EXEC test.ExpectError
+    @Case = N'R05 review blocked: TopicID of non-primary topic 2 on Live course 9004 is changed to topic 5',
+    @Sql = N'UPDATE dbo.TAGGED_WITH SET TopicID = 5 WHERE TopicID = 2 AND CourseID = 9004;',
+    @ErrorNumber = 50005, @MessageContains = N'R05: Course 9004';
+EXEC test.ExpectError
+    @Case = N'R05 review blocked: Unpublished course 9004 moves back to Needs Fixes with PublishedAt cleared',
+    @Sql = N'UPDATE dbo.COURSE SET Status = ''Unpublished'' WHERE CourseID = 9004;
+UPDATE dbo.COURSE SET Status = ''Needs Fixes'', PublishedAt = NULL WHERE CourseID = 9004;',
+    @ErrorNumber = 50005, @MessageContains = N'R05: Course 9004';
+EXEC test.ExpectError
+    @Case = N'R05 review blocked: Unpublished course 9004 gets a new topic 4',
+    @Sql = N'UPDATE dbo.COURSE SET Status = ''Unpublished'' WHERE CourseID = 9004;
+INSERT INTO dbo.TAGGED_WITH (TopicID, CourseID, IsPrimary) VALUES (4, 9004, 0);',
+    @ErrorNumber = 50005, @MessageContains = N'R05: Course 9004';
+EXEC test.ExpectOk
+    @Case = N'R05 review passes: course 9002 while In Review (never Live, PublishedAt NULL) still gets topic 4',
+    @Sql = N'UPDATE dbo.COURSE SET Status = ''In Review'' WHERE CourseID = 9002;
+INSERT INTO dbo.TAGGED_WITH (TopicID, CourseID, IsPrimary) VALUES (4, 9002, 0);';
+
+-- R20: reverting approved review to NULL, pushing older Needs Fixes review past latest, deleting latest review, tie-break on Approved.
+EXEC test.ExpectError
+    @Case = N'R20 review blocked: approved review 9001 of Live course 9004 is reverted to unprocessed (Decision NULL)',
+    @Sql = N'UPDATE dbo.PUBLICATION_REVIEW SET Decision = NULL, ReviewedAt = NULL, ReviewerID = NULL WHERE PublicationReviewID = 9001;',
+    @ErrorNumber = 50020, @MessageContains = N'R20: Course 9004';
+EXEC test.ExpectError
+    @Case = N'R20 review blocked: an older Needs Fixes review of Live course 9004 has SubmittedAt pushed past review 9001',
+    @Sql = N'INSERT INTO dbo.PUBLICATION_REVIEW (SubmittedAt, Decision, ReviewedAt, CourseID, ReviewerID) VALUES (''2026-10-01 09:00:00'', ''Needs Fixes'', ''2026-10-01 10:00:00'', 9004, 1);
+UPDATE dbo.PUBLICATION_REVIEW SET SubmittedAt = ''2026-10-04 09:00:00'', ReviewedAt = ''2026-10-04 10:00:00'' WHERE PublicationReviewID = SCOPE_IDENTITY();',
+    @ErrorNumber = 50020, @MessageContains = N'R20: Course 9004';
+EXEC test.ExpectError
+    @Case = N'R20 review blocked: Unpublished course 9004 gets a new Needs Fixes review, then tries to go Live again',
+    @Sql = N'UPDATE dbo.COURSE SET Status = ''Unpublished'' WHERE CourseID = 9004;
+INSERT INTO dbo.PUBLICATION_REVIEW (SubmittedAt, Decision, ReviewedAt, CourseID, ReviewerID) VALUES (''2026-10-10 09:00:00'', ''Needs Fixes'', ''2026-10-11 09:00:00'', 9004, 1);
+UPDATE dbo.COURSE SET Status = ''Live'' WHERE CourseID = 9004;',
+    @ErrorNumber = 50020, @MessageContains = N'R20: Course 9004';
+EXEC test.ExpectError
+    @Case = N'R20 review blocked: deleting newer approved review 9001 of Live course 9004 exposes an older Needs Fixes review',
+    @Sql = N'INSERT INTO dbo.PUBLICATION_REVIEW (SubmittedAt, Decision, ReviewedAt, CourseID, ReviewerID) VALUES (''2026-10-01 09:00:00'', ''Needs Fixes'', ''2026-10-01 10:00:00'', 9004, 1);
+DELETE FROM dbo.PUBLICATION_REVIEW WHERE PublicationReviewID = 9001;',
+    @ErrorNumber = 50020, @MessageContains = N'R20: Course 9004';
+EXEC test.ExpectOk
+    @Case = N'R20 review passes: two reviews of course 9002 share SubmittedAt, the greater ID is Approved, so course 9002 goes Live',
+    @Sql = N'INSERT INTO dbo.PUBLICATION_REVIEW (SubmittedAt, Decision, ReviewedAt, CourseID, ReviewerID) VALUES (''2026-10-05 09:00:00'', ''Needs Fixes'', ''2026-10-06 09:00:00'', 9002, 1);
+INSERT INTO dbo.PUBLICATION_REVIEW (SubmittedAt, Decision, ReviewedAt, CourseID, ReviewerID) VALUES (''2026-10-05 09:00:00'', ''Approved'', ''2026-10-06 09:30:00'', 9002, 1);
+UPDATE dbo.COURSE SET Status = ''Live'', PublishedAt = ''2026-10-06 10:00:00'' WHERE CourseID = 9002;';
+EXEC test.ExpectOk
+    @Case = N'R20 review passes: an older Needs Fixes review on Live course 9004 is inserted and then deleted while review 9001 stays latest Approved',
+    @Sql = N'INSERT INTO dbo.PUBLICATION_REVIEW (SubmittedAt, Decision, ReviewedAt, CourseID, ReviewerID) VALUES (''2026-10-01 09:00:00'', ''Needs Fixes'', ''2026-10-01 10:00:00'', 9004, 1);
+DELETE FROM dbo.PUBLICATION_REVIEW WHERE PublicationReviewID = SCOPE_IDENTITY();';
+
+-- R18, declared side: unprocessed with ReviewedAt or ReviewerID on INSERT, ReviewedAt equal to SubmittedAt, Needs Fixes missing ReviewerID, UPDATE SubmittedAt, 1-second edge.
+EXEC test.ExpectError
+    @Case = N'R18 review blocked: unprocessed review inserted with ReviewedAt set and no Decision or ReviewerID',
+    @Sql = N'INSERT INTO dbo.PUBLICATION_REVIEW (SubmittedAt, ReviewedAt, CourseID) VALUES (''2026-10-05 09:00:00'', ''2026-10-06 09:00:00'', 9002);',
+    @ErrorNumber = 547, @MessageContains = N'CK_PUBLICATION_REVIEW_R18_Processed';
+EXEC test.ExpectError
+    @Case = N'R18 review blocked: unprocessed review inserted with ReviewerID set',
+    @Sql = N'INSERT INTO dbo.PUBLICATION_REVIEW (SubmittedAt, CourseID, ReviewerID) VALUES (''2026-10-05 09:00:00'', 9002, 1);',
+    @ErrorNumber = 547, @MessageContains = N'CK_PUBLICATION_REVIEW_R18_Processed';
+EXEC test.ExpectError
+    @Case = N'R18 review blocked: ReviewedAt equals SubmittedAt at the exact same second',
+    @Sql = N'INSERT INTO dbo.PUBLICATION_REVIEW (SubmittedAt, Decision, ReviewedAt, CourseID, ReviewerID) VALUES (''2026-10-05 09:00:00'', ''Needs Fixes'', ''2026-10-05 09:00:00'', 9002, 1);',
+    @ErrorNumber = 547, @MessageContains = N'CK_PUBLICATION_REVIEW_R18_Processed';
+EXEC test.ExpectError
+    @Case = N'R18 review blocked: Needs Fixes review inserted without ReviewerID',
+    @Sql = N'INSERT INTO dbo.PUBLICATION_REVIEW (SubmittedAt, Decision, ReviewedAt, CourseID) VALUES (''2026-10-05 09:00:00'', ''Needs Fixes'', ''2026-10-06 09:00:00'', 9002);',
+    @ErrorNumber = 547, @MessageContains = N'CK_PUBLICATION_REVIEW_R18_Processed';
+EXEC test.ExpectError
+    @Case = N'R18 review blocked: SubmittedAt of processed review 9001 is moved to equal ReviewedAt',
+    @Sql = N'UPDATE dbo.PUBLICATION_REVIEW SET SubmittedAt = ReviewedAt WHERE PublicationReviewID = 9001;',
+    @ErrorNumber = 547, @MessageContains = N'CK_PUBLICATION_REVIEW_R18_Processed';
+EXEC test.ExpectOk
+    @Case = N'R18 review passes: Needs Fixes review inserted with ReviewedAt exactly one second after SubmittedAt',
+    @Sql = N'INSERT INTO dbo.PUBLICATION_REVIEW (SubmittedAt, Decision, ReviewedAt, CourseID, ReviewerID) VALUES (''2026-10-05 09:00:00'', ''Needs Fixes'', ''2026-10-05 09:00:01'', 9002, 1);';
 GO
