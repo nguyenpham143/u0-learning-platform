@@ -256,8 +256,10 @@ def part3(figs):
 BTL2 = ROOT / "btl2/docs/bao-cao"
 HINH = ROOT / "btl2/docs/hinh"
 CODE_WIDTH = 96
-LINE_PT = 440  # bề rộng dòng thấp nhất mà bảng của BTL2 phải vừa (A4, lề 1 inch cho 451 pt)
-CHAR_PT = 5.9  # bề rộng một ký tự của chữ \\small trong lớp 12pt, kể cả chữ máy chữ
+# Từ 5/12/2026 các số dưới tính cho khung của báo cáo BTL1 đã nộp, cũng là main.tex trên Overleaf và khung của
+# tools/dung_pdf_btl2.py: lớp article cỡ 10, bề rộng dòng 418.25 pt. Trước đó tính cho lớp 12pt, lề 1 inch.
+LINE_PT = 418  # bề rộng dòng thấp nhất mà bảng của BTL2 phải vừa
+CHAR_PT = 4.85  # bề rộng một ký tự của chữ \\small (9 pt) trong lớp cỡ 10, kể cả chữ máy chữ
 CAP_RE = re.compile(r"^(Table|Listing) (\d+\.\d+): (.*)$")
 IMG_RE = re.compile(r"^!\[Figure (\d+\.\d+): (.*)\]\(\.\./hinh/([^)]+)\)$")
 HEAD_RE = re.compile(r"^(##|###) (\d+(?:\.\d+)+) (.*)$")
@@ -289,15 +291,15 @@ def inline2(s, in_table=False):
 def auto_widths(head, rows):
     """Độ rộng cột và cỡ chữ của bảng. Mỗi cột trước hết nhận đủ chỗ cho từ không ngắt được dài nhất (chỉ ngắt
     ở dấu cách và dấu gạch dưới; dấu chấm chỉ ngắt được trong đoạn mã, nên không tính), phần còn lại chia theo độ dài trung bình của cột. Tính cho bề rộng
-    dòng LINE_PT và chữ \\small của lớp 12pt; bảng nhiều cột mà không đủ chỗ thì hạ cỡ chữ (\\footnotesize,
-    \\scriptsize) cho tới khi vừa, nên cũng vừa khi main.tex dùng cỡ chữ nhỏ hơn."""
+    dòng LINE_PT và chữ \\small của lớp cỡ 10; bảng nhiều cột mà không đủ chỗ thì hạ cỡ chữ (\\footnotesize,
+    \\scriptsize, tức 8 pt và 7 pt) cho tới khi vừa."""
     n = len(head)
     assert all(len(r) == n for r in rows), (head, [r for r in rows if len(r) != n])
     cols = [[c.replace("`", "") for c in [head[j]] + [r[j] for r in rows]] for j in range(n)]
     longest = [max(sum(1.4 if ch.isupper() else 1.0 for ch in w) for c in col for w in re.split(r"[\s_]+", c))
                for col in cols]  # chữ hoa rộng hơn chữ thường
     avg = [min(sum(len(c) for c in col) / len(col), 45) for col in cols]
-    for scale, size in ((1.0, r"\small"), (0.91, r"\footnotesize"), (0.73, r"\scriptsize")):
+    for scale, size in ((1.0, r"\small"), (0.89, r"\footnotesize"), (0.78, r"\scriptsize")):
         cw = CHAR_PT * scale * 1.08  # 1.08: tiêu đề in đậm
         need = [x * cw + 8.5 for x in longest]
         want = [max(m, a * CHAR_PT * scale + 8.5) for m, a in zip(need, avg)]
@@ -306,7 +308,8 @@ def auto_widths(head, rows):
             break
     extra = sum(w - m for w, m in zip(want, need))
     k = min(1.0, spare / extra) if extra > 0 and spare > 0 else 0.0
-    return [(m + (w - m) * k - 8) / LINE_PT for w, m in zip(want, need)], size
+    # Làm tròn xuống ba chữ số, vì độ rộng in ra bằng %.3f mà làm tròn lên thì tổng các cột vượt bề rộng dòng.
+    return [int((m + (w - m) * k - 8) / LINE_PT * 1000) / 1000 for w, m in zip(want, need)], size
 
 
 def wrap_code(line):
@@ -371,7 +374,9 @@ def convert_bt2(lines, part, used):
                 i += 1
             assert not any("\\end{verbatim}" in c for c in code)
             # @beginparpenalty=10000: không cho ngắt trang giữa chú thích Listing và dòng mã đầu tiên.
-            out += [r"{\makeatletter\@beginparpenalty=10000 \makeatother\scriptsize", r"\begin{verbatim}"]
+            # Cỡ 8 pt đặt cứng: 96 ký tự máy chữ rộng 408 pt, vừa dòng 418 pt, không phụ thuộc cỡ chữ của lớp.
+            out += [r"{\makeatletter\@beginparpenalty=10000 \makeatother\fontsize{8}{9.5}\selectfont",
+                    r"\begin{verbatim}"]
             out += code + [r"\end{verbatim}}", r"\par\medskip", ""]
             i += 1
             continue
@@ -381,8 +386,8 @@ def convert_bt2(lines, part, used):
             assert (HINH / m.group(3)).is_file(), m.group(3)
             used.append(m.group(3))
             out += [r"\par\medskip\noindent\begin{minipage}{\linewidth}\centering",
-                    r"\includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{Pics/" + m.group(3) + "}",
-                    r"\par\smallskip\textbf{Figure %s:} %s" % (m.group(1), inline2(m.group(2))),
+                    r"\includegraphics[width=0.9\linewidth,height=0.9\textheight,keepaspectratio]{Pics/" + m.group(3) + "}",
+                    r"\par\smallskip Figure %s: %s" % (m.group(1), inline2(m.group(2))),  # nhãn chữ thường như chú thích hình của BTL1
                     r"\end{minipage}\par\medskip", ""]
             i += 1
             continue
@@ -402,6 +407,40 @@ def part_bt2(md_name, part):
             r"\setcounter{section}{%d}\setcounter{subsection}{0}" "\n\n") % (esc(title), esc(title), part)
     src = HEADER.replace("btl1/report/{src}", "btl2/docs/bao-cao/{src}")
     return src.format(title=title, src=md_name) + head + convert_bt2(lines[1:], part, used), used
+
+
+def intro_bt2(md_name="0-introduction.md"):
+    """Introduction của bản PDF BTL2 đứng riêng: mục không đánh số nhưng có trong mục lục, như Introduction của
+    BTL1. Chỉ tools/dung_pdf_btl2.py gọi hàm này và ghi kết quả vào thư mục dựng tạm; main() không ghi nó vào
+    btl1/report/overleaf/, vì BTL/introduction.tex ở đó là Introduction của BTL1 mà Overleaf đang nạp."""
+    lines = (BTL2 / md_name).read_text(encoding="utf-8").splitlines()
+    assert lines[0] == "# Introduction", lines[0]
+    out, i = [], 0
+    while i < len(lines):
+        line = lines[i]
+        if not line.strip():
+            i += 1
+            continue
+        m = re.match(r"^(#|##) (.*)$", line)
+        if m:
+            out += ["\\%s*{%s}" % ("section" if m.group(1) == "#" else "subsection", inline2(m.group(2))), ""]
+            i += 1
+            continue
+        if line.startswith("|"):
+            block = []
+            while i < len(lines) and lines[i].startswith("|"):
+                block.append(lines[i])
+                i += 1
+            head = [c.strip() for c in block[0].strip("|").split("|")]
+            rows = [[c.strip() for c in l.strip().strip("|").split("|")] for l in block[2:]]
+            widths, size = auto_widths(head, rows)
+            out += [table(block, None, fmt=inline2, widths=widths, size=size), ""]
+            continue
+        assert not line.startswith(("#", "```", "![")), line
+        out += [inline2(line), ""]
+        i += 1
+    src = HEADER.replace("btl1/report/{src}", "btl2/docs/bao-cao/{src}")
+    return src.format(title="Introduction (BTL2)", src=md_name) + unnumbered_toc("\n".join(out).rstrip() + "\n")
 
 
 # Chỗ chờ cho phần của các bạn khác: tạo file có đúng tên này trên Overleaf là phần đó hiện đúng chỗ,

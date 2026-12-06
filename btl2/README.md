@@ -21,7 +21,7 @@ Run every command below from the folder that holds `btl2/` and `tools/`. On Wind
 | Component | macOS | Windows |
 | --- | --- | --- |
 | SQL Server 2022 Developer | The image `mcr.microsoft.com/mssql/server:2022-latest` in OrbStack or Docker Desktop. Apple silicon runs it with `--platform linux/amd64` | The Developer installer with the Custom option, Mixed Mode authentication and a password for sa. Enable TCP/IP in SQL Server Configuration Manager, then restart the service |
-| go-sqlcmd | `brew install sqlcmd` | `winget install sqlcmd`. `sqlcmd --version` must print version 1.x; an error means the old ODBC sqlcmd comes first on the path |
+| go-sqlcmd | `brew install sqlcmd` | `winget install sqlcmd` (preferred; `sqlcmd --version` prints version 1.x). The older ODBC sqlcmd that SQL Server setup installs also works: `tools/chay_btl2.py` detects it and adds `-f 65001`, so the Vietnamese names of the sample data stay intact |
 | Node.js | Version 24 | Version 24 |
 | Python | Python 3, standard library only | Python 3 |
 
@@ -33,13 +33,15 @@ docker run -d --name btl2-sql --platform linux/amd64 -e ACCEPT_EULA=Y -e MSSQL_S
 
 ## Building the database
 
-Copy `btl2/.env.example` to `btl2/.env` and fill in the sa password. The other three values already fit a local server on port 1433. The password reaches sqlcmd through an environment variable and never appears on a command line.
+Copy `btl2/.env.example` to `btl2/.env` and fill in the sa password. The other three values already fit a local server on port 1433. A Windows instance that listens on another TCP port needs `BTL2_DB_SERVER=localhost,<port>` instead. The password reaches sqlcmd through an environment variable and never appears on a command line.
+
+`dung` and `test` drop the database `U0Learning` and create it again, so never point `btl2/.env` at a database that holds other data.
 
 | Step | Command | Expected last line |
 | --- | --- | --- |
 | Build the database with its sample data | `python3 tools/chay_btl2.py dung` | `dung: 20 files ran without error.` |
 | Count the rows of every table | `python3 tools/chay_btl2.py dem` | `dem: 25 of 25 tables, 0 under 5 rows.` |
-| Run every test file | `python3 tools/chay_btl2.py test` | `test: 12 files, 589 PASS, 0 FAIL, 0 with SQL errors.` |
+| Run every test file | `python3 tools/chay_btl2.py test` | `test: 12 files, 678 PASS, 0 FAIL, 0 with SQL errors.` |
 | Run one demonstration | `python3 tools/chay_btl2.py demo demo-2-1.sql` | The output of each step |
 
 `dung` drops and creates the database `U0Learning`, so every run starts from the same sample data. `test` rebuilds the database before each test file and leaves the data of the last file behind. Run `dung` again after `test`.
@@ -53,11 +55,12 @@ Install the packages once, then start the API and the web application in two ter
 | Install the API packages | `npm ci --prefix btl2/app/server` |
 | Install the web packages | `npm ci --prefix btl2/app/web` |
 | Start the API on port 3001 | `npm run dev --prefix btl2/app/server` |
+| Check that the API reaches the database | Open `http://localhost:3001/api/health`, which answers `{"status":"ok"}` |
 | Start the web application on port 5173 | `npm run dev --prefix btl2/app/web` |
 | Test the API checks (no database needed) | `npm test --prefix btl2/app/server` |
 | Build the web application | `npm run build --prefix btl2/app/web` |
 
-The selector "Acting as" at the top of the page chooses the instructor who performs each action. Every sample date falls in September and October 2026, so the Statistics page gives the clearest results with the date "As of" set to 30 October 2026.
+The selector "Acting as" at the top of the page chooses the instructor who performs each action. Every sample date falls in September and October 2026, so the Statistics page gives the clearest results with the date "As of" set to 30 October 2026. On that page the date range filters enrollments by their enrollment date, and the average rating counts only the visible reviews of the enrollments inside the range. A course can therefore show `No ratings` for a short range although it has ratings without the filter.
 
 ## Where each item of the assignment is
 

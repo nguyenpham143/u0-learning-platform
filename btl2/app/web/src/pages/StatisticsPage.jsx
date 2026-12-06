@@ -43,13 +43,20 @@ function useLatest(load, deps, { keepData = false } = {}) {
 
 function CourseStatistics() {
   const [categories, setCategories] = useState([]);
+  const [categoryError, setCategoryError] = useState(null);
   const [categoryId, setCategoryId] = useState(null);
   const [range, setRange] = useState(null);
   const [minEnrollments, setMinEnrollments] = useState(null);
   const [minAvgRating, setMinAvgRating] = useState(null);
 
   useEffect(() => {
-    api('/lookups/categories').then(setCategories).catch(() => setCategories([]));
+    // A failed lookup is shown, not turned into an empty list, so the user knows to reload instead
+    // of reading "No data" as a fact (review by role E, 5 Dec 2026). Same pattern as CourseListPage.
+    let active = true;
+    api('/lookups/categories')
+      .then((rows) => { if (active) { setCategories(rows); setCategoryError(null); } })
+      .catch((err) => { if (active) setCategoryError(err); });
+    return () => { active = false; };
   }, []);
   const tree = useMemo(() => categoryTree(categories, { parentsSelectable: true }), [categories]);
 
@@ -157,6 +164,7 @@ function CourseStatistics() {
       {reversed && (
         <Alert type="error" showIcon title="The start date is after the end date. Pick the dates again." style={{ marginBottom: 16 }} />
       )}
+      <ErrorAlert error={categoryError} style={{ marginBottom: 16 }} />
       <ErrorAlert error={error} style={{ marginBottom: 16 }} />
       <Table
         rowKey="CourseID"
@@ -204,12 +212,17 @@ function checkAlert(value) {
 
 function LearnerProgress() {
   const [learners, setLearners] = useState([]);
+  const [learnerError, setLearnerError] = useState(null);
   const [learnerId, setLearnerId] = useState(null);
   const [asOf, setAsOf] = useState(() => dayjs());
   const [enrollmentId, setEnrollmentId] = useState(null);
 
   useEffect(() => {
-    api('/lookups/learners').then(setLearners).catch(() => setLearners([]));
+    let active = true;
+    api('/lookups/learners')
+      .then((rows) => { if (active) { setLearners(rows); setLearnerError(null); } })
+      .catch((err) => { if (active) setLearnerError(err); });
+    return () => { active = false; };
   }, []);
 
   const asOfText = day(asOf);
@@ -261,6 +274,7 @@ function LearnerProgress() {
           style={{ flex: '1 1 200px' }}
         />
       </div>
+      <ErrorAlert error={learnerError} style={{ marginBottom: 16 }} />
       {learnerId === null && muted('Choose a learner to see the streak and the completion check.')}
       {learnerId !== null && (
         <Space orientation="vertical" size={16} style={{ width: '100%' }}>

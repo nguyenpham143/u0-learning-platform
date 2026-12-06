@@ -1,6 +1,6 @@
 # Báo cáo BTL2: khung, tình trạng và bằng chứng theo phiếu chấm
 
-Thư mục này chứa bản markdown tiếng Anh của báo cáo BTL2 (bước 3 của B33). Hai file nội dung là `4-physical-design.md` và `5-application.md`. File này là tài liệu làm việc của nhóm, không đi vào báo cáo.
+Thư mục này chứa bản markdown tiếng Anh của báo cáo BTL2 (bước 3 của B33). Ba file nội dung là `0-introduction.md` (thêm 5/12), `4-physical-design.md` và `5-application.md`. File này là tài liệu làm việc của nhóm, không đi vào báo cáo.
 
 Báo cáo viết trước khi giảng viên trả lời H1 (có phải nộp báo cáo hay không) và trước B29. Ngày 1/12 anh báo phải nộp cả gói mã nguồn lẫn báo cáo, và bảo ưu tiên bản PDF dựng cục bộ (`python3 tools/dung_pdf_btl2.py`); đưa lên Overleaf để sau.
 
@@ -28,11 +28,13 @@ Chỗ chờ trong hai file nội dung là dòng trích dẫn bắt đầu bằng
 
 | Việc | Em đang để | Lựa chọn khác |
 | --- | --- | --- |
-| Đánh số | Anh chốt 1/12: nộp bản đứng riêng Part 4, Part 5 dựng bằng `tools/dung_pdf_btl2.py` (bìa, mục lục, số mục giữ từ 4 để khớp Part 1 đến 3 của BTL1). Trước đó em để nối tiếp Part 1 đến Part 3 trong cùng file Overleaf | Báo cáo BTL2 đứng riêng, có bìa và Introduction riêng |
+| Đánh số | Anh chốt 1/12: nộp bản đứng riêng Part 4, Part 5 dựng bằng `tools/dung_pdf_btl2.py` (bìa, mục lục, số mục giữ từ 4 để khớp Part 1 đến 3 của BTL1). Trước đó em để nối tiếp Part 1 đến Part 3 trong cùng file Overleaf | Báo cáo BTL2 đứng riêng, có bìa và Introduction riêng. Đã làm 5/12: `0-introduction.md` có Rationale và Objectives, `tools/dung_pdf_btl2.py` đặt nó sau mục lục, không đánh số |
 | Conclusion | Không viết, vì đề và phiếu chấm không đòi | Thêm một đoạn khoảng 120 từ như bài mẫu |
-| Bảng phân công BTL2 | Chưa viết vào báo cáo. Dự thảo lấy từ cột Người làm của bảng Tiến độ nằm ở mục dưới | Thêm vào Introduction khi B21 đến B24 đã ghép |
+| Bảng phân công BTL2 | Chưa viết vào báo cáo. Dự thảo lấy từ cột Người làm của bảng Tiến độ nằm ở mục dưới | Thêm vào Introduction khi B21 đến B24 đã ghép. Đã làm 5/12: anh chốt ghi theo dự thảo ở mục dưới, bảng bốn cột (No., Full name, Student ID, Main tasks), không có cột Contribution |
 | Độ dài mã trích | Trích hai bảng, một trigger ràng buộc, view và một trigger của 2.2.1 | Trích đủ 25 bảng như bài mẫu (thêm khoảng 8 trang) |
 | Đường lên Overleaf | Đã làm 1/12 theo lựa chọn nối Part 4, Part 5: `tools/xuat_latex.py` sinh thêm `BTL/part4-physical-design.tex`, `BTL/part5-application.tex` và chép 24 ảnh vào `Pics/`; chưa đẩy lên Overleaf. Anh bảo dựng bản cục bộ trước: `python3 tools/dung_pdf_btl2.py` ra `outputs/bao-cao-btl2/group5-btl2-report.pdf` (bìa, mục lục, Part 4 và Part 5, số mục bắt đầu từ 4). Anh chốt 1/12: nộp bản cục bộ này, Overleaf để sau | Báo cáo BTL2 đứng riêng, có bìa và Introduction riêng |
+
+Khung của bản PDF (5/12/2026): anh gửi bản BTL1 đã nộp (`CO2014_Assignment1_CC06_Group5.pdf`) và bảo làm theo mẫu đó. `tools/dung_pdf_btl2.py` nay dựng đúng khung ấy: lớp article cỡ 10, phông vntex, bìa có logo với dòng ASSIGNMENT 2 và khối Instructor, Class, Group, Students, trang Contents không đầu trang, đầu trang có logo cùng hai dòng tên trường và khoa, chân trang ghi môn học, học kỳ và `Page n/N`. Vị trí từng phần tử của bìa, đầu trang và chân trang đo từ bản mẫu và so lại bằng PyMuPDF, lệch dưới 0,4 điểm; logo trích từ chính bản mẫu, nằm ở `btl2/docs/bao-cao/hcmut.jpg`. Bảng tính lại cho bề rộng dòng 418 pt, mã trích đặt cứng 8 pt, ảnh rộng 0,9 dòng như hình của BTL1 và cao tối đa 0,9 trang, nhãn `Figure n:` chữ thường như chú thích hình của BTL1 (nhãn Table và Listing vẫn in đậm vì mẫu không có chú thích loại này). Bản dựng có 39 trang (40 trang từ khi thêm Introduction cùng ngày), 0 Overfull; script chép thêm một bản tên `CO2014_Assignment2_CC06_Group5.pdf` cạnh `group5-btl2-report.pdf`. Bản mẫu còn mục Introduction (Rationale, Objectives, Task assignment); bản BTL2 chưa có mục này vì bảng phân công là việc anh quyết.
 
 ## Dự thảo bảng phân công (chờ anh soát)
 
@@ -41,10 +43,10 @@ Bảng này chép bảng Tiến độ ngày 30/11/2026, sau khi anh đổi cách
 | Thành viên | Vai | Mục phần 2 của vai | Tình trạng mục phần 2 | Việc theo bảng Tiến độ |
 | --- | --- | --- | --- | --- |
 | Nguyễn Đình Đăng Khoa | A | 2.2.1 | Đã viết (B19) | B03 đến B07, B12 đến B14, B20; làm thay B08 đến B11, B15 đến B18, một route của B25 và phần giao diện của B26; từ 30/11 làm B21 đến B28, B32, B33 |
-| Phạm Vũ Khôi Nguyên | B | 2.1 | Vai A viết 30/11 (B21), chờ soát | Soát cụm Khóa học, cụm Tài khoản, mục 2.1 và màn hình 3.1 |
-| Kiều Gia Bảo | C | 2.2.2 | Vai A viết 30/11 (B22), chờ soát | Soát cụm Quiz, mục 2.2.2 và API khóa học |
-| Lê Bảo Huy | D | 2.3 | Vai A viết 30/11 (B23), chờ soát | Soát cụm Học tập, mục 2.3 và màn hình 3.2 |
-| Nguyễn Hồng Huy Hoàng | E | 2.4 | Vai A viết 30/11 (B24), chờ soát | Soát cụm Tương tác, mục 2.4, API thống kê và màn hình 3.3 |
+| Phạm Vũ Khôi Nguyên | B | 2.1 | Vai A viết 30/11 (B21), vai B soát 6/12 (pull request 30) | Soát cụm Khóa học, cụm Tài khoản, mục 2.1 và màn hình 3.1 |
+| Kiều Gia Bảo | C | 2.2.2 | Vai A viết 30/11 (B22), vai C soát 3/12 (pull request 23) | Soát cụm Quiz, mục 2.2.2 và API khóa học |
+| Lê Bảo Huy | D | 2.3 | Vai A viết 30/11 (B23), vai D soát 3/12 (pull request 24) | Soát cụm Học tập, mục 2.3 và màn hình 3.2 |
+| Nguyễn Hồng Huy Hoàng | E | 2.4 | Vai A viết 30/11 (B24), vai E soát 5/12 (gửi file, vai A chép vào `giai-thich/muc-2-4.md`) | Soát cụm Tương tác, mục 2.4, API thống kê và màn hình 3.3 |
 
 Bảng phân công đưa vào báo cáo ghi thế nào là việc anh quyết; em không tự điền.
 
@@ -239,4 +241,4 @@ Bảng lập ngày 30/11/2026. Ngày 1/12 (B33) em soát lại từng dòng trê
 | Số dòng 25 bảng, tổng 496 | 4.2.2, Table 4.3 | `python3 tools/chay_btl2.py dem` so từng bảng với Table 4.3 | Khớp cả 25 bảng, tổng 496 |
 | Tám khóa học | Table 4.4 | Câu SELECT đếm bài, phút video, mục tiêu học và ghi danh của từng khóa | Khớp cả tám dòng, bảy cột |
 | Năm bước demo 2.2.1 | Table 4.8 | `python3 tools/chay_btl2.py demo demo-2-2-1.sql` | Khớp: bước 1, 4, 5 chặn 50006, bước 2, 3 cho qua |
-| 12 file test, 589 PASS; 496 dòng; 40 CHECK; 33 trigger ràng buộc (file `03` và `04`) | `btl2/README.md` (README của gói nộp, viết cứng các con số này) | `test`, `dem` và câu đếm catalog như các dòng trên | Khớp ngày 1/12 với 499 PASS; ngày 2/12 lượt sửa theo rà soát thêm 13 case nên README và ảnh B05-1 đổi sang 512 PASS, các số khác giữ nguyên. Cùng ngày thêm hai trigger giữ (từ điển v1.10) và 9 case: 521 PASS, 33 trigger ràng buộc, 38 trigger trong catalog; README và ảnh B05-1 đổi theo. Ngày 3/12 lượt sửa theo bản rà soát 3/12 thêm 7 case (S6, L3, L4): 528 PASS, số trigger giữ nguyên; README đổi theo, ảnh B05-1 chưa chụp lại. Ngày 5/12 ghép bốn bài soát (pull request số 22 đến 25: cụm Quiz 22 case, mục 2.2.2 8 case, mục 2.3 12 case kèm bản sửa hai thủ tục, cụm Học tập 19 case): 589 PASS, số trigger giữ nguyên; README đổi theo, ảnh ảnh B05-1 vẽ lại dòng cuối thành 589 PASS cùng ngày (các số đếm catalog và `dem` trong ảnh đã đếm lại, không đổi). Bài soát còn lại của vai B và vai E thêm case thì số PASS đổi tiếp: sửa README này rồi dựng lại gói |
+| 12 file test, 678 PASS; 496 dòng; 40 CHECK; 33 trigger ràng buộc (file `03` và `04`) | `btl2/README.md` (README của gói nộp, viết cứng các con số này) | `test`, `dem` và câu đếm catalog như các dòng trên | Khớp ngày 1/12 với 499 PASS; ngày 2/12 lượt sửa theo rà soát thêm 13 case nên README và ảnh B05-1 đổi sang 512 PASS, các số khác giữ nguyên. Cùng ngày thêm hai trigger giữ (từ điển v1.10) và 9 case: 521 PASS, 33 trigger ràng buộc, 38 trigger trong catalog; README và ảnh B05-1 đổi theo. Ngày 3/12 lượt sửa theo bản rà soát 3/12 thêm 7 case (S6, L3, L4): 528 PASS, số trigger giữ nguyên; README đổi theo, ảnh B05-1 chưa chụp lại. Ngày 5/12 ghép bốn bài soát (pull request số 22 đến 25: cụm Quiz 22 case, mục 2.2.2 8 case, mục 2.3 12 case kèm bản sửa hai thủ tục, cụm Học tập 19 case): 589 PASS, số trigger giữ nguyên; README đổi theo, ảnh ảnh B05-1 vẽ lại dòng cuối thành 589 PASS cùng ngày (các số đếm catalog và `dem` trong ảnh đã đếm lại, không đổi). Ngày 6/12 ghép ba bài soát của vai B (pull request số 28 đến 30: cụm Tài khoản 43 case, cụm Khóa học 28 case, mục 2.1 18 case): 678 PASS, số trigger và số đếm catalog giữ nguyên; README đổi theo, ảnh B05-1 vẽ lại dòng cuối thành 678 PASS. Bài soát của vai E không thêm case |
