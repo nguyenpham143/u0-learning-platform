@@ -1,109 +1,219 @@
-# Hệ cơ sở dữ liệu (CO2014), nhóm 5: Online Learning Platform
+# U0 Learning: Online Learning Platform Database & Web App
 
-Hai bài tập lớn môn Hệ cơ sở dữ liệu, HCMUT, học kỳ 261, trên cùng một thiết kế tên U0: nền tảng học trực tuyến miễn phí sống nhờ quyên góp, theo cấu trúc của Udemy.
+[![SQL Server 2022](https://img.shields.io/badge/SQL%20Server-2022-CC2927?style=flat&logo=microsoftsqlserver&logoColor=white)](sql/01-tables.sql)
+[![Express 5](https://img.shields.io/badge/Express-5-000000?style=flat&logo=express&logoColor=white)](src/server/package.json)
+[![React 19](https://img.shields.io/badge/React-19-61DAFB?style=flat&logo=react&logoColor=black)](src/web/package.json)
+[![Ant Design 6](https://img.shields.io/badge/Ant%20Design-6-0170FE?style=flat&logo=antdesign&logoColor=white)](src/web/package.json)
+[![Tests](https://img.shields.io/badge/Tests-678%20SQL%20%2B%20163%20API%20Passing-success)](scripts/db.py)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Course](https://img.shields.io/badge/Course-Database%20Systems%20(CO2013)-blue)](https://cse.hcmut.edu.vn/)
 
-| Bài | Trạng thái | Ở đâu |
+> **Academic Project — Database Systems (CO2013 / CO2014), Semester 261**  
+> **Faculty of Computer Science and Engineering — Ho Chi Minh City University of Technology (HCMUT - VNU-HCM)**
+
+---
+
+## Overview
+
+**U0 Learning** (*HCMUT Learning*) is a free, donation-funded online learning platform modeled after Udemy. The repository covers the end-to-end database engineering lifecycle across two assignments:
+
+- **Assignment 1 — Conceptual & Logical Design:** System study, proposed platform scope (`U0`), `25` semantic business constraints (`R01`–`R25`), a **Chen-notation Enhanced Entity-Relationship Diagram (EERD)**, and a **9-step Relational Schema Mapping**. Full report: [`docs/report/CO2013_Assignment1_CC06_Group5.pdf`](docs/report/CO2013_Assignment1_CC06_Group5.pdf).
+- **Assignment 2 — Physical Implementation & Full-Stack Web App:** Complete physical implementation on **Microsoft SQL Server 2022** (`25` tables, `38` triggers, stored procedures, scalar/table-valued functions, `496` sample rows, `678` automated SQL assertions) paired with a 3-tier **Express 5 + React 19 + Ant Design 6** web application (`163` API unit tests). Full report: [`docs/report/CO2013_Assignment2_CC06_Group5.pdf`](docs/report/CO2013_Assignment2_CC06_Group5.pdf).
+
+---
+
+## Database Design & Schema Architecture
+
+The database (`U0Learning`) enforces strict data integrity at the engine layer rather than relying on application-side validation:
+
+- **25 Tables & Keys:** `25` Primary Keys, `34` Foreign Keys (including `4` `ON DELETE CASCADE` links anchored to `COURSE` for draft/un-enrolled course cleanup and a composite FK `(AttemptID, QuizID)` enforcing `R23`).
+- **Declarative Constraints:** `40` `CHECK` constraints, `8` `UNIQUE` constraints, and `4` Filtered Unique Indexes (enforcing single pending instructor applications `R02`, single course owners `R03`, single primary topics `R04`, and single top answers `R14`).
+- **38 Database Triggers:** `33` semantic-constraint triggers across all five domain clusters (`50001`–`50025` error codes) plus `5` nested-trigger handlers maintaining derived attributes `QUIZ_ATTEMPT.Score` and `QUIZ_ATTEMPT.Passed`.
+- **496 Sample Rows:** Seeded across all `25` tables with all triggers active from the first insert (`sql/09-data-*.sql`).
+
+### EERD & Relational Schema
+
+- **Enhanced ER Diagram (Chen Notation):** [`docs/design/eerd-u0.pdf`](docs/design/eerd-u0.pdf) · [`docs/design/eerd-u0.drawio`](docs/design/eerd-u0.drawio)
+- **Relational Schema:** [`docs/design/schema-u0.pdf`](docs/design/schema-u0.pdf) · [`docs/design/schema-u0.drawio`](docs/design/schema-u0.drawio)
+
+![U0 Relational Schema](docs/design/schema-u0.svg)
+
+### Table Clusters & Semantic Constraints
+
+| Cluster | Tables | Enforced Constraints & Highlights |
 | --- | --- | --- |
-| BTL1: khảo sát Udemy, mô tả hệ thống, 25 ràng buộc ngữ nghĩa, EERD, lược đồ quan hệ | Đã nộp (bản chính là dự án Overleaf 17 trang) | `btl1/` |
-| BTL2: cài U0 trên SQL Server 2022, chín đối tượng SQL của phần 2, web app ba màn hình | Đang soát: mọi task đã lên `main` ngày 3/12/2026, hạn nộp 6/12/2026; tiến độ ở mục Tình hình hiện tại và bảng Tiến độ của `btl2/docs/ke-hoach-btl2.md` | `btl2/` |
+| **Accounts** | `USER_ACCOUNT`, `LEARNER`, `INSTRUCTOR`, `ADMIN_STAFF`, `INSTRUCTOR_APPLICATION` | Self-approval prevention (`R01`), one pending application per user (`R02`), prerequisite completion before applying (`R07`), audit fields (`R17`), account promotion (`R16`) |
+| **Courses** | `COURSE`, `CATEGORY`, `TOPIC`, `TEACHES`, `TAGGED_WITH`, `PUBLICATION_REVIEW` | Single owner (`R03`), single primary topic (`R04`), category/topic hierarchy rules (`R05`), publication readiness (`R06`), review decision & ownership rules (`R18`, `R20`) |
+| **Quizzes** | `MODULE`, `LESSON`, `QUIZ`, `QUESTION`, `ANSWER_OPTION`, `QUIZ_ATTEMPT`, `SELECTS` | Max 5 options (`R08`), correct option uniqueness (`R09`), display order uniqueness (`R15`), practice test metadata (`R19`), cross-quiz selection integrity (`R23`), score/pass derivation |
+| **Learning & Progress** | `ENROLLMENT`, `LESSON_PROGRESS` | Single enrollment per learner/course (`R10`), enrollment prerequisite before lesson progress (`R11`), lesson/course boundary (`R21`), status/completion timestamp alignment (`R22`) |
+| **Interaction** | `COURSE_REVIEW`, `COURSE_QUESTION`, `QUESTION_REPLY`, `DONATION` | Half-star rating domain `1.0`–`5.0` (`R12`), review after enrollment (`R13`), single top answer per question (`R14`), reply hierarchy (`R25`), positive donation rules |
 
-## Bắt đầu
+---
 
-Bạn mới trong nhóm làm theo mục "Lần đầu trên một máy" của [AGENTS.md](AGENTS.md): cài SQL Server, go-sqlcmd, Node.js, Python, Git và GitHub CLI, đăng nhập `gh`, clone repo, tạo `btl2/.env`, chạy `python tools/chay_btl2.py dung`. Sau đó chỉ cần nói với agent của mình (Claude Code, Codex, Copilot, Cursor, Antigravity hay Gemini CLI): "soát phần của mình", "soát cụm Quiz", "soát mục 2.1", "chạy thử", "nộp bài". Từ 30/11/2026 vai A viết mọi task, vai B đến E soát cụm và mục của vai mình; từ 3/12/2026 mọi task đã lên `main` nên soát được ngay. Mỗi việc soát là một issue nhãn `soat` gán cho người soát, hạn mở pull request 12 giờ trưa thứ Bảy 5/12/2026; issue số 20 có bảng cả chín việc. Agent đọc `AGENTS.md` và tự lo nhánh, test, commit và pull request; không ai phải mở GitHub trên web. Bảng task, vai và file được sửa cũng nằm trong `AGENTS.md`.
+## Stored Objects & Application Architecture
 
-## Cấu trúc thư mục
+### SQL Stored Objects & Error Ranges
 
-```
-README.md            file này
-AGENTS.md            luật và quy trình cho mọi agent: bản đồ, việc từng vai, bắt đầu, soát cụm, chạy thử, nộp bài, ghép bài
-CLAUDE.md            phần riêng của người tích hợp cho Claude Code (nạp AGENTS.md)
-GEMINI.md            cho Gemini CLI, chỉ trỏ về AGENTS.md
-.github/             copilot-instructions.md cho Copilot, chỉ trỏ về AGENTS.md
-btl2/                BTL2, đang soát
-├── .env.example     mẫu thông tin kết nối; mỗi máy chép thành btl2/.env (không lên repo)
-├── sql/             00 đến 09 chạy theo tên file; tests/ và demo/
-├── app/server/      API Express, cổng 3001
-├── app/web/         giao diện React, Vite, Ant Design, cổng 5173
-└── docs/            dac-ta-btl2.md (đặc tả), ke-hoach-btl2.md (kế hoạch, Tiến độ, Nhật ký), hinh/ (ảnh kết quả)
-design/              nguồn chung của hai bài
-├── data-dictionary.md    từ điển dữ liệu, NGUỒN DUY NHẤT cho tên bảng, cột, quan hệ (v1.10)
-├── data-dictionary.html  bản trang web của từ điển (sinh ra)
-├── thiet-ke-U0.md        hồ sơ lý do thiết kế U0
-└── rang-buoc-ngu-nghia.md  bảng lọc ứng viên ràng buộc của 1.3
-btl1/                BTL1, đã nộp, chỉ đọc
-├── ke-hoach-btl1.md kế hoạch, Tiến độ, Nhật ký của BTL1
-├── eerd/            EERD (sinh bởi tools/ve_eerd.py), ky-hieu.md, export/
-├── mapping/         mapping.md (Part 3), schema-check.sql, sample-data.sql, hình lược đồ, export/
-├── report/          các phần markdown của báo cáo, figures/, overleaf/ (LaTeX sinh ra), draft/ (bản nháp cũ)
-├── research/        khảo sát hệ thống tham khảo, bài học từ bài mẫu
-├── on-tap/          khóa ôn tập phản biện, mở index.html (ghép bằng bash build.sh từ modules/)
-└── slides/          slide phản biện và script cắt hình
-tools/               chay_btl2.py cho BTL2; còn lại là script sinh hình, soát nhất quán, xuất LaTeX của BTL1
-materials/           đề BTL1, đề BTL2 kèm phiếu chấm, bài mẫu 9 điểm SAMPLE.pdf; chỉ đọc
-docs/
-├── archive/         bản cũ đã bị thay thế (xem README trong đó)
-└── superpowers/     thiết kế và kế hoạch của các việc lớn trên repo
-outputs/             chỉ có trên máy người tích hợp (video ôn tập 250 MB), không lên repo
+| Object Group | SQL File(s) | Key Objects | Error Codes |
+| --- | --- | --- | --- |
+| **Course Management (CRUD)** | [`sql/06-proc-2-1.sql`](sql/06-proc-2-1.sql) | `usp_Course_CheckFields`, `usp_Course_Insert`, `usp_Course_Update`, `usp_Course_Delete` | `51001`–`51032` |
+| **Publication Integrity Trigger** | [`sql/02-view-2-2-1.sql`](sql/02-view-2-2-1.sql), [`sql/04-trigger-2-2-1.sql`](sql/04-trigger-2-2-1.sql) | `vw_CoursePublicationCheck` and triggers enforcing constraint `R06` across `COURSE`, `MODULE`, `LESSON`, `TEACHES` | `50006` |
+| **Derived Score/Passed Triggers** | [`sql/02-view-2-2-2.sql`](sql/02-view-2-2-2.sql), [`sql/05-trigger-2-2-2.sql`](sql/05-trigger-2-2-2.sql) | `vw_AttemptQuestionResult` and 5 triggers syncing `QUIZ_ATTEMPT.Score` and `QUIZ_ATTEMPT.Passed` | — |
+| **Query & Analytics Procedures** | [`sql/07-proc-2-3.sql`](sql/07-proc-2-3.sql) | `usp_Course_Search`, `usp_Course_Statistics` | `52001`–`52011` |
+| **Scalar Functions** | [`sql/08-func-2-4.sql`](sql/08-func-2-4.sql) | `fn_LearningStreakDays`, `fn_EnrollmentCompletionCheck` | Returns `-1`/`-2` or `"Invalid input: ..."` |
+
+### 3-Tier Web Application
+
+```text
+React 19 + Ant Design 6 + Vite (:5173)  ──[/api proxy]──▶  Express 5 + mssql (:3001)  ──[TDS]──▶  SQL Server 2022 (:1433)
 ```
 
-## Đổi chỗ ngày 29/11/2026
+- **Database-First Integrity:** The Express API performs **zero raw write SQL**; all mutations execute stored procedures (`usp_Course_Insert`, `usp_Course_Update`, `usp_Course_Delete`) and propagate SQL Server `THROW` errors (`50001`–`52099`) verbatim as HTTP `400 { code, message }`.
+- **Course Management Modal & List (`Courses`):** Full CRUD dialog with instructor switching (`Acting as`), live search, filtering (`Status`, `Category`, `Language`), sorting, quick status transitions, and protected delete rules.
+- **Analytics & Function Inspector (`Statistics`):** Interactive dashboard backed by `usp_Course_Statistics`, plus live evaluators for `fn_LearningStreakDays` and `fn_EnrollmentCompletionCheck`.
 
-Ngày 29/11/2026 thư mục được tổ chức lại theo từng bài. Nhật ký trong hai kế hoạch, các file trong `docs/archive/`, `btl1/ke-hoach-btl1.md`, bản nháp cũ và bốn file LaTeX đã đẩy lên Overleaf vẫn ghi đường dẫn cũ vì đó là ghi chép lúc đó. Tra đường dẫn mới theo bảng sau.
+---
 
-| Đường dẫn cũ | Đường dẫn mới |
-| --- | --- |
-| `docs/btl2/` | `btl2/docs/` |
-| `docs/design/` | `design/` |
-| `docs/ke-hoach-btl1.md` | `btl1/ke-hoach-btl1.md` |
-| `docs/eerd/`, `docs/mapping/`, `docs/report/`, `docs/research/`, `docs/on-tap/` | `btl1/eerd/`, `btl1/mapping/`, `btl1/report/`, `btl1/research/`, `btl1/on-tap/` |
-| `outputs/slides/` | `btl1/slides/` |
-| `docs/archive/`, `materials/`, `tools/`, `btl2/sql/`, `btl2/app/` | Không đổi |
+## Getting Started
 
-## Quy tắc làm việc
+### Prerequisites
 
-| Quy tắc | Chi tiết |
-| --- | --- |
-| Một nguồn duy nhất | Mọi tên thực thể, thuộc tính, quan hệ và ràng buộc tham gia lấy từ `design/data-dictionary.md`. Muốn đổi thì sửa từ điển trước, tăng phiên bản, ghi Changelog, rồi chạy lại các script |
-| File sinh ra không sửa tay | `btl1/eerd/eerd-u0.drawio`, `btl1/mapping/schema-u0.drawio`, mọi file trong hai thư mục `export/`, `btl1/report/draft/`, `btl1/report/overleaf/` và `design/data-dictionary.html` sẽ bị ghi đè khi chạy script. Muốn dời một hình trên EERD thì sửa vị trí trong `tools/ve_eerd.py`; muốn đổi bố cục lược đồ thì sửa BANDS trong `tools/ve_luoc_do.py` |
-| Tài liệu được phát | Không sửa và không đổi tên file trong `materials/` |
-| Bản cũ | Không xóa, dời vào `docs/archive/` và ghi một dòng vào README của thư mục đó |
-| Văn phong | Báo cáo viết tiếng Anh, tài liệu làm việc viết tiếng Việt. Không em dash hay en dash, không bullet, hạn chế dấu gạch chen giữa câu |
+- **SQL Server 2022 Developer** (Docker Desktop / OrbStack on macOS/Windows/Linux, or local Windows SQL Server instance with TCP/IP enabled)
+- **`go-sqlcmd`** (`winget install sqlcmd` on Windows, `brew install sqlcmd` on macOS) — legacy ODBC `sqlcmd` is also supported automatically with `-f 65001`
+- **Node.js 24+** and **Python 3** (standard library only)
 
-## Cách chạy
-
-Cần Python 3 có PyMuPDF (`fitz`) và `markdown`, draw.io desktop ở `/Applications/draw.io.app` và Google Chrome (để in bản nháp ghép). Chạy mọi lệnh từ thư mục gốc của dự án.
-
-| Lệnh | Khi nào chạy | Kết quả |
-| --- | --- | --- |
-| `python3 tools/kiem_tra_nhat_quan.py tu-dien` | Sau khi sửa từ điển | Từ điển khớp U0 và đủ thành phần bắt buộc |
-| `python3 tools/xuat_tu_dien_html.py` | Sau khi sửa từ điển | Dựng lại `data-dictionary.html` để đăng lại cho nhóm |
-| `python3 tools/ve_eerd.py` | Sau khi sửa từ điển hoặc vị trí trong script | Sinh lại `eerd-u0.drawio`, báo số chỗ chồng lấn |
-| `python3 tools/kiem_tra_nhat_quan.py eerd` | Sau khi sinh lại EERD | Hình khớp từ điển, đủ ký hiệu, không hình nào đè nhau |
-| `python3 tools/xuat_eerd.py` | Sau khi EERD sạch | Xuất lại các file trong `btl1/eerd/export/` |
-| `python3 tools/kiem_tra_nhat_quan.py van-ban` | Sau khi sửa văn bản 1.2 | Tên khớp từ điển, đủ thực thể, quan hệ, thuộc tính, không bullet hay dash |
-| `python3 tools/kiem_tra_nhat_quan.py rang-buoc` | Sau khi sửa 1.3 hoặc mục 9 của từ điển | Mã R01 đến R25 của bản 1.3 đã nộp liền mạch và khớp mục 9 của từ điển, Elements khớp đoạn văn, Enforcement đủ, mỗi đoạn có must hoặc may, không dùng thuộc tính dẫn xuất; thuộc tính không đúng chủ chỉ là cảnh báo vì văn bản đã nộp |
-| `python3 tools/ve_luoc_do.py` | Sau khi sửa `schema-check.sql` | Sinh lại `schema-u0.drawio` từ chính file SQL, báo số chỗ mũi tên cắt nhau |
-| `python3 tools/kiem_tra_nhat_quan.py luoc-do` | Sau khi sửa từ điển, SQL, hình lược đồ hoặc `mapping.md` | Lược đồ khớp từ điển theo các bước ánh xạ, dữ liệu mẫu chèn được, câu sai bị chặn, hình và `mapping.md` khớp lược đồ |
-| `python3 tools/xuat_luoc_do.py` | Sau khi lược đồ sạch | Xuất lại các file trong `btl1/mapping/export/` |
-| `python3 tools/ghep_bao_cao.py` | Sau khi sửa bất kỳ phần nào của báo cáo hoặc xuất lại hình | Soát `0-front-matter.md`, `1-1-reference-systems.md` và `2-eerd.md` theo từ điển và danh mục nguồn, rồi dựng bản nháp ghép trong `btl1/report/draft/` (cần Google Chrome) |
-| `python3 tools/xuat_latex.py` | Sau khi sửa `1-1-reference-systems.md`, `1-2-proposed-system.md`, `references.md`, `btl1/mapping/mapping.md`, hình lược đồ hoặc ảnh của 1.1 | Dựng lại `btl1/report/overleaf/` (`BTL/introduction.tex` từ phần sau bìa của `0-front-matter.md`, `BTL/semantic-constraints.tex` từ `1-3-semantic-constraints-group.md`, `BTL/part3-mapping.tex` từ `btl1/mapping/mapping.md` kèm `Pics/schema-u0-report.pdf` là bản chép hình lược đồ, và một file `BTL/content_updated.tex`, đúng tên file mà main.tex của nhóm \input, gồm Part 1 từ 1.1 tới 1.2.2, Part 2 chỉ có hình EERD và danh mục nguồn, kèm chỗ chờ tự nạp `BTL/semantic-constraints.tex` (1.3) và `BTL/part3-mapping.tex` (Part 3) nếu file đó có trên Overleaf; trong Pics/ có 7 ảnh của 1.1, `schema-u0-report.pdf` và `eerd-u0-report.pdf` là bản chép `eerd-u0.pdf`, đặt trên một trang ngang tự xoay đứng khi xem; mọi bảng kẻ khung đủ màu đen) để tải lên Overleaf |
-| `~/.local/share/uv/tools/overleaf-sync/bin/python tools/day_len_overleaf.py --thu` rồi bỏ `--thu` | Sau khi chạy `xuat_latex.py` | Đẩy các file .tex và .png trong `btl1/report/overleaf/` lên dự án Overleaf CO2014_Assignment1_Group5. Chỉ thêm hoặc cập nhật, không xóa; file có người sửa thẳng trên Overleaf thì không ghi đè mà lưu bản đó vào `btl1/report/overleaf-tu-overleaf/`. `--thu` chỉ in kế hoạch |
-| `python3 tools/chay_btl2.py dung` | BTL2: sau khi `git pull` bản `main` mới hoặc sửa bất kỳ file nào trong `btl2/sql/` | Xóa rồi dựng lại database `U0Learning`, chạy các file `00` đến `09` theo tên, dừng ở lỗi đầu tiên và thoát mã 1 |
-| `python3 tools/chay_btl2.py test` (thêm tên một file để chỉ chạy file đó) | BTL2: trước khi mở pull request, và khi người tích hợp ghép bản mới | Với mỗi file trong `btl2/sql/tests/`: dựng lại database, nạp harness, chạy file; in tổng PASS và FAIL, thoát mã 1 khi có FAIL hoặc lỗi SQL |
-| `python3 tools/chay_btl2.py dem` | BTL2: sau khi thêm dữ liệu mẫu | Số dòng của từng bảng; thoát mã 1 khi chưa đủ 25 bảng hoặc có bảng dưới 5 dòng |
-| `python3 tools/chay_btl2.py demo <file>` | BTL2: khi diễn tập hoặc demo | Chạy một file trong `btl2/sql/demo/` trên database hiện có và in kết quả |
-| `npm ci --prefix btl2/app/server` | BTL2: lần đầu, hoặc khi `package-lock.json` của máy chủ đổi; cài đúng bản đã khóa | Cài express, mssql, dotenv vào `btl2/app/server/node_modules` (thư mục này không đưa lên repo) |
-| `npm run dev --prefix btl2/app/server` | BTL2: khi làm hoặc demo ứng dụng | Chạy API Express ở cổng 3001, tự khởi động lại khi sửa code; `http://localhost:3001/api/health` trả `{"status":"ok"}` khi nối được database |
-| `npm test --prefix btl2/app/server` | BTL2: sau khi sửa `btl2/app/server/src/` | Chạy test `node --test` của máy chủ, không cần database |
-| `npm ci --prefix btl2/app/web` | BTL2: lần đầu, hoặc khi `package-lock.json` của giao diện đổi; cài đúng bản đã khóa | Cài react, antd, dayjs, vite vào `btl2/app/web/node_modules` (không đưa lên repo) |
-| `npm run dev --prefix btl2/app/web` | BTL2: khi làm hoặc demo ứng dụng, sau khi API đã chạy | Mở giao diện ở `http://localhost:5173`; mọi lời gọi `/api` được chuyển sang cổng 3001 |
-
-Bốn lệnh `chay_btl2.py` của BTL2 cần SQL Server đang chạy, go-sqlcmd và file `btl2/.env` chép từ `btl2/.env.example` (mục 3 của `btl2/docs/dac-ta-btl2.md`). Trên Windows, nếu không có lệnh `python3` thì gõ `py` thay cho `python3`.
-
-Lệnh đẩy lên Overleaf cần công cụ `ols` (overleaf-sync 1.2.0 ghép thêm hai bản vá chưa được merge là PR 85 và PR 87 của repo moritzgloeckl/overleaf-sync, vì bản trên PyPI không còn chạy với Overleaf), cài bằng `uv tool install`, và một lần đăng nhập `ols login --path ~/.config/overleaf-sync/btl1.olauth`: người dùng tự gõ mật khẩu trong cửa sổ hiện ra, phiên đăng nhập lưu ngoài thư mục dự án. Phiên hết hạn thì đăng nhập lại.
-
-Chuỗi đầy đủ sau mỗi lần sửa từ điển:
+### 1. Start SQL Server 2022 (Docker)
 
 ```bash
-python3 tools/kiem_tra_nhat_quan.py tu-dien && python3 tools/ve_eerd.py && python3 tools/kiem_tra_nhat_quan.py eerd && python3 tools/xuat_eerd.py && python3 tools/kiem_tra_nhat_quan.py van-ban && python3 tools/kiem_tra_nhat_quan.py rang-buoc && python3 tools/ve_luoc_do.py && python3 tools/kiem_tra_nhat_quan.py luoc-do && python3 tools/xuat_luoc_do.py && python3 tools/ghep_bao_cao.py
+docker run -d --name u0-sql -e ACCEPT_EULA=Y -e MSSQL_PID=Developer -e MSSQL_SA_PASSWORD='<YourStrongPassword>' -p 1433:1433 mcr.microsoft.com/mssql/server:2022-latest
 ```
+
+### 2. Configure Environment & Build Database
+
+Copy `.env.example` to `.env` at the repository root and set `DB_PASSWORD`:
+
+```bash
+cp .env.example .env
+```
+
+> **Warning:** `scripts/db.py build` and `scripts/db.py test` drop and recreate `U0Learning`. Point `.env` only at a dedicated local/dev SQL Server instance.
+
+Build the schema, objects, and `496` sample rows, then verify row counts:
+
+```bash
+python3 scripts/db.py build
+python3 scripts/db.py count
+```
+
+Expected output ends with:
+- `build: 20 files ran without error.`
+- `count: 25 of 25 tables, 0 under 5 rows.`
+
+### 3. Run the Web Application
+
+Install dependencies once and start the API (`:3001`) and Web UI (`:5173`) in separate terminals:
+
+```bash
+npm ci --prefix src/server
+npm ci --prefix src/web
+
+# Terminal 1: Express API
+npm run dev --prefix src/server
+
+# Terminal 2: React + Vite UI
+npm run dev --prefix src/web
+```
+
+Open `http://localhost:5173` in your browser (check `http://localhost:3001/api/health` to confirm API-to-database connectivity). Note that sample dataset dates span **September–October 2026**, so setting **As of** to `2026-10-30` on the Statistics page highlights the streak and date-range metrics best.
+
+---
+
+## Testing & Verification
+
+| Check | Command | Scope & Expected Result |
+| --- | --- | --- |
+| **SQL Test Suite** | `python3 scripts/db.py test` | Rebuilds `U0Learning` cleanly per file and executes 12 test suites (`678 PASS, 0 FAIL, 0 with SQL errors`) |
+| **Single SQL Suite** | `python3 scripts/db.py test test-06-proc-2-1.sql` | Runs an individual test file inside `sql/tests/` |
+| **SQL Demos** | `python3 scripts/db.py demo demo-2-1.sql` | Runs any script in `sql/demo/` (`demo-constraints.sql`, `demo-2-1.sql` through `demo-2-4.sql`) |
+| **API Unit Tests** | `npm test --prefix src/server` | `163` Node test-runner checks covering input validation, JSON serialization, and SQL error mapping (no DB needed) |
+| **Web Production Build** | `npm run build --prefix src/web` | Bundles the React + Ant Design application cleanly into `src/web/dist/` |
+
+> Run `python3 scripts/db.py build` after `scripts/db.py test` if you want to restore clean sample data before launching the web app.
+
+---
+
+## Project Layout
+
+```text
+.
+├── .github/
+│   └── workflows/
+│       └── ci.yml                                   # GitHub Actions: SQL Server 2022, SQL tests, API tests, web build
+├── docs/
+│   ├── design/
+│   │   ├── eerd-u0.{drawio,pdf,svg}                 # Chen-notation EERD (draw.io source + vector exports)
+│   │   └── schema-u0.{drawio,pdf,svg}               # 9-step Relational Schema diagram (draw.io source + exports)
+│   ├── report/
+│   │   ├── CO2013_Assignment1_CC06_Group5.pdf       # Assignment 1 final report (Design, EERD, Mapping)
+│   │   └── CO2013_Assignment2_CC06_Group5.pdf       # Assignment 2 final report (SQL Server, Stored Objects, Web App)
+│   └── specs/
+│       ├── Assignment_1_Spec.pdf                    # Official Assignment 1 specification
+│       └── Assignment_2_Spec.pdf                    # Official Assignment 2 specification
+├── scripts/
+│   └── db.py                                        # Cross-platform SQL Server build/test/count/demo runner
+├── sql/
+│   ├── 00-database.sql                              # U0Learning database creation & settings
+│   ├── 01-tables.sql                                # 25 tables, PKs, FKs, CHECKs, UNIQUEs, filtered unique indexes
+│   ├── 02-view-2-2-*.sql                            # Publication check (R06) & quiz result derived views
+│   ├── 03-triggers-*.sql                            # 29 semantic-constraint triggers across 5 domain clusters
+│   ├── 04-trigger-2-2-1.sql                         # R06 publication readiness triggers
+│   ├── 05-trigger-2-2-2.sql                         # Derived Quiz Score & Passed maintenance triggers
+│   ├── 06-proc-2-1.sql                              # Course CRUD & validation procedures
+│   ├── 07-proc-2-3.sql                              # Search & statistics procedures
+│   ├── 08-func-2-4.sql                              # Learning streak & completion check scalar functions
+│   ├── 09-data-*.sql                                # 496 sample rows loaded with all triggers enabled
+│   ├── demo/                                        # Auto-rollback demo scripts (constraints, 2.1–2.4)
+│   └── tests/                                       # Reusable test harness & 12 automated SQL test suites (678 cases)
+├── src/
+│   ├── server/                                      # Express 5 REST API, mssql pool, error mapper & unit tests
+│   └── web/                                         # React 19 + Ant Design 6 + Vite 8 web UI
+├── .env.example                                     # Database connection template (copy to .env)
+├── .gitattributes
+├── .gitignore
+├── LICENSE                                          # MIT License
+└── README.md
+```
+
+---
+
+## Contributors
+
+**Database Systems (CO2013 / CO2014) — Group 5 (Class CC06)**  
+Lecturer: **Duong Huynh Anh Duc** — Faculty of Computer Science and Engineering, HCMUT - VNU-HCM.
+
+| Name | Student ID | Primary Responsibilities |
+| --- | :---: | --- |
+| **Pham Vu Khoi Nguyen** ([@nguyenpham143](https://github.com/nguyenpham143)) | `2412372` | EERD & Schema Mapping (Assignment 1); Course cluster constraints & data, Course CRUD procedures (`2.1`), Course Form modal (`3.1`), and QA review (Assignment 2) |
+| **Nguyen Dinh Dang Khoa** | `2411630` | Tables DDL (`01-tables.sql`), Account cluster constraints & data, Publication trigger (`2.2.1`), full-stack integration, and final report |
+| **Kieu Gia Bao** | `2410236` | Quiz cluster constraints & data, Quiz Score/Passed triggers (`2.2.2`), and Course REST API |
+| **Le Bao Huy** | `2452385` | Learning cluster constraints & data, Search/Statistics procedures (`2.3`), and Course List screen (`3.2`) |
+| **Nguyen Hong Huy Hoang** | `2452357` | Interaction cluster constraints & data, Streak/Completion functions (`2.4`), and Statistics screen & API (`3.3`) |
+
+---
+
+## Contributing
+
+This repository preserves our completed coursework for **CO2013 / CO2014 (Semester 261)** and is open for educational reference and improvements under the MIT License:
+
+1. **Fork** the repository and create a new branch from `main` (`git checkout -b feature/your-change`).
+2. Keep changes focused and run the verification suite before opening a Pull Request:
+   - Database: `python3 scripts/db.py build && python3 scripts/db.py count && python3 scripts/db.py test`
+   - Server API: `npm test --prefix src/server`
+   - Web UI: `npm run build --prefix src/web`
+3. Open a **Pull Request** describing your motivation, changes, and test results, or file an **Issue** for bug reports and suggestions.
+
+---
+
+## License
+
+This project is licensed under the [MIT License](LICENSE) — Copyright (c) 2026 nguyenpham143.

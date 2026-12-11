@@ -1,7 +1,10 @@
-# Mọi file chữ giữ xuống dòng LF trên mọi máy, kể cả Windows
+# Normalize text line endings to LF across platforms
 * text=auto eol=lf
 
-# File nhị phân: git không đổi gì bên trong
+# SVG vector diagrams
+*.svg text
+
+# Binary assets
 *.pdf binary
 *.png binary
 *.jpg binary

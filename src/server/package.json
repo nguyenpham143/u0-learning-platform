@@ -1,0 +1,21 @@
+{
+  "name": "u0-learning-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Express 5 REST API for U0 Learning Platform. Connects to the U0Learning SQL Server database using root .env settings.",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "dev": "node --watch src/index.js",
+    "start": "node src/index.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "mssql": "^12.8.1"
+  }
+}

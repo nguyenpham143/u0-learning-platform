@@ -1,0 +1,99 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  GO_SQLCMD_VERSION: v1.10.0
+
+jobs:
+  verify:
+    name: SQL tests, server tests, and web build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Start SQL Server 2022 and write .env
+        run: |
+          set -euo pipefail
+          password="Ci$(openssl rand -hex 16)_9a"
+          echo "::add-mask::$password"
+          docker run -d --name u0-sql \
+            -e ACCEPT_EULA=Y -e MSSQL_PID=Developer -e MSSQL_SA_PASSWORD="$password" \
+            -p 1433:1433 mcr.microsoft.com/mssql/server:2022-latest
+          printf 'DB_SERVER=localhost,1433\nDB_NAME=U0Learning\nDB_USER=sa\nDB_PASSWORD=%s\n' \
+            "$password" > .env
+
+      - name: Install go-sqlcmd
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/sqlcmd"
+          curl -fsSL -o "$RUNNER_TEMP/sqlcmd.tar.bz2" \
+            "https://github.com/microsoft/go-sqlcmd/releases/download/$GO_SQLCMD_VERSION/sqlcmd-linux-amd64.tar.bz2"
+          tar -xjf "$RUNNER_TEMP/sqlcmd.tar.bz2" -C "$RUNNER_TEMP/sqlcmd"
+          echo "$RUNNER_TEMP/sqlcmd" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/sqlcmd/sqlcmd" --version
+
+      - name: Wait for SQL Server
+        run: |
+          set -euo pipefail
+          set -a; . ./.env; set +a
+          for attempt in $(seq 1 40); do
+            if SQLCMDPASSWORD="$DB_PASSWORD" sqlcmd -S "$DB_SERVER" -U "$DB_USER" -C -b \
+                -Q "SELECT 1" > /dev/null 2>&1; then
+              echo "SQL Server answered after $attempt attempts."
+              exit 0
+            fi
+            sleep 3
+          done
+          docker logs u0-sql | tail -40
+          exit 1
+
+      - name: Build database and verify row counts
+        run: |
+          python3 scripts/db.py build
+          python3 scripts/db.py count
+
+      - name: Run SQL test suite
+        run: |
+          set -o pipefail
+          python3 scripts/db.py test | tee "$RUNNER_TEMP/test.log"
+
+      - name: Rebuild clean database for Node checks
+        if: ${{ !cancelled() }}
+        run: python3 scripts/db.py build > /dev/null
+
+      - name: Set up Node.js 24
+        if: ${{ !cancelled() }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            src/server/package-lock.json
+            src/web/package-lock.json
+
+      - name: Server tests (npm test)
+        if: ${{ !cancelled() }}
+        run: |
+          npm ci --prefix src/server
+          npm test --prefix src/server
+
+      - name: Web build (npm run build)
+        if: ${{ !cancelled() }}
+        run: |
+          npm ci --prefix src/web
+          npm run build --prefix src/web

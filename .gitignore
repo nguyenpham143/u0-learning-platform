@@ -1,16 +1,16 @@
-# Mật khẩu sa của từng máy, tạo từ btl2/.env.example
+# Local database credentials (copy from .env.example)
 .env
 
-# Cài lại bằng npm ci, dựng lại bằng npm run build
+# Dependencies and build outputs
 node_modules/
 dist/
 __pycache__/
 *.pyc
 
-# Rác của macOS và của Claude Code
+# OS and editor artifacts
 .DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.claude/
 .cc-writes/
-.claude/settings.local.json
-
-# outputs/ chỉ có trên máy: video ôn tập BTL1 250 MB (quá lớn cho GitHub) và bản gói ban-ghep cũ
-outputs/
